@@ -109,7 +109,8 @@ export function classifyContrast(ratio: number): ContrastClassification {
 }
 
 // Parses CSS text for `--color-*: <value>` declarations, normalizing to hex.
-// Accepts #rgb / #rrggbb and rgb()/rgba() forms. Ignores hsl() and var() refs
+// Accepts #rgb / #rrggbb, rgb()/rgba(), hsl()/hsla(), oklch() and white/black.
+// Ignores var() refs
 // for now — those need a resolution step we can add once there's a caller need.
 export function parseTokensFromCss(
   rawCss: string,
@@ -158,7 +159,54 @@ function normalizeToHex(raw: string): string | null {
     const b = Math.max(0, Math.min(255, parseInt(rgbMatch[3], 10)));
     return `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
   }
+  // hsl()/hsla(), comma or space syntax, optional deg unit and alpha. Alpha is
+  // ignored, as it is for rgba() above.
+  const hslMatch = raw.match(
+    /^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%(?:\s*[,/]\s*[\d.]+%?)?\s*\)$/i,
+  );
+  if (hslMatch) {
+    const h = ((parseFloat(hslMatch[1]) % 360) + 360) % 360;
+    const s = Math.min(100, parseFloat(hslMatch[2])) / 100;
+    const l = Math.min(100, parseFloat(hslMatch[3])) / 100;
+    return hslToHex({ h, s, l });
+  }
+  // oklch(L C H), L as % or 0-1. Tailwind v4's default palette uses this.
+  const oklchMatch = raw.match(
+    /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+(-?[\d.]+)(?:deg)?(?:\s*\/\s*[\d.]+%?)?\s*\)$/i,
+  );
+  if (oklchMatch) {
+    const L = parseFloat(oklchMatch[1]) / (oklchMatch[2] ? 100 : 1);
+    return oklchToHex(L, parseFloat(oklchMatch[3]), parseFloat(oklchMatch[4]));
+  }
+  const named = NAMED_COLORS[raw.toLowerCase()];
+  if (named) return named;
   return null;
+}
+
+// Only the names that turn up as token values in practice. Anything else stays
+// unparsed, as before.
+const NAMED_COLORS: Record<string, string> = { white: "#ffffff", black: "#000000" };
+
+function oklchToHex(L: number, C: number, hDeg: number): string {
+  const h = (hDeg * Math.PI) / 180;
+  const a = C * Math.cos(h);
+  const b = C * Math.sin(h);
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+  const l = l_ ** 3;
+  const m = m_ ** 3;
+  const s = s_ ** 3;
+  const lin = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  const toSrgb = (x: number) => {
+    const v = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
+    return Math.round(Math.max(0, Math.min(1, v)) * 255);
+  };
+  return `#${lin.map((x) => toSrgb(x).toString(16).padStart(2, "0")).join("")}`;
 }
 
 export function buildNeutralRamp(accentHex: string): Array<{ step: number; hex: string }> {
