@@ -36,6 +36,12 @@ const SKIP_DIRS = new Set([
 const NON_UI_FILE_RE = /\.(test|spec|stories|story)\.[a-z]+$/i;
 
 const CSS_EXTS = new Set([".css"]);
+
+// Build output committed to the repo: a compiled Tailwind bundle turns every
+// one-off `[--brand:#fff]` class into a token declaration whose theme the
+// audit can't read, so it reported white-on-white errors on Cal.com. The
+// source files that produced it are scanned instead.
+const GENERATED_CSS_RE = /^\s*\/\*!\s*tailwindcss v\d|^\s*\/\*[\s*]*@generated\b/;
 const MARKUP_EXTS = new Set([".html", ".htm", ".jsx", ".tsx"]);
 
 // Files we know carry design tokens even before we read them — prioritise in
@@ -62,6 +68,8 @@ export interface WalkedInputs {
     cssCount: number;
     markupCount: number;
     cappedAt: number | null;
+    // Build output found and left out, e.g. a committed Tailwind bundle.
+    generatedCssSkipped?: number;
   };
 }
 
@@ -141,10 +149,16 @@ export function walkProject(
     return true;
   };
 
-  const absorbCssFile = (abs: string) => {
+  let generatedCssSkipped = 0;
+  const absorbCssFile = (abs: string, explicit = false) => {
     if (!firstSighting(abs)) return;
     const content = safeReadFile(abs);
     if (content === null) return;
+    // A file the user named with --css is always read, even if generated.
+    if (!explicit && GENERATED_CSS_RE.test(content.slice(0, 400))) {
+      generatedCssSkipped++;
+      return;
+    }
     const base = abs.split("/").pop() ?? "";
     const highSignal = HIGH_SIGNAL_CSS.has(base);
     cssAll.push({ path: abs, content, highSignal });
@@ -169,7 +183,7 @@ export function walkProject(
   // Overrides are additive — absolute or cwd-relative paths.
   for (const rel of overrides?.cssOverrides ?? []) {
     const abs = rel.startsWith("/") ? rel : join(cwd, rel);
-    absorbCssFile(abs);
+    absorbCssFile(abs, true);
   }
   for (const rel of overrides?.markupOverrides ?? []) {
     const abs = rel.startsWith("/") ? rel : join(cwd, rel);
@@ -199,6 +213,7 @@ export function walkProject(
       cssCount: cssAll.length,
       markupCount: markupAll.length,
       cappedAt,
+      generatedCssSkipped,
     },
   };
 }

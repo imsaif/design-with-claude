@@ -295,6 +295,195 @@ function runColor(css) {
   else pass("custom-prefix failing text token still flagged (retry does not hide real failures)");
 }
 
+// 17. hsl()/hsla() tokens are read. Cal.com writes every token this way; before
+// the fix the whole file parsed to zero tokens and reported "clean".
+{
+  const css = `
+    :root {
+      --text-muted: hsla(220, 9%, 65%, 1);
+      --text-default: hsl(0 0% 20%);
+    }
+  `;
+  const r = runColor(css);
+  const flagged = r.findings.filter((f) => f.severity === "error").map((f) => f.token);
+  if (flagged.length !== 1 || flagged[0] !== "--text-muted")
+    fail(`hsl tokens should be read: expected only --text-muted to fail, got ${JSON.stringify(flagged)}`);
+  else pass("hsl()/hsla() tokens are parsed (failing one flagged, passing one clean)");
+}
+
+// 18. oklch() tokens are read. Tailwind v4's default palette is oklch.
+{
+  const css = `
+    :root {
+      --text-secondary-ok: oklch(87% 0 0);
+      --text-primary-ok: oklch(20.5% 0 0);
+    }
+  `;
+  const r = runColor(css);
+  const flagged = r.findings.filter((f) => f.severity === "error").map((f) => f.token);
+  if (flagged.length !== 1 || flagged[0] !== "--text-secondary-ok")
+    fail(`oklch tokens should be read: expected only --text-secondary-ok to fail, got ${JSON.stringify(flagged)}`);
+  else pass("oklch() tokens are parsed (light grey flagged, near-black clean)");
+}
+
+// 19. Named white/black are read.
+{
+  const css = `:root { --text-ghosted-named: white; }`;
+  const r = runColor(css);
+  if (r.counts.error !== 1) fail(`named white text on white page should error, got ${r.counts.error}`);
+  else pass("named colors (white/black) are parsed");
+}
+
+// 20. Text meant to sit on a coloured fill is checked against that fill, not
+// the page: shadcn --primary-foreground on --primary, --brand-text on --brand.
+{
+  const css = `
+    :root {
+      --primary: #111827;
+      --primary-foreground: #ffffff;
+      --cal-brand: #111827;
+      --cal-brand-text: #ffffff;
+      --on-accent: #ffffff;
+      --accent: #1d4ed8;
+    }
+    .dark {
+      --cal-brand: #ffffff;
+      --cal-brand-text: #000000;
+    }
+  `;
+  const r = runColor(css);
+  const bad = r.findings.filter((f) => f.severity !== "info");
+  if (bad.length !== 0)
+    fail(`on-fill text paired with its fill should pass, got ${JSON.stringify(bad.map((f) => f.token + " " + f.message))}`);
+  else pass("on-fill text (-foreground / -text / on-*) is checked against its own fill, per theme");
+}
+
+// 21. On-fill pairing still catches a real failure against the fill.
+{
+  const css = `
+    :root {
+      --primary: #60a5fa;
+      --primary-foreground: #ffffff;
+    }
+  `;
+  const r = runColor(css);
+  const hit = r.findings.find((f) => f.token === "--primary-foreground");
+  if (!hit || hit.severity !== "error" || !/--primary\b/.test(hit.message))
+    fail(`white on light-blue fill should error and name the fill, got ${JSON.stringify(hit)}`);
+  else pass("on-fill text that fails against its fill is still an error, naming the fill");
+}
+
+// 22. Inverted text pairs with the inverted background.
+{
+  const css = `
+    :root {
+      --cal-bg-inverted: #0a0c0f;
+      --cal-text-inverted: #ffffff;
+    }
+    .dark {
+      --cal-bg-inverted: #fafafa;
+      --cal-text-inverted: #000000;
+    }
+  `;
+  const r = runColor(css);
+  const bad = r.findings.filter((f) => f.severity !== "info");
+  if (bad.length !== 0) fail(`inverted text on inverted bg should pass, got ${JSON.stringify(bad.map((f) => f.token))}`);
+  else pass("text-inverted is checked against bg-inverted");
+}
+
+// 23. On-fill text whose fill can't be found is not a build-failing error:
+// comparing it to the page is a guess.
+{
+  const css = `:root { --primary-foreground: #ffffff; }`;
+  const r = runColor(css);
+  if (r.counts.error !== 0 || r.counts.info !== 1)
+    fail(`orphan on-fill text should be info only, got ${r.counts.error}e/${r.counts.info}i`);
+  else pass("on-fill text with no matching fill is reported as info, not an error");
+}
+
+// 24. Cal.com dark mode: dark-red emphasis text made for the light-red emphasis
+// background. Fails on the page, passes on its named background: info only.
+{
+  const css = `
+    .dark {
+      --cal-bg-semantic-error-emphasis: #f87171;
+      --cal-text-semantic-error-emphasis: #750a0a;
+    }
+  `;
+  const r = runColor(css);
+  const f = r.findings.find((x) => x.token === "--cal-text-semantic-error-emphasis");
+  if (r.counts.error !== 0 || !f || f.severity !== "info")
+    fail(`text passing on its mirrored bg should be info, got ${JSON.stringify(r.findings)}`);
+  else pass("text that passes on its name-matched background is info, not an error");
+}
+
+// 25. Mirrored background does not rescue a token that fails on it too.
+{
+  const css = `
+    :root {
+      --bg-muted: #f3f4f6;
+      --text-muted: #9ca3b0;
+    }
+  `;
+  const r = runColor(css);
+  if (r.counts.error !== 1) fail(`muted text failing on page and on bg-muted should error, got ${r.counts.error}`);
+  else pass("text failing on both page and its matched background is still an error");
+}
+
+// 26. `--x-text` next to a status colour is "the text version of x", not text
+// on x. dwc's own site: --dr-clean-text is small-text green for the page.
+{
+  const css = `
+    :root {
+      --dr-clean: #4f9634;
+      --dr-clean-text: #3f7d29;
+    }
+  `;
+  const r = runColor(css);
+  if (r.findings.length !== 0)
+    fail(`--dr-clean-text should be checked on the page (passes), got ${JSON.stringify(r.findings)}`);
+  else pass("-text after a non-brand colour is a text variant, checked against the page");
+}
+
+// 27. shadcn v4: a colour with a -foreground partner is a fill, not text.
+{
+  const css = `
+    :root {
+      --accent: oklch(0.97 0 0);
+      --accent-foreground: oklch(0.205 0 0);
+      --sidebar-accent: oklch(0.97 0 0);
+      --sidebar-accent-foreground: oklch(0.205 0 0);
+    }
+    .dark {
+      --sidebar-primary: oklch(0.488 0.243 264.376);
+      --sidebar-primary-foreground: oklch(0.985 0 0);
+    }
+  `;
+  const r = runColor(css);
+  if (r.counts.error !== 0)
+    fail(`fills with a -foreground partner should be skipped, got ${JSON.stringify(r.findings.map((f) => f.token))}`);
+  else pass("colours with a -foreground partner are treated as fills (shadcn accent, sidebar-primary)");
+}
+
+// 28. ...unless the markup really uses that fill as text colour.
+{
+  const css = `
+    :root {
+      --primary: #93c5fd;
+      --primary-foreground: #111111;
+    }
+  `;
+  const inputs = {
+    cssFiles: [], markupFiles: [], cssContent: css,
+    markupContent: '<a className="text-primary">Docs</a>',
+    totals: { cssCount: 0, markupCount: 0, cappedAt: null },
+  };
+  const r = aggregate(inputs).find((x) => x.category === "color");
+  if (!r.findings.some((f) => f.token === "--primary" && f.severity === "error"))
+    fail(`--primary used as text-primary should still be contrast-checked, got ${JSON.stringify(r.findings)}`);
+  else pass("a fill used as text (text-primary) is still checked as text");
+}
+
 if (failed > 0) {
   process.stderr.write(`\n${failed} test(s) failed\n`);
   process.exit(1);

@@ -131,6 +131,12 @@ export function renderDashboard(
       paint(ANSI.dim, `(capped markup scan at ${inputs.markupFiles.length} of ${inputs.totals.cappedAt} files; pass --max-files to change)`),
     );
   }
+  const skippedCss = inputs.totals.generatedCssSkipped ?? 0;
+  if (skippedCss > 0) {
+    lines.push(
+      paint(ANSI.dim, `(skipped ${skippedCss} generated CSS file${skippedCss === 1 ? "" : "s"}, e.g. compiled Tailwind; pass --css=<path> to include one)`),
+    );
+  }
   lines.push(divider());
 
   // Drift block — sits above the category table when a baseline existed.

@@ -180,7 +180,9 @@ function detectSurface(tokens: Array<{ name: string; hex: string; scope?: string
 function tokenUsage(name: string, css: string, markup: string): { text: boolean; nonText: boolean } {
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const v = esc(name);
-  const suffix = name.toLowerCase().startsWith("--color-") ? esc(name.slice("--color-".length)) : null;
+  // `--color-x` and, with shadcn's `@theme inline` mapping, bare `--x` both
+  // surface as the `x` utility (`text-x`, `bg-x`).
+  const suffix = esc(name.toLowerCase().startsWith("--color-") ? name.slice("--color-".length) : name.slice(2));
   const utility = (prefixes: string) => {
     const forms = [`\\[var\\(${v}\\)\\]`, `\\(${v}\\)`];
     if (suffix) forms.push(suffix);
@@ -194,6 +196,56 @@ function tokenUsage(name: string, css: string, markup: string): { text: boolean;
       utility("bg|border(?:-[trblxyse])?|ring|divide|outline|fill|stroke|shadow|from|via|to|accent|caret|decoration").test(classes) ||
       declared("background(?:-color)?|border(?:-[a-z-]+)?|outline(?:-color)?|box-shadow|fill|stroke").test(css),
   };
+}
+
+// Text that sits on a coloured fill rather than the page: shadcn
+// `--primary-foreground` on `--primary`, `--brand-text` on `--brand`,
+// `--on-accent` on `--accent`, `--text-inverted` on `--bg-inverted`. Returns
+// the fill names to look for, or null when the name doesn't say "on a fill".
+function onFillCandidates(name: string): string[] | null {
+  const lower = name.toLowerCase();
+  const out: string[] = [];
+  const suffix = lower.match(/^(--.+)-(foreground|fg|text|contrast)$/);
+  // `--color-text`, `--theme-fg`: plain text tokens, not text on a fill.
+  if (suffix && !/^--(?:color|theme|ds|ui|app)$/.test(suffix[1])) {
+    // `-text` is ambiguous: `--brand-text` is text on the brand fill, but
+    // `--clean-text` is the small-text version of a status green, used on the
+    // page. Only a brand/primary/accent base reads as a fill.
+    if (suffix[2] !== "text" || classifyTokenRole(suffix[1]) === "accent") out.push(suffix[1]);
+  }
+  const on = lower.match(/^--((?:[a-z0-9]+-)*?)on-(.+)$/);
+  if (on) out.push(`--${on[1]}${on[2]}`);
+  const inv = /(^--|-)(text|fg|foreground)-(invert(?:ed|se))$/;
+  if (inv.test(lower)) {
+    out.push(lower.replace(inv, "$1bg-$3"), lower.replace(inv, "$1background-$3"));
+  }
+  return out.length > 0 ? out : null;
+}
+
+// `--cal-text-semantic-error-emphasis` → `--cal-bg-semantic-error-emphasis`.
+// Needs something after the text segment, so plain `--text` never mirrors.
+function mirroredBackgrounds(name: string): string[] {
+  const lower = name.toLowerCase();
+  const re = /(^--|-)(text|fg|foreground)-(?=.)/;
+  if (!re.test(lower)) return [];
+  return [lower.replace(re, "$1bg-"), lower.replace(re, "$1background-")];
+}
+
+// Same theme only: a dark-mode label is checked against the dark-mode fill.
+// Later declarations win, as they do in CSS.
+function findFill(
+  tokens: Array<{ name: string; hex: string; scope?: string }>,
+  names: string[],
+  dark: boolean,
+): { name: string; hex: string } | null {
+  for (const n of names) {
+    let hit: { name: string; hex: string } | null = null;
+    for (const t of tokens) {
+      if (t.name.toLowerCase() === n && isDarkScope(t.scope) === dark) hit = { name: t.name, hex: t.hex };
+    }
+    if (hit) return hit;
+  }
+  return null;
 }
 
 function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): CategoryResult {
@@ -211,6 +263,10 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
   }
   const lightSurface = detectSurface(tokens, false);
   const darkSurface = detectSurface(tokens, true);
+  // A colour that some other token is "text on" is a fill: shadcn's --accent
+  // is a hover background because --accent-foreground exists.
+  const fills = new Set<string>();
+  for (const t of tokens) for (const n of onFillCandidates(t.name) ?? []) fills.add(n);
   let aaFailCount = 0;
   let skippedRole = 0;
   for (const t of tokens) {
@@ -218,6 +274,11 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
     // Surfaces, borders, and decorative tokens aren't body text — skip the
     // 4.5:1 check that would flag every background-*, border-*, ring-* token.
     if (role === "surface" || role === "border" || role === "decorative") {
+      skippedRole++;
+      continue;
+    }
+    // A fill is still checked if the markup uses it as text (`text-primary`).
+    if (fills.has(t.name.toLowerCase()) && !tokenUsage(t.name, css, markup).text) {
       skippedRole++;
       continue;
     }
@@ -229,7 +290,28 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
     // Text + accent + unknown get tested against the surface that matches
     // their scope. Pairing a dark-mode --text-primary against #ffffff is the
     // class of false positive this whole helper exists to prevent.
-    const surface = isDarkScope(t.scope) ? darkSurface : lightSurface;
+    const dark = isDarkScope(t.scope);
+    let surface = dark ? darkSurface : lightSurface;
+    let surfaceLabel = surface;
+    // Text made for a coloured fill (button labels) is checked against that
+    // fill, never the page: white-on-brand is fine, white-on-page is not.
+    const fillNames = onFillCandidates(t.name);
+    if (fillNames) {
+      const fill = findFill(tokens, fillNames, dark);
+      if (!fill) {
+        // The fill isn't in the scanned CSS, so any ratio would be a guess.
+        if (!classifyContrast(contrastRatio(t.hex, surface)).aaLarge) {
+          findings.push({
+            severity: "info",
+            token: t.name,
+            message: `${t.hex} is text for a coloured fill (${fillNames[0]}), which wasn't found in the scanned CSS. Check its contrast against that fill.`,
+          });
+        }
+        continue;
+      }
+      surface = fill.hex;
+      surfaceLabel = `${fill.name} (${fill.hex})`;
+    }
     const ratio = contrastRatio(t.hex, surface);
     const c = classifyContrast(ratio);
     if (!c.aaBody && !c.aaLarge) {
@@ -239,9 +321,24 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
         findings.push({
           severity: "info",
           token: t.name,
-          message: `${t.hex} on ${surface} would fail WCAG AA (ratio ${ratio.toFixed(2)}) if used as text, but no use of this token was found in the scanned files. Check it if it colors text.`,
+          message: `${t.hex} on ${surfaceLabel} would fail WCAG AA (ratio ${ratio.toFixed(2)}) if used as text, but no use of this token was found in the scanned files. Check it if it colors text.`,
         });
         continue;
+      }
+      // `--text-semantic-error-emphasis` next to `--bg-semantic-error-emphasis`:
+      // the name says which background it was made for. If it fails on the
+      // page but passes on that background, the page is probably the wrong
+      // pairing; say so without failing the build. Fails on both: still an error.
+      if (!fillNames) {
+        const mirror = findFill(tokens, mirroredBackgrounds(t.name), dark);
+        if (mirror && classifyContrast(contrastRatio(t.hex, mirror.hex)).aaLarge) {
+          findings.push({
+            severity: "info",
+            token: t.name,
+            message: `${t.hex} on ${surfaceLabel} fails WCAG AA (ratio ${ratio.toFixed(2)}) but passes on ${mirror.name} (${mirror.hex}), which its name pairs it with. Check it is never used directly on the page.`,
+          });
+          continue;
+        }
       }
       aaFailCount++;
       findings.push({
@@ -250,7 +347,7 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
         // compliance failures, and dwic exits non-zero so they fail CI.
         severity: "error",
         token: t.name,
-        message: `${t.hex} on ${surface} fails WCAG AA (ratio ${ratio.toFixed(2)}; AA large 3, AA body 4.5).`,
+        message: `${t.hex} on ${surfaceLabel} fails WCAG AA (ratio ${ratio.toFixed(2)}; AA large 3, AA body 4.5).`,
       });
     }
   }
