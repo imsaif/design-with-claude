@@ -484,6 +484,65 @@ function runColor(css) {
   else pass("a fill used as text (text-primary) is still checked as text");
 }
 
+// 29. Nothing readable is "not checked", never clean.
+{
+  const r = runColor(`:root { --bg-default: color-mix(in srgb, red, blue); }`);
+  if (!r.notChecked || r.gist !== "not checked") fail(`unreadable-only CSS should be not checked, got ${JSON.stringify(r)}`);
+  else pass("CSS with no readable colours is marked not checked, with a reason");
+  const e = runColor(``);
+  if (!e.notChecked) fail("empty CSS should be not checked");
+  else pass("no CSS at all is not checked");
+}
+
+// 30. Bare channels: Dub's Tailwind v3 RGB triplets and shadcn v3 hsl.
+{
+  const css = `
+    :root {
+      --content-muted: 163 163 163;
+      --foreground: 222.2 84% 4.9%;
+      --gap-scale: 1 2 3;
+    }
+  `;
+  const r = runColor(css);
+  if (r.notChecked || !r.findings.some((f) => f.token === "--content-muted" && f.severity === "error"))
+    fail(`bare channels should be read, got ${JSON.stringify(r)}`);
+  else pass("bare rgb and hsl channel values are read; light grey text flagged");
+}
+
+// 31. Aliases are checked under the semantic name, merged with their target.
+{
+  const css = `
+    :root { --gray-400: #a3a3a3; --text-subtle: var(--gray-400); --color-text-subtle: var(--text-subtle); }
+  `;
+  const r = runColor(css);
+  const errs = r.findings.filter((f) => f.severity === "error");
+  if (errs.length !== 1 || !/--text-subtle/.test(errs[0].token))
+    fail(`alias chain should give one error naming the text token, got ${JSON.stringify(r.findings)}`);
+  else pass("var() alias chains resolve, and alias + target merge into one finding");
+}
+
+// 32. .dark nested in @layer keeps its theme (shadcn v3 layout).
+{
+  const css = `
+    @layer base {
+      :root { --background: 0 0% 100%; --foreground: 222.2 84% 4.9%; }
+      .dark { --background: 222.2 84% 4.9%; --foreground: 210 40% 98%; }
+    }
+  `;
+  const r = runColor(css);
+  if (r.counts.error !== 0) fail(`nested .dark should pair with the dark background, got ${JSON.stringify(r.findings)}`);
+  else pass(".dark inside @layer base keeps its dark theme");
+}
+
+// 33. Values written as colours that can't be evaluated are reported.
+{
+  const css = `:root { --text-main: #111111; --brand-mix: color-mix(in oklab, #000 20%, #fff); --font-text: Inter, sans-serif; }`;
+  const r = runColor(css);
+  const note = r.findings.find((f) => f.token === "unread colours");
+  if (!note || !/1 colour value/.test(note.message)) fail(`color-mix should be reported as unread (and only it), got ${JSON.stringify(r.findings)}`);
+  else pass("unreadable colour values are counted and reported; font names are not");
+}
+
 if (failed > 0) {
   process.stderr.write(`\n${failed} test(s) failed\n`);
   process.exit(1);
