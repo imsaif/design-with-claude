@@ -440,7 +440,13 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
       // A palette swatch (`--color-gray-10`, `--primary-light`, `--icon-white`)
       // names a colour, not a job: whether it fails depends on the background
       // where each rule uses it, which the token can't tell us.
-      if ((role === "unknown" || role === "accent") && !fillNames && PALETTE_STEP_RE.test(t.name)) {
+      // An accent's numbered step (`--accent-500`) is often the brand text
+      // colour itself, so only its named tints and shades count here.
+      const swatch =
+        role === "unknown"
+          ? PALETTE_STEP_RE.test(t.name)
+          : role === "accent" && /-(light|dark)(er|est)?(-(light|dark)(er|est)?)?$/i.test(t.name);
+      if (swatch && !fillNames) {
         add(t, surfaceLabel, {
           severity: "info",
           token: t.name,
