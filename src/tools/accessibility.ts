@@ -54,6 +54,18 @@ export function auditImages(markup: string): A11yFinding[] {
   const matches = markup.match(IMG_RE) ?? [];
   for (const tag of matches) {
     if (hasSpread(tag)) continue;
+    // aria-label / aria-labelledby name the image as well as alt does.
+    if (!hasAttr(tag, "alt") && (hasAttr(tag, "aria-label") || hasAttr(tag, "aria-labelledby"))) continue;
+    if (!hasAttr(tag, "alt") && hasAttr(tag, "title")) {
+      // `title` is a fallback name: announced by most screen readers, but not
+      // reliably, and only as a tooltip for sighted users.
+      findings.push({
+        severity: "warn",
+        element: truncateTag(tag),
+        message: "named only by title — screen readers may not announce it. Use alt instead.",
+      });
+      continue;
+    }
     if (!hasAttr(tag, "alt")) {
       findings.push({
         severity: "error",
@@ -76,14 +88,22 @@ export function auditImages(markup: string): A11yFinding[] {
 
 export function auditFormControls(markup: string): A11yFinding[] {
   const findings: A11yFinding[] = [];
-  const matches = markup.match(INPUT_RE) ?? [];
   // Collect label[for=...] ids to resolve association
   const labelForIds = new Set<string>();
-  // `for` in HTML, `htmlFor` in React/JSX, either quoted or as a {"literal"} expression.
-  const labelMatches = markup.matchAll(
-    /<label\b[^>]*?(?:\bfor|\bhtmlFor)\s*=\s*(?:"([^"]+)"|'([^']+)'|\{\s*["'`]([^"'`]+)["'`]\s*\})/gi,
-  );
+  // `for` in HTML, `htmlFor` in React/JSX, either quoted or as a {"literal"}
+  // expression, on <label> or on a design-system label (`<FieldLabel htmlFor>`,
+  // `<Label htmlFor>`).
+  const literal = String.raw`(?:"([^"]+)"|'([^']+)'|\{\s*["'\`]([^"'\`]+)["'\`]\s*\})`;
+  const labelMatches = markup.matchAll(new RegExp(`<(?:label|[A-Z][\\w.]*)\\b[^>]*?(?:\\bfor|\\bhtmlFor)\\s*=\\s*${literal}`, "g"));
   for (const m of labelMatches) labelForIds.add((m[1] ?? m[2] ?? m[3] ?? "").trim());
+  // A layout wrapper that takes `label` and renders `<label htmlFor={name ?? id}>`
+  // (Supabase's FormItemLayout): its id/name label the input with that id.
+  for (const m of markup.matchAll(/<[A-Z][\w.]*\b[^>]*\blabel\s*=[^>]*>/g)) {
+    for (const attr of ["id", "name"]) {
+      const v = attrValue(m[0], attr)?.trim().replace(/^["'`]|["'`]$/g, "");
+      if (v) labelForIds.add(v);
+    }
+  }
   // Collect label-wrapped inputs (label containing an input)
   // Only inside that label's own close: a single match running on to a later
   // </label> would count the next unrelated input as wrapped.
@@ -91,12 +111,26 @@ export function auditFormControls(markup: string): A11yFinding[] {
   for (const block of markup.match(/<label\b[^>]*(?<!\/)>[\s\S]*?<\/label>/gi) ?? []) {
     for (const tag of block.match(/<(?:input|textarea|select)\b[^>]*\/?>/gi) ?? []) wrappedInputs.add(tag);
   }
+  // shadcn: <FormItem><FormLabel/><FormControl><Input/></FormControl></FormItem>.
+  // FormControl wires the label's htmlFor to the input at runtime.
+  for (const block of markup.match(/<FormItem\b[^>]*(?<!\/)>[\s\S]*?<\/FormItem>/g) ?? []) {
+    if (!/<FormLabel\b/.test(block)) continue;
+    for (const tag of block.match(INPUT_RE) ?? []) wrappedInputs.add(tag);
+  }
 
-  for (const tag of matches) {
+  for (const hit of markup.matchAll(INPUT_RE)) {
+    const tag = hit[0];
     if (hasSpread(tag)) continue;
+    // Rendered through another element (`render={<Search aria-label=…/>}`):
+    // that element is the input and carries its own name.
+    if (/\brender\s*=/.test(tag)) continue;
     // Out of the accessibility tree at every size, so nothing announces it.
-    // `md:hidden` and `overflow-hidden` don't count.
-    if (/(?<![\w:-])hidden(?![\w:-])/.test(tag.replace(/\btype\s*=\s*["'][^"']*["']/i, ""))) continue;
+    // `md:hidden` and `overflow-hidden` don't count; `invisible` does.
+    if (/(?<![\w:-])(hidden|invisible)(?![\w:-])/.test(tag.replace(/\btype\s*=\s*["'][^"']*["']/i, ""))) continue;
+    // Same for a hidden parent directly around it: <div className="hidden"><input/>.
+    const before = markup.slice(Math.max(0, (hit.index ?? 0) - 300), hit.index).trimEnd();
+    const parent = before.match(/<[a-zA-Z][^<>]*>$/)?.[0] ?? "";
+    if (parent && !parent.endsWith("/>") && /(?<![\w:-])(hidden|invisible)(?![\w:-])/.test(parent)) continue;
     const type = attrValue(tag, "type");
     if (type && type.toLowerCase() === "hidden") continue;
     if (type && type.toLowerCase() === "submit") continue;
@@ -112,7 +146,15 @@ export function auditFormControls(markup: string): A11yFinding[] {
     const hasFor = hasDynamicFor || (id ? labelForIds.has(id) : false);
     const isWrapped = wrappedInputs.has(tag);
 
-    if (!hasFor && !hasAriaLabel && !hasAriaLabelledBy && !isWrapped) {
+    if (!hasFor && !hasAriaLabel && !hasAriaLabelledBy && !isWrapped && hasAttr(tag, "placeholder")) {
+      // A placeholder does give an accessible name, but it vanishes once the
+      // user types and is often low contrast. A real gap, not a missing name.
+      findings.push({
+        severity: "warn",
+        element: truncateTag(tag),
+        message: "named only by its placeholder — the hint disappears once typing starts. Add a visible label.",
+      });
+    } else if (!hasFor && !hasAriaLabel && !hasAriaLabelledBy && !isWrapped) {
       findings.push({
         severity: "error",
         element: truncateTag(tag),
@@ -268,6 +310,9 @@ export function auditAnchors(markup: string): A11yFinding[] {
   const matches = markup.match(ANCHOR_RE) ?? [];
   for (const tag of matches) {
     if (hasSpread(tag)) continue;
+    // A hidden download/helper link (`<a className="hidden" download>`) is
+    // never reached by keyboard or screen reader.
+    if (/(?<![\w:-])(hidden|invisible)(?![\w:-])/.test(tag) || /\baria-hidden\s*=\s*["'{]?true/.test(tag)) continue;
     const href = attrValue(tag, "href");
     if (!hasAttr(tag, "href")) {
       findings.push({
@@ -314,7 +359,20 @@ export function auditButtons(markup: string): A11yFinding[] {
       (isCustom && hasAttr(openTag, "label")) ||
       // A named icon inside the button names the button.
       /\b(?:aria-label|aria-labelledby|title|alt)\s*=/i.test(rawInner);
-    if (!inner && !named) {
+    // A child component handed its text as a prop (`<IconMenu text="Download
+    // SVG" />`, `<Badge label=… />`, `<TagBadge {...tag} />`) probably renders
+    // it; we can't see inside, so ask rather than fail.
+    const childSuppliesText =
+      /<[A-Z][\w.]*\b[^>]*(?:\b(?:text|label|title|name|children)\s*=\s*(?:"[^"]+"|'[^']+'|\{)|\{\s*\.\.\.)/.test(rawInner);
+    if (!inner && !named && childSuppliesText) {
+      findings.push({
+        severity: "warn",
+        element: "<button>",
+        tag: realTag,
+        nth,
+        message: "button's text comes from a child component dwic can't see into — check it renders visible text or an aria-label.",
+      });
+    } else if (!inner && !named) {
       findings.push({
         severity: "error",
         element: "<button>",

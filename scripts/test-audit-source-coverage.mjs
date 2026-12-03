@@ -119,8 +119,8 @@ const wrap = (body) => `export default function Page() {\n  return (\n    <main>
   check(!has(audit(wrap(`<Button>Save</Button>`)), /no text content/), "a <Button> with text is fine");
   check(!has(audit(wrap(`<Button>{label}</Button>`)), /no text content/), "a <Button> with dynamic text is fine");
   check(!has(audit(wrap(`<Button {...props} />\n<p>x</p>\n<Button>Go</Button>`)), /no text content/), "a self-closed <Button> doesn't pair with a later close");
-  check(has(audit(wrap(`<Input placeholder="Search" />`)), /no accessible label/), "an <Input> with only a placeholder is flagged");
-  check(has(audit(wrap(`<Textarea placeholder="Notes" />`)), /no accessible label/), "a <Textarea> with only a placeholder is flagged");
+  check(has(audit(wrap(`<Input placeholder="Search" />`)), /named only by its placeholder/), "an <Input> with only a placeholder is flagged (warning)");
+  check(has(audit(wrap(`<Textarea placeholder="Notes" />`)), /named only by its placeholder/), "a <Textarea> with only a placeholder is flagged (warning)");
   check(!has(audit(wrap(`<Label htmlFor="a">Email</Label><Input id="a" />`)), /no accessible label/), "a <Label htmlFor> names an <Input>");
   check(!has(audit(wrap(`<Label>Email <Input /></Label>`)), /no accessible label/), "a wrapping <Label> names an <Input>");
   check(!has(audit(wrap(`<Input label="Email" />`)), /no accessible label/), "an <Input> with a label prop is fine");
@@ -215,7 +215,7 @@ const wrap = (body) => `export default function Page() {\n  return (\n    <main>
   check(stars(`<Input id="a" />`).length === 1, "a starred label with no required input is flagged");
 
   // A label that closes before an input doesn't wrap it.
-  const after = (body) => has(audit(wrap(body)), /no accessible label/);
+  const after = (body) => has(audit(wrap(body)), /no accessible label|named only by its placeholder/);
   check(after(`<label>Name</label><input id="p" type="text" /><label>Email</label>`), "an input after a closed label isn't called wrapped");
   check(after(`<Label>Name</Label><Input placeholder="p" /><Label>Email</Label>`), "same for <Label> and <Input>");
   check(!after(`<label>Name <input type="text" /></label>`), "a truly wrapped input is fine");

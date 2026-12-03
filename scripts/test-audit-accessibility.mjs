@@ -293,6 +293,65 @@ if (!tool) {
   }
 }
 
+// --- False alarms found auditing Cal.com, Supabase, Plane and Dub (Dec 2026) ---
+{
+  const errs = (markup) => runA11yAudit(markup).filter((f) => f.severity === "error");
+  const sev = (markup, re) => runA11yAudit(markup).find((f) => re.test(f.message))?.severity;
+
+  // Image named by aria-label is fine; by title alone is a warning, not an error.
+  if (errs(`<img src="a.svg" aria-label="Andorra" />`).length) fail("img with aria-label should not error");
+  else pass("img named by aria-label passes");
+  if (sev(`<img src="a.svg" title="Andorra" />`, /title/) !== "warn") fail("img named by title should warn");
+  else pass("img named only by title is a warning");
+
+  // Label from a design-system label component (Plane FieldLabel).
+  if (errs(`<FieldLabel htmlFor="old_password">Old</FieldLabel><Input id="old_password" />`).some((f) => /accessible label/.test(f.message)))
+    fail("FieldLabel htmlFor should label the input");
+  else pass("htmlFor on a design-system label component labels the input");
+
+  // Label from a layout wrapper with label + id (Supabase FormItemLayout).
+  if (errs(`<FormItemLayout id="name" label="Name"><Input id="name" /></FormItemLayout>`).some((f) => /accessible label/.test(f.message)))
+    fail("FormItemLayout id+label should label the input");
+  else pass("wrapper with label and id labels the input with that id");
+  // ...but not when the wrapper has no id: the label is unlinked (real).
+  if (!errs(`<FormItemLayout label="Name"><Input id="other" /></FormItemLayout>`).some((f) => /accessible label/.test(f.message)))
+    fail("wrapper label without id should still flag");
+  else pass("wrapper label with no id still flags the unlinked input");
+
+  // shadcn FormItem / FormLabel / FormControl.
+  if (errs(`<FormItem><FormLabel>Cron</FormLabel><FormControl><Input /></FormControl></FormItem>`).some((f) => /accessible label/.test(f.message)))
+    fail("shadcn FormItem with FormLabel should label the input");
+  else pass("shadcn FormItem + FormLabel labels the input");
+
+  // Input rendered through another element.
+  if (errs(`<Input size="md" render={<Search aria-label="Search" />} />`).some((f) => /accessible label/.test(f.message)))
+    fail("render-prop input should be skipped");
+  else pass("input passed through render={} is not flagged");
+
+  // Hidden parent / invisible.
+  if (errs(`<div className="hidden"><input type="file" /></div><input className="invisible" />`).length)
+    fail("inputs under a hidden parent or invisible should not error");
+  else pass("hidden parent and invisible inputs are skipped");
+
+  // Placeholder-only is a warning.
+  if (sev(`<input placeholder="Search" />`, /placeholder/) !== "warn") fail("placeholder-only input should warn");
+  else pass("placeholder-only input is a warning, not an error");
+
+  // Button whose child component supplies the text.
+  if (sev(`<button type="button"><IconMenu text="Download SVG" icon={x} /></button>`, /child component/) !== "warn")
+    fail("button with text-prop child should warn");
+  else pass("button whose child component gets text via a prop is a warning");
+  // Still an error for a bare icon.
+  if (!errs(`<button type="button"><XIcon size={12} /></button>`).some((f) => /unnamed button/.test(f.message)))
+    fail("icon-only button should still error");
+  else pass("icon-only button still an error");
+
+  // Hidden anchor.
+  if (runA11yAudit(`<a className="hidden" download />`).some((f) => /href/.test(f.message)))
+    fail("hidden anchor should be skipped");
+  else pass("hidden <a> is not flagged");
+}
+
 if (failed > 0) {
   process.stderr.write(`\n${failed} check(s) failed.\n`);
   process.exit(1);
