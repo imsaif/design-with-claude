@@ -8,7 +8,7 @@ import t from "./teardown.module.css";
 const SITE_URL = "https://www.designwithclaude.com";
 const PAGE_PATH = "/design-research/calcom-accessibility-audit";
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
-const PAGE_TITLE = "What an accessibility audit finds in Cal.com’s open-source code";
+const PAGE_TITLE = "Accessibility audit of Cal.com’s open-source code";
 const PAGE_DESCRIPTION =
   "We ran one command over Cal.diy, the open-source edition of Cal.com, and checked every finding by hand. Most were real, a few were not, and the most serious problem on the booking page was one the tool missed.";
 const DATE_PUBLISHED = "2026-12-03";

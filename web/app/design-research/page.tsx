@@ -28,7 +28,7 @@ const STUDIES = [
   {
     slug: "/design-research/calcom-accessibility-audit",
     updated: "December 2026",
-    title: "What an accessibility audit finds in Cal.com’s open-source code",
+    title: "Accessibility audit of Cal.com’s open-source code",
     summary:
       "One command over Cal.diy, the open-source edition of Cal.com, every finding checked by hand. Most were real, a few were not, and the most serious problem on the booking page was one the tool missed.",
     art: "accessibility" as const,
