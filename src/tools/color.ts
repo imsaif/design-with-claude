@@ -207,7 +207,9 @@ function resolveAliases(
       if (targets.length > 0) {
         const seen = new Set<string>();
         for (const t of targets) {
-          const scope = isDark(a.scope) ? a.scope : t.scope;
+          // Keep the alias's own scope too: `.menu { --x: var(--gray) }` is
+          // still a component's colour once resolved, not a theme colour.
+          const scope = isDark(a.scope) ? a.scope : [a.scope, t.scope].filter(Boolean).join(" ") || undefined;
           const key = `${scope ?? ""}`;
           if (seen.has(key)) continue;
           seen.add(key);

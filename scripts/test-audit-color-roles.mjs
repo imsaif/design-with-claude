@@ -552,6 +552,25 @@ function runColor(css) {
   else pass("aliases take their target's role; an undeclared target is unread, not its fallback");
 }
 
+// 35. Excalidraw-style SCSS: `.theme--dark` is dark mode, `--button-bg` is a
+// surface, a component's own colours aren't page text, and the page surface
+// isn't taken from a component rule.
+{
+  const css = `.app { --color-surface-lowest: #ffffff; --button-bg: #f1f0ff; --popup-text-inverted-color: #ffffff; --gray-50: #999999; }
+.app.theme--dark { --color-surface-lowest: #121212; --button-bg: #2e2d39; }
+.app .Help { --background: #363541; }
+.app .Btn--danger { --text-color: #aaaaaa; color: var(--text-color); }
+.app .Btn--ghost { --text-color: var(--gray-50); }`;
+  const r = runColor(css);
+  if (r.counts.error !== 0) fail("component and suffix-role tokens should not error", JSON.stringify(r.findings.map((f) => f.message)));
+  else if (!r.findings.some((f) => /component rule/.test(f.message))) fail("component-scoped text should get a note", JSON.stringify(r.findings));
+  else pass("theme--dark, suffix roles, inverted -color, and component-scoped colours");
+  // A theme-level text colour that fails still errors.
+  const bad = runColor(`.app { --text-muted: #cccccc; } .app.theme--dark { --text-muted: #333333; }`);
+  if (bad.counts.error !== 2) fail(`theme-level failures should still error (got ${bad.counts.error})`, JSON.stringify(bad.findings.map((f) => f.message)));
+  else pass("theme-level failures in both modes still error");
+}
+
 if (failed > 0) {
   process.stderr.write(`\n${failed} test(s) failed\n`);
   process.exit(1);

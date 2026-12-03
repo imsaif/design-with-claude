@@ -143,6 +143,11 @@ function classifyTokenRole(name: string): TokenRole {
   // (`--theme-text-*`), or app prefixes (`--ds-bg-*`, `--ui-border-*`).
   const lower = name.toLowerCase();
   const stripped = lower.replace(/^--(?:color|theme|ds|ui|app|brand-tokens)-/, "--");
+  // Component systems put the role last (`--button-bg`, `--popup-bg-color`,
+  // `--input-border`, `--scrollbar-thumb`). That beats a leading `--button-`.
+  if (/-(bg|background|surface|fill|backdrop)(-colou?r)?$/.test(lower)) return "surface";
+  if (/-(border|outline|ring|divider|stroke|separator)(-colou?r)?$/.test(lower)) return "border";
+  if (/-(shadow|thumb|track|glow)(-colou?r)?$/.test(lower)) return "decorative";
   const role = matchTokenRole(stripped);
   if (role !== "unknown") return role;
   // Still unknown: retry after stripping ONE generic leading segment, so
@@ -151,8 +156,28 @@ function classifyTokenRole(name: string): TokenRole {
   // being contrast-tested as if it were text — into a recognized role, so it
   // can reduce false positives but never introduce one.
   const reStripped = stripped.replace(/^--[a-z0-9]+-/, "--");
-  if (reStripped !== stripped) return matchTokenRole(reStripped);
+  if (reStripped !== stripped) {
+    const again = matchTokenRole(reStripped);
+    if (again !== "unknown") return again;
+  }
   return "unknown";
+}
+
+// A token declared inside one component's rule (`.app .menu { --x: ... }`)
+// sits on that component's background, which source can't tell us. Theme-level
+// scopes are :root/html/body, one root class, and dark-mode markers.
+function isComponentScope(scope?: string): boolean {
+  if (!scope) return false;
+  const s = scope
+    .replace(/@[\w-]+(?:\s*\([^)]*\))*(?:\s+(?![.#[&:])[^\s,.#[&:]+)*/g, " ")
+    .replace(/\[data-[\w-]+=["']?[\w-]+["']?\]/g, " ");
+  const parts = s
+    .split(/[\s>,~+]+/)
+    .filter(Boolean)
+    .filter((p) => !/^(:root|html|body|&)$/i.test(p) && !isDarkScope(p) && !isDarkScope(` ${p}`))
+    .map((p) => p.replace(/^&/, ""))
+    .filter((p) => p && !/^[.:]?(root|light|theme[\w-]*)$/i.test(p.replace(/^\./, "")));
+  return new Set(parts).size >= 2;
 }
 
 // Detects tokens declared inside a dark-mode scope so we pair them against a
@@ -161,7 +186,12 @@ function classifyTokenRole(name: string): TokenRole {
 function isDarkScope(scope?: string): boolean {
   if (!scope) return false;
   const s = scope.toLowerCase();
-  return /prefers-color-scheme:\s*dark|\bdata-theme=["']?dark["']?\]|(^|\s|>)\.dark(\s|$|>|\.)|\b(html|body)\.dark\b/.test(s);
+  return (
+    /prefers-color-scheme:\s*dark|\bdata-theme=["']?dark["']?\]|(^|\s|>)\.dark(\s|$|>|\.)|\b(html|body)\.dark\b/.test(s) ||
+    // `.theme--dark`, `.dark-theme`, `.theme-dark`, `[data-mode="dark"]`: a
+    // class or attribute whose dash-separated words include "dark".
+    /\.(?:\w+[-_]+)*dark(?!\w)|\[data-[\w-]+=["']?dark["']?\]/.test(s)
+  );
 }
 
 // Picks a project-specific surface for contrast pairing. Looks for a
@@ -169,11 +199,16 @@ function isDarkScope(scope?: string): boolean {
 // pure white / pure black when the design system doesn't declare one.
 function detectSurface(tokens: Array<{ name: string; hex: string; scope?: string }>, dark: boolean): string {
   const wantDark = dark;
-  const candidate = tokens.find((t) => {
-    if (isDarkScope(t.scope) !== wantDark) return false;
-    const name = t.name.replace(/^--(?:color|theme|ds|ui|app)-/i, "--");
-    return /^--(background|bg|surface)(-(primary|default|base|main|page|app|0|50|elevated))?$/i.test(name);
-  });
+  // The page surface is declared at the top (:root, .dark, the app's root
+  // class), not in a component's hover rule: take the least nested match.
+  const depth = (scope?: string) => (scope ?? "").split(/[\s>]+/).filter(Boolean).length;
+  const candidate = tokens
+    .filter((t) => {
+      if (isDarkScope(t.scope) !== wantDark || isComponentScope(t.scope)) return false;
+      const name = t.name.replace(/^--(?:color|theme|ds|ui|app)-/i, "--");
+      return /^--(background|bg|surface)(-(primary|default|base|main|page|app|0|50|elevated))?$/i.test(name);
+    })
+    .sort((a, b) => depth(a.scope) - depth(b.scope))[0];
   return candidate?.hex ?? (wantDark ? "#121212" : "#ffffff");
 }
 
@@ -218,7 +253,7 @@ function onFillCandidates(name: string): string[] | null {
   }
   const on = lower.match(/^--((?:[a-z0-9]+-)*?)on-(.+)$/);
   if (on) out.push(`--${on[1]}${on[2]}`);
-  const inv = /(^--|-)(text|fg|foreground)-(invert(?:ed|se))$/;
+  const inv = /(^--|-)(text|fg|foreground|content)-(invert(?:ed|se))(?:-colou?r)?$/;
   if (inv.test(lower)) {
     out.push(lower.replace(inv, "$1bg-$3"), lower.replace(inv, "$1background-$3"));
   }
@@ -376,6 +411,14 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
           });
           continue;
         }
+      }
+      if (isComponentScope(t.scope) && !fillNames) {
+        add(t, surfaceLabel, {
+          severity: "info",
+          token: t.name,
+          message: `${t.hex} would fail WCAG AA on the page background (ratio ${ratio.toFixed(2)}), but it's declared inside a component rule (${t.scope!.replace(/\s+/g, " ").slice(0, 60)}) whose background dwic can't see. Check it in place.`,
+        });
+        continue;
       }
       add(t, surfaceLabel, {
         // WCAG AA contrast failures are build-blocking errors, not warnings:
