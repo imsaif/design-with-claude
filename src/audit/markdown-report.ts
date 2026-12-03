@@ -97,7 +97,8 @@ export function writeMarkdownReport(
   const cleanup = results
     .filter((r) => r.severity !== "clean" && !shipBlockers.includes(r))
     .sort(byPriority);
-  const cleanCats = results.filter((r) => r.severity === "clean");
+  const cleanCats = results.filter((r) => r.severity === "clean" && !r.notChecked);
+  const unchecked = results.filter((r) => r.notChecked);
 
   const band = (title: string, note: string | null, rows: CategoryResult[]): string => {
     if (rows.length === 0) return "";
@@ -113,7 +114,12 @@ export function writeMarkdownReport(
       shipBlockers,
     ) +
     band("Then clean up", null, cleanup) +
-    band("Clean", null, cleanCats);
+    band("Clean", null, cleanCats) +
+    (unchecked.length > 0
+      ? `## Not checked\n\n> No findings here means dwic had nothing it could read, not that these passed.\n\n` +
+        unchecked.map((r) => `- **${CATEGORY_LABELS[r.category]}:** ${r.notChecked}`).join("\n") +
+        "\n\n"
+      : "");
 
   const followUps = results
     .filter((r) => r.severity === "error" || r.severity === "warn")

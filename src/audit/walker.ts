@@ -31,17 +31,58 @@ const SKIP_DIRS = new Set([
   "test",
   "e2e",
   "cypress",
+  // Demo and sample apps ship with the repo, not to the product's users.
+  "examples",
+  "example",
+  "playground",
+  "vendor",
 ]);
 
 const NON_UI_FILE_RE = /\.(test|spec|stories|story)\.[a-z]+$/i;
 
-const CSS_EXTS = new Set([".css"]);
+const CSS_EXTS = new Set([".css", ".scss"]);
 
 // Build output committed to the repo: a compiled Tailwind bundle turns every
 // one-off `[--brand:#fff]` class into a token declaration whose theme the
-// audit can't read, so it reported white-on-white errors on Cal.com. The
-// source files that produced it are scanned instead.
-const GENERATED_CSS_RE = /^\s*\/\*!\s*tailwindcss v\d|^\s*\/\*[\s*]*@generated\b/;
+// audit can't read, so it reported white-on-white errors on Cal.com. A
+// third-party bundle with a licence banner (Supabase ships Monaco's CSS) is
+// someone else's design system. The source files are scanned instead.
+const GENERATED_CSS_RE =
+  /^\s*\/\*!\s*tailwindcss v\d|^\s*\/\*[\s*]*@generated\b|^\s*\/\*![^]*?\b(copyright|license|licence)\b/i;
+
+// Minified: long and almost no line breaks. Nobody hand-writes CSS like this.
+function isMinifiedCss(content: string): boolean {
+  if (content.length < 5000) return false;
+  const lines = content.split("\n").length;
+  return content.length / lines > 500;
+}
+
+// Markup that never reaches the product's users: HTML copied into a
+// `public/<package>/` folder (Cal.com ships a flag-icon demo page there, 251
+// image findings), demo/playground pages, and API routes that render
+// Open Graph images.
+function isNonProductMarkup(rel: string, content: string): boolean {
+  const parts = rel.split(/[\\/]/);
+  const ext = extname(rel).toLowerCase();
+  const pub = parts.indexOf("public");
+  if ((ext === ".html" || ext === ".htm") && pub !== -1 && parts.length - pub > 2) return true;
+  // Next.js API routes (`app/api`, `pages/api`, also under route groups) and
+  // Open Graph image files. A UI folder that happens to be named `api` stays.
+  const api = parts.findIndex((p, i) => p === "api" && i > 0 && /^(app|pages|\(.+\))$/.test(parts[i - 1]!));
+  if (api !== -1) return true;
+  if (/^(opengraph|twitter)-image\.[jt]sx$/.test(parts[parts.length - 1] ?? "")) return true;
+  if (ext === ".html" || ext === ".htm") {
+    const title = content.match(/<title>([^<]*)<\/title>/i)?.[1] ?? "";
+    if (/playground|demo|example/i.test(title)) return true;
+  }
+  return false;
+}
+
+// SCSS that the CSS parsers can read: drop `//` line comments (not `://` in
+// URLs) and replace `#{...}` interpolation, whose braces break block parsing.
+function scssToCss(content: string): string {
+  return content.replace(/(^|[^:])\/\/[^\n]*/g, "$1").replace(/#\{[^}]*\}/g, "0");
+}
 const MARKUP_EXTS = new Set([".html", ".htm", ".jsx", ".tsx"]);
 
 // Files we know carry design tokens even before we read them — prioritise in
@@ -70,6 +111,8 @@ export interface WalkedInputs {
     cappedAt: number | null;
     // Build output found and left out, e.g. a committed Tailwind bundle.
     generatedCssSkipped?: number;
+    // Demo pages, vendored HTML and API routes left out of the markup scan.
+    nonProductMarkupSkipped?: number;
   };
 }
 
@@ -155,18 +198,24 @@ export function walkProject(
     const content = safeReadFile(abs);
     if (content === null) return;
     // A file the user named with --css is always read, even if generated.
-    if (!explicit && GENERATED_CSS_RE.test(content.slice(0, 400))) {
+    if (!explicit && (GENERATED_CSS_RE.test(content.slice(0, 400)) || isMinifiedCss(content))) {
       generatedCssSkipped++;
       return;
     }
     const base = abs.split("/").pop() ?? "";
-    const highSignal = HIGH_SIGNAL_CSS.has(base);
-    cssAll.push({ path: abs, content, highSignal });
+    const highSignal = HIGH_SIGNAL_CSS.has(base) || HIGH_SIGNAL_CSS.has(base.replace(/\.scss$/, ".css"));
+    const text = extname(abs).toLowerCase() === ".scss" ? scssToCss(content) : content;
+    cssAll.push({ path: abs, content: text, highSignal });
   };
-  const absorbMarkupFile = (abs: string) => {
+  let nonProductMarkupSkipped = 0;
+  const absorbMarkupFile = (abs: string, explicit = false) => {
     if (!firstSighting(abs)) return;
     const content = safeReadFile(abs);
     if (content === null) return;
+    if (!explicit && isNonProductMarkup(relative(cwd, abs), content)) {
+      nonProductMarkupSkipped++;
+      return;
+    }
     const ext = extname(abs).toLowerCase();
     // JSX/TSX: only include if we see an element; .html always in.
     if ((ext === ".jsx" || ext === ".tsx") && !JSX_MARKER_RE.test(content)) return;
@@ -187,7 +236,7 @@ export function walkProject(
   }
   for (const rel of overrides?.markupOverrides ?? []) {
     const abs = rel.startsWith("/") ? rel : join(cwd, rel);
-    absorbMarkupFile(abs);
+    absorbMarkupFile(abs, true);
   }
 
   // High-signal CSS first so token parsers see the designer's canonical tokens
@@ -214,6 +263,7 @@ export function walkProject(
       markupCount: markupAll.length,
       cappedAt,
       generatedCssSkipped,
+      nonProductMarkupSkipped,
     },
   };
 }

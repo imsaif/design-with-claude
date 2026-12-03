@@ -276,9 +276,15 @@ function writeBaseline(
 // When run as a direct script (not dispatched from setup.ts), handle argv
 // ourselves. The dispatcher wraps this function instead.
 const invokedDirectly = process.argv[1]?.endsWith("audit.js") || process.argv[1]?.endsWith("audit.ts");
+// process.exit() drops whatever stdout hasn't flushed; piped `--json` output
+// over 64 KiB was cut off mid-document. Exit once the write has drained.
+export function exitAfterFlush(code: number): void {
+  process.stdout.write("", () => process.exit(code));
+}
+
 if (invokedDirectly) {
   runAudit(process.argv)
-    .then((code) => process.exit(code))
+    .then((code) => exitAfterFlush(code))
     .catch((err) => {
       process.stderr.write(`dwic audit: fatal: ${err?.message ?? err}\n`);
       process.exit(1);

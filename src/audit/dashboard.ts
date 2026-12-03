@@ -134,7 +134,19 @@ export function renderDashboard(
   const skippedCss = inputs.totals.generatedCssSkipped ?? 0;
   if (skippedCss > 0) {
     lines.push(
-      paint(ANSI.dim, `(skipped ${skippedCss} generated CSS file${skippedCss === 1 ? "" : "s"}, e.g. compiled Tailwind; pass --css=<path> to include one)`),
+      paint(
+        ANSI.dim,
+        `(skipped ${skippedCss} generated, minified or third-party CSS file${skippedCss === 1 ? "" : "s"}; pass --css=<path> to include one)`,
+      ),
+    );
+  }
+  const skippedMarkup = inputs.totals.nonProductMarkupSkipped ?? 0;
+  if (skippedMarkup > 0) {
+    lines.push(
+      paint(
+        ANSI.dim,
+        `(skipped ${skippedMarkup} demo, vendored or API-route file${skippedMarkup === 1 ? "" : "s"} users never see; pass --markup=<path> to include one)`,
+      ),
     );
   }
   lines.push(divider());
@@ -188,8 +200,10 @@ export function renderDashboard(
     .filter((r) => r.severity !== "clean" && !shipBlockers.includes(r))
     .sort(byPriority);
   const cleanCats = results
-    .filter((r) => r.severity === "clean")
+    .filter((r) => r.severity === "clean" && !r.notChecked)
     .sort((a, b) => CATEGORY_LABELS[a.category].localeCompare(CATEGORY_LABELS[b.category]));
+  // Nothing readable is not the same as clean: list it apart, with the reason.
+  const unchecked = results.filter((r) => r.notChecked);
 
   const renderRows = (rows: CategoryResult[]) => {
     for (const r of rows) {
@@ -229,6 +243,14 @@ export function renderDashboard(
     renderRows(cleanCats);
   }
 
+  if (unchecked.length > 0) {
+    lines.push("");
+    lines.push(`  ${paint(ANSI.yellow, "Not checked")}`);
+    for (const r of unchecked) {
+      lines.push(`    ${pad(CATEGORY_LABELS[r.category], 16)}${paint(ANSI.dim, r.notChecked!)}`);
+    }
+  }
+
   lines.push("");
   lines.push(divider());
   const nothingRead = inputs.totals.cssCount === 0 && inputs.totals.markupCount === 0;
@@ -239,7 +261,9 @@ export function renderDashboard(
         ? paint(ANSI.dim, "  ·  exit 1")
         : nothingRead
           ? paint(ANSI.dim, "  ·  exit 0 — nothing checked")
-          : paint(ANSI.dim, "  ·  exit 0 — passes CI");
+          : unchecked.length > 0
+            ? paint(ANSI.dim, `  ·  exit 0 — ${unchecked.length} not checked`)
+            : paint(ANSI.dim, "  ·  exit 0 — passes CI");
   lines.push(
     `  ${results.length} categories · ${totalFindings} finding${totalFindings === 1 ? "" : "s"} · ${severityBadge("error")} ${totalErr} · ${severityBadge("warn")} ${totalWarn} · ${severityBadge("info")} ${totalInfo}${ciHint}`,
   );
@@ -279,6 +303,14 @@ export function renderDashboard(
     lines.push("");
     lines.push(
       paint(ANSI.yellow, "Nothing to audit: dwic reads .css, .html, .jsx and .tsx files and found none here. Vue, Svelte and Astro files aren't read yet."),
+    );
+  } else if (unchecked.length > 0) {
+    lines.push("");
+    lines.push(
+      paint(
+        ANSI.yellow,
+        `No errors or warnings in what was checked. ${unchecked.map((r) => CATEGORY_LABELS[r.category]).join(", ")} could not be checked; see above.`,
+      ),
     );
   } else {
     lines.push("");

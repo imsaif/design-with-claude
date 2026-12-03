@@ -167,6 +167,37 @@ function track(d) { cleanup.push(d); return d; }
   else pass("generated CSS skip count reported (2)");
 }
 
+// --- 10: vendored, minified and demo files are skipped; product files kept ---
+{
+  const minified = ".a{color:red}".repeat(800);
+  const dir = track(makeFixture({
+    "src/theme.scss": "// brand\n:root { --color-primary: #6965db; .x { content: '#{$y}'; } }",
+    "public/monaco-editor/vs/editor.main.css": "/*!-----\n * Copyright (c) Microsoft Corporation. All rights reserved.\n * Released under the MIT license\n *-----*/\n.monaco{}",
+    "public/min/app.css": minified,
+    "public/country-flag-icons/3x2/index.html": "<html><img title=\"AD\" src=\"AD.svg\"></html>",
+    "public/index.html": "<html><title>Acme</title><main>Hi</main></html>",
+    "embed/index.html": "<html><title>Embed Playground</title><button></button></html>",
+    "examples/demo/App.tsx": "export const A = () => <button />;",
+    "app/api/og/route.tsx": "export const GET = () => <div><img src=\"x\" /></div>;",
+    "src/components/api/KeyForm.tsx": "export const K = () => <input />;",
+    "src/App.tsx": "export const App = () => <main><h1>Hi</h1></main>;",
+  }));
+  const r = walkProject(dir);
+  const css = r.cssFiles.join(",");
+  if (!css.includes("theme.scss") || r.cssFiles.length !== 1) fail(`only theme.scss should be read, got ${css}`);
+  else pass(".scss read; licence-banner and minified CSS skipped");
+  if (!r.cssContent.includes("--color-primary: #6965db") || r.cssContent.includes("// brand") || r.cssContent.includes("#{"))
+    fail("scss should be cleaned of // comments and #{} interpolation");
+  else pass("scss // comments and #{} interpolation removed before parsing");
+  const markup = r.markupFiles.sort().join(",");
+  const want = ["public/index.html", "src/App.tsx", "src/components/api/KeyForm.tsx"];
+  if (markup !== want.join(",")) fail(`markup should be ${want.join(",")}, got ${markup}`);
+  else pass("demo, vendored public HTML, examples and API routes skipped; a UI folder named api kept");
+  if (r.totals.nonProductMarkupSkipped !== 3 || r.totals.generatedCssSkipped !== 2)
+    fail(`skips should be counted (3 markup, 2 css), got ${r.totals.nonProductMarkupSkipped}/${r.totals.generatedCssSkipped}`);
+  else pass("skipped files are counted for the dashboard");
+}
+
 for (const dir of cleanup) {
   try { rmSync(dir, { recursive: true, force: true }); } catch {}
 }

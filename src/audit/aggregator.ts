@@ -4,7 +4,7 @@
 
 import type { WalkedInputs } from "./walker.js";
 import { locateMarkupFindings, locateTokenFindings } from "./locate.js";
-import { parseTokensFromCss, contrastRatio, classifyContrast } from "../tools/color.js";
+import { parseColorTokens, contrastRatio, classifyContrast } from "../tools/color.js";
 import { stripCssComments } from "../tools/css-utils.js";
 import {
   parseTypeTokensFromCss,
@@ -16,7 +16,7 @@ import { parseSpacingTokensFromCss, auditSpacingTokens } from "../tools/spacing.
 import { checkMandatedFamily } from "../tools/typography.js";
 import { runA11yAudit } from "../tools/accessibility.js";
 import { runFormAudit } from "../tools/form.js";
-import { runNavAudit } from "../tools/navigation.js";
+import { runNavAudit, runNavAuditBySource } from "../tools/navigation.js";
 import { runMotionAudit } from "../tools/motion.js";
 import { runContentAudit } from "../tools/content.js";
 
@@ -49,6 +49,9 @@ export interface CategoryResult {
   findings: GenericFinding[];
   gist: string;
   counts: { error: number; warn: number; info: number };
+  // Set when the category had nothing it could read, so "no findings" means
+  // "not checked", never "clean". The reason says what was missing.
+  notChecked?: string;
 }
 
 const CATEGORY_ORDER: Category[] = [
@@ -129,7 +132,8 @@ function matchTokenRole(n: string): TokenRole {
   if (/^--(text|foreground|fg|on-|content|caption|placeholder|label-text)\b/.test(n)) return "text";
   if (/^--(background|bg|surface|elevated|overlay|backdrop|panel|sheet|tint|fill|soft|canvas|sunken)\b/.test(n)) return "surface";
   if (/^--(border|divider|outline|ring|stroke|hairline|separator|rule|line|keyline)\b/.test(n)) return "border";
-  if (/^--(success|warning|error|danger|info|focus|state|status|muted|disabled|highlight|shadow|caret|selection)\b/.test(n)) return "decorative";
+  // `--chart-*`: data-viz fills, held to 3:1 as graphics, not 4.5:1 as text.
+  if (/^--(success|warning|error|danger|info|focus|state|status|muted|disabled|highlight|shadow|caret|selection|chart)\b/.test(n)) return "decorative";
   if (/^--(accent|primary|brand|action|cta|link|interactive|button)\b/.test(n)) return "accent";
   return "unknown";
 }
@@ -140,6 +144,11 @@ function classifyTokenRole(name: string): TokenRole {
   // (`--theme-text-*`), or app prefixes (`--ds-bg-*`, `--ui-border-*`).
   const lower = name.toLowerCase();
   const stripped = lower.replace(/^--(?:color|theme|ds|ui|app|brand-tokens)-/, "--");
+  // Component systems put the role last (`--button-bg`, `--popup-bg-color`,
+  // `--input-border`, `--scrollbar-thumb`). That beats a leading `--button-`.
+  if (/-(bg|background|surface|fill|backdrop)(-colou?r)?$/.test(lower)) return "surface";
+  if (/-(border|outline|ring|divider|stroke|separator)(-colou?r)?$/.test(lower)) return "border";
+  if (/-(shadow|thumb|track|glow)(-colou?r)?$/.test(lower)) return "decorative";
   const role = matchTokenRole(stripped);
   if (role !== "unknown") return role;
   // Still unknown: retry after stripping ONE generic leading segment, so
@@ -148,8 +157,31 @@ function classifyTokenRole(name: string): TokenRole {
   // being contrast-tested as if it were text — into a recognized role, so it
   // can reduce false positives but never introduce one.
   const reStripped = stripped.replace(/^--[a-z0-9]+-/, "--");
-  if (reStripped !== stripped) return matchTokenRole(reStripped);
+  if (reStripped !== stripped) {
+    const again = matchTokenRole(reStripped);
+    if (again !== "unknown") return again;
+  }
   return "unknown";
+}
+
+// Names ending in a palette step: a number, light/dark grades, white/black.
+const PALETTE_STEP_RE = /-(\d{1,3}|(light|dark)(er|est)?(-(light|dark)(er|est)?)?|white|black)$/i;
+
+// A token declared inside one component's rule (`.app .menu { --x: ... }`)
+// sits on that component's background, which source can't tell us. Theme-level
+// scopes are :root/html/body, one root class, and dark-mode markers.
+function isComponentScope(scope?: string): boolean {
+  if (!scope) return false;
+  const s = scope
+    .replace(/@[\w-]+(?:\s*\([^)]*\))*(?:\s+(?![.#[&:])[^\s,.#[&:]+)*/g, " ")
+    .replace(/\[data-[\w-]+=["']?[\w-]+["']?\]/g, " ");
+  const parts = s
+    .split(/[\s>,~+]+/)
+    .filter(Boolean)
+    .filter((p) => !/^(:root|html|body|&)$/i.test(p) && !isDarkScope(p) && !isDarkScope(` ${p}`))
+    .map((p) => p.replace(/^&/, ""))
+    .filter((p) => p && !/^[.:]?(root|light|theme[\w-]*)$/i.test(p.replace(/^\./, "")));
+  return new Set(parts).size >= 2;
 }
 
 // Detects tokens declared inside a dark-mode scope so we pair them against a
@@ -158,7 +190,12 @@ function classifyTokenRole(name: string): TokenRole {
 function isDarkScope(scope?: string): boolean {
   if (!scope) return false;
   const s = scope.toLowerCase();
-  return /prefers-color-scheme:\s*dark|\bdata-theme=["']?dark["']?\]|(^|\s|>)\.dark(\s|$|>|\.)|\b(html|body)\.dark\b/.test(s);
+  return (
+    /@(?:custom-)?variant\s+dark\b|prefers-color-scheme:\s*dark|\bdata-theme=["']?dark["']?\]|(^|\s|>)\.dark(\s|$|>|\.)|\b(html|body)\.dark\b/.test(s) ||
+    // `.theme--dark`, `.dark-theme`, `.theme-dark`, `[data-mode="dark"]`: a
+    // class or attribute whose dash-separated words include "dark".
+    /\.(?:\w+[-_]+)*dark(?!\w)|\[data-[\w-]+=["']?dark["']?\]/.test(s)
+  );
 }
 
 // Picks a project-specific surface for contrast pairing. Looks for a
@@ -166,11 +203,16 @@ function isDarkScope(scope?: string): boolean {
 // pure white / pure black when the design system doesn't declare one.
 function detectSurface(tokens: Array<{ name: string; hex: string; scope?: string }>, dark: boolean): string {
   const wantDark = dark;
-  const candidate = tokens.find((t) => {
-    if (isDarkScope(t.scope) !== wantDark) return false;
-    const name = t.name.replace(/^--(?:color|theme|ds|ui|app)-/i, "--");
-    return /^--(background|bg|surface)(-(primary|default|base|main|page|app|0|50|elevated))?$/i.test(name);
-  });
+  // The page surface is declared at the top (:root, .dark, the app's root
+  // class), not in a component's hover rule: take the least nested match.
+  const depth = (scope?: string) => (scope ?? "").split(/[\s>]+/).filter(Boolean).length;
+  const candidate = tokens
+    .filter((t) => {
+      if (isDarkScope(t.scope) !== wantDark || isComponentScope(t.scope)) return false;
+      const name = t.name.replace(/^--(?:color|theme|ds|ui|app)-/i, "--");
+      return /^--(background|bg|surface)(-(primary|default|base|main|page|app|0|50|elevated))?$/i.test(name);
+    })
+    .sort((a, b) => depth(a.scope) - depth(b.scope))[0];
   return candidate?.hex ?? (wantDark ? "#121212" : "#ffffff");
 }
 
@@ -215,7 +257,7 @@ function onFillCandidates(name: string): string[] | null {
   }
   const on = lower.match(/^--((?:[a-z0-9]+-)*?)on-(.+)$/);
   if (on) out.push(`--${on[1]}${on[2]}`);
-  const inv = /(^--|-)(text|fg|foreground)-(invert(?:ed|se))$/;
+  const inv = /(^--|-)(text|fg|foreground|content)-(invert(?:ed|se))(?:-colou?r)?$/;
   if (inv.test(lower)) {
     out.push(lower.replace(inv, "$1bg-$3"), lower.replace(inv, "$1background-$3"));
   }
@@ -237,7 +279,14 @@ function findFill(
   tokens: Array<{ name: string; hex: string; scope?: string }>,
   names: string[],
   dark: boolean,
+  scope?: string,
 ): { name: string; hex: string } | null {
+  // Same scope first: `.theme-zinc --primary-foreground` goes with
+  // `.theme-zinc --primary`, not with whichever theme was declared last.
+  for (const n of names) {
+    const hit = tokens.find((t) => t.name.toLowerCase() === n && (t.scope ?? "") === (scope ?? ""));
+    if (hit) return { name: hit.name, hex: hit.hex };
+  }
   for (const n of names) {
     let hit: { name: string; hex: string } | null = null;
     for (const t of tokens) {
@@ -250,17 +299,45 @@ function findFill(
 
 function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): CategoryResult {
   const css = stripCssComments(rawCss);
-  const tokens = parseTokensFromCss(css);
-  const findings: GenericFinding[] = [];
+  const { tokens, unread } = parseColorTokens(css);
+  const unreadExample = unread[0] ? ` (e.g. ${unread[0].name}: ${unread[0].raw})` : "";
   if (tokens.length === 0) {
     return {
       category: "color",
       severity: "clean",
       findings: [],
-      gist: "no color tokens detected",
+      gist: "not checked",
       counts: { error: 0, warn: 0, info: 0 },
+      notChecked:
+        unread.length > 0
+          ? `${unread.length} colour value${unread.length === 1 ? "" : "s"} in a format dwic can't read${unreadExample}`
+          : "no colour tokens found in the scanned CSS",
     };
   }
+  // One finding per colour problem: an alias (`--color-muted: var(--muted)`),
+  // the token it points at, and the same token declared in two files all
+  // describe one pairing. Keep the most severe, list every name.
+  const findings: GenericFinding[] = [];
+  const byKey = new Map<string, GenericFinding>();
+  const rank = { info: 0, warn: 1, error: 2 } as const;
+  const add = (t: { name: string; aliasOf?: string; hex: string }, against: string, f: GenericFinding) => {
+    // Tailwind v4's `@theme inline` re-declares every token as `--color-x:
+    // var(--x)`, so the same failure arrives once per name; key on the base.
+    const base = (n: string) => n.replace(/--color-/g, "--");
+    const key = `${base(t.aliasOf ?? t.name)}|${t.hex}|${base(against)}`;
+    const prev = byKey.get(key);
+    if (!prev) {
+      byKey.set(key, f);
+      findings.push(f);
+      return;
+    }
+    const names = new Set([...(prev.token ?? "").split(" / "), t.name].filter(Boolean));
+    if (rank[f.severity] > rank[prev.severity]) {
+      prev.severity = f.severity;
+      prev.message = f.message;
+    }
+    prev.token = [...names].join(" / ");
+  };
   const lightSurface = detectSurface(tokens, false);
   const darkSurface = detectSurface(tokens, true);
   // A colour that some other token is "text on" is a fill: shadcn's --accent
@@ -270,19 +347,30 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
   let aaFailCount = 0;
   let skippedRole = 0;
   for (const t of tokens) {
-    const role = classifyTokenRole(t.name);
+    // An alias whose own name says nothing (`--color-default: var(--cal-bg)`)
+    // takes the role of the colour it points at. One whose name does say
+    // (`--text-subtle: var(--gray-400)`) keeps its own.
+    const ownRole = classifyTokenRole(t.name);
+    const role = ownRole === "unknown" && t.aliasOf ? classifyTokenRole(t.aliasOf) : ownRole;
+    const names = t.aliasOf ? [t.name, t.aliasOf] : [t.name];
     // Surfaces, borders, and decorative tokens aren't body text — skip the
     // 4.5:1 check that would flag every background-*, border-*, ring-* token.
     if (role === "surface" || role === "border" || role === "decorative") {
       skippedRole++;
       continue;
     }
+    const usedAsText = () => names.some((n) => tokenUsage(n, css, markup).text);
     // A fill is still checked if the markup uses it as text (`text-primary`).
-    if (fills.has(t.name.toLowerCase()) && !tokenUsage(t.name, css, markup).text) {
+    if (names.some((n) => fills.has(n.toLowerCase())) && !usedAsText()) {
       skippedRole++;
       continue;
     }
-    const usage = role === "unknown" ? tokenUsage(t.name, css, markup) : null;
+    // Accent-named colours (`--button-gray-1`) are text only if something
+    // uses them as text: one used only for backgrounds and borders is a fill.
+    const usage =
+      role === "unknown" || role === "accent"
+        ? names.map((n) => tokenUsage(n, css, markup)).reduce((a, b) => ({ text: a.text || b.text, nonText: a.nonText || b.nonText }))
+        : null;
     if (usage?.nonText && !usage.text) {
       skippedRole++;
       continue;
@@ -291,17 +379,26 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
     // their scope. Pairing a dark-mode --text-primary against #ffffff is the
     // class of false positive this whole helper exists to prevent.
     const dark = isDarkScope(t.scope);
-    let surface = dark ? darkSurface : lightSurface;
+    // A theme block that declares its own page background (`.theme-rose {
+    // --background: ... }`) is checked against that, not the default theme's.
+    const ownSurface = t.scope
+      ? tokens.find(
+          (s) =>
+            (s.scope ?? "") === t.scope &&
+            /^--(?:color-)?(background|bg|surface)(-(default|base|main|page|app))?$/i.test(s.name),
+        )
+      : undefined;
+    let surface = ownSurface?.hex ?? (dark ? darkSurface : lightSurface);
     let surfaceLabel = surface;
     // Text made for a coloured fill (button labels) is checked against that
     // fill, never the page: white-on-brand is fine, white-on-page is not.
-    const fillNames = onFillCandidates(t.name);
+    const fillNames = onFillCandidates(t.name) ?? (t.aliasOf ? onFillCandidates(t.aliasOf) : null);
     if (fillNames) {
-      const fill = findFill(tokens, fillNames, dark);
+      const fill = findFill(tokens, fillNames, dark, t.scope);
       if (!fill) {
         // The fill isn't in the scanned CSS, so any ratio would be a guess.
         if (!classifyContrast(contrastRatio(t.hex, surface)).aaLarge) {
-          findings.push({
+          add(t, fillNames[0], {
             severity: "info",
             token: t.name,
             message: `${t.hex} is text for a coloured fill (${fillNames[0]}), which wasn't found in the scanned CSS. Check its contrast against that fill.`,
@@ -317,8 +414,8 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
     if (!c.aaBody && !c.aaLarge) {
       // Unknown role and no usage found: it may be text in a file type we don't
       // scan, so say so, but don't fail a build on a guess.
-      if (usage && !usage.text) {
-        findings.push({
+      if (role === "unknown" && usage && !usage.text) {
+        add(t, surfaceLabel, {
           severity: "info",
           token: t.name,
           message: `${t.hex} on ${surfaceLabel} would fail WCAG AA (ratio ${ratio.toFixed(2)}) if used as text, but no use of this token was found in the scanned files. Check it if it colors text.`,
@@ -330,9 +427,9 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
       // page but passes on that background, the page is probably the wrong
       // pairing; say so without failing the build. Fails on both: still an error.
       if (!fillNames) {
-        const mirror = findFill(tokens, mirroredBackgrounds(t.name), dark);
+        const mirror = findFill(tokens, names.flatMap((n) => mirroredBackgrounds(n)), dark, t.scope);
         if (mirror && classifyContrast(contrastRatio(t.hex, mirror.hex)).aaLarge) {
-          findings.push({
+          add(t, surfaceLabel, {
             severity: "info",
             token: t.name,
             message: `${t.hex} on ${surfaceLabel} fails WCAG AA (ratio ${ratio.toFixed(2)}) but passes on ${mirror.name} (${mirror.hex}), which its name pairs it with. Check it is never used directly on the page.`,
@@ -340,8 +437,32 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
           continue;
         }
       }
-      aaFailCount++;
-      findings.push({
+      // A palette swatch (`--color-gray-10`, `--primary-light`, `--icon-white`)
+      // names a colour, not a job: whether it fails depends on the background
+      // where each rule uses it, which the token can't tell us.
+      // An accent's numbered step (`--accent-500`) is often the brand text
+      // colour itself, so only its named tints and shades count here.
+      const swatch =
+        role === "unknown"
+          ? PALETTE_STEP_RE.test(t.name)
+          : role === "accent" && /-(light|dark)(er|est)?(-(light|dark)(er|est)?)?$/i.test(t.name);
+      if (swatch && !fillNames) {
+        add(t, surfaceLabel, {
+          severity: "info",
+          token: t.name,
+          message: `${t.hex} is a palette colour that's used as text somewhere and would fail WCAG AA on the page background (ratio ${ratio.toFixed(2)}). Check the places it colours text.`,
+        });
+        continue;
+      }
+      if (isComponentScope(t.scope) && !fillNames) {
+        add(t, surfaceLabel, {
+          severity: "info",
+          token: t.name,
+          message: `${t.hex} would fail WCAG AA on the page background (ratio ${ratio.toFixed(2)}), but it's declared inside a component rule (${t.scope!.replace(/\s+/g, " ").slice(0, 60)}) whose background dwic can't see. Check it in place.`,
+        });
+        continue;
+      }
+      add(t, surfaceLabel, {
         // WCAG AA contrast failures are build-blocking errors, not warnings:
         // under the EU Accessibility Act (in force since June 2025) they are
         // compliance failures, and dwic exits non-zero so they fail CI.
@@ -350,6 +471,15 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
         message: `${t.hex} on ${surfaceLabel} fails WCAG AA (ratio ${ratio.toFixed(2)}; AA large 3, AA body 4.5).`,
       });
     }
+  }
+
+  aaFailCount = findings.filter((f) => f.severity === "error").length;
+  if (unread.length > 0) {
+    findings.push({
+      severity: "info",
+      token: "unread colours",
+      message: `${unread.length} colour value${unread.length === 1 ? "" : "s"} couldn't be read, so ${unread.length === 1 ? "it was" : "they were"} not checked${unreadExample}.`,
+    });
   }
 
   // Mandated-accent check.
@@ -388,7 +518,8 @@ function buildTypographyResult(css: string, opts: AggregateOptions): CategoryRes
       category: "typography",
       severity: "clean",
       findings: [],
-      gist: "no type tokens detected",
+      gist: "not checked",
+      notChecked: "no type tokens (font sizes, line heights, weights) found in the scanned CSS",
       counts: { error: 0, warn: 0, info: 0 },
     };
   }
@@ -434,7 +565,8 @@ function buildSpacingResult(css: string, opts: AggregateOptions): CategoryResult
       category: "spacing",
       severity: "clean",
       findings: [],
-      gist: "no spacing tokens detected",
+      gist: "not checked",
+      notChecked: "no spacing tokens found in the scanned CSS",
       counts: { error: 0, warn: 0, info: 0 },
     };
   }
@@ -458,7 +590,8 @@ function buildA11yResult(markup: string, sources?: WalkedInputs["markupSources"]
       category: "accessibility",
       severity: "clean",
       findings: [],
-      gist: "no markup scanned",
+      gist: "not checked",
+      notChecked: "no HTML, JSX or TSX files found",
       counts: { error: 0, warn: 0, info: 0 },
     };
   }
@@ -502,7 +635,7 @@ function buildFormResult(markup: string, sources?: WalkedInputs["markupSources"]
   return { category: "form", severity: worstSeverity(findings), findings, gist: truncateGist(parts.join(" · ")), counts: counts(findings) };
 }
 
-function buildNavResult(markup: string): CategoryResult {
+function buildNavResult(markup: string, sources?: Array<{ content: string }>): CategoryResult {
   if (!/<nav\b/i.test(markup)) {
     return {
       category: "navigation",
@@ -512,7 +645,7 @@ function buildNavResult(markup: string): CategoryResult {
       counts: { error: 0, warn: 0, info: 0 },
     };
   }
-  const raw = runNavAudit(markup);
+  const raw = sources && sources.length > 0 ? runNavAuditBySource(sources) : runNavAudit(markup);
   const findings: GenericFinding[] = raw.map((f) => ({
     severity: f.severity,
     element: f.element,
@@ -553,7 +686,8 @@ function buildCopyResult(markup: string): CategoryResult {
       category: "copy",
       severity: "clean",
       findings: [],
-      gist: "no copy scanned",
+      gist: "not checked",
+      notChecked: "no UI text found to read",
       counts: { error: 0, warn: 0, info: 0 },
     };
   }
@@ -574,12 +708,49 @@ function buildCopyResult(markup: string): CategoryResult {
   return { category: "copy", severity: worstSeverity(findings), findings, gist: truncateGist(parts.join(" · ")), counts: counts(findings) };
 }
 
+// More than this many identical findings in one file read as one problem
+// repeated (a generated list, a copied table), so they show as one finding
+// with a count, pointing at the first.
+const REPEAT_LIMIT = 5;
+
+function collapseRepeats(findings: GenericFinding[]): GenericFinding[] {
+  const groups = new Map<string, GenericFinding[]>();
+  for (const f of findings) {
+    if (f.files?.length !== 1) continue;
+    const key = `${f.severity}|${f.files[0]}|${f.message}`;
+    groups.set(key, [...(groups.get(key) ?? []), f]);
+  }
+  const out: GenericFinding[] = [];
+  const done = new Set<string>();
+  for (const f of findings) {
+    const key = f.files?.length === 1 ? `${f.severity}|${f.files[0]}|${f.message}` : null;
+    const group = key ? groups.get(key)! : null;
+    if (!group || group.length <= REPEAT_LIMIT) {
+      out.push(f);
+      continue;
+    }
+    if (done.has(key!)) continue;
+    done.add(key!);
+    const first = group.reduce((a, b) => ((b.line ?? Infinity) < (a.line ?? Infinity) ? b : a));
+    out.push({ ...first, message: `${f.message} (${group.length} times in this file)` });
+  }
+  return out;
+}
+
 export function aggregate(inputs: WalkedInputs, opts: AggregateOptions = {}): CategoryResult[] {
   const { cssContent, markupContent, markupSources = [], cssSources = [] } = inputs;
   const withFiles = (r: CategoryResult, findings: GenericFinding[]): CategoryResult => ({ ...r, findings });
   const tokens = (r: CategoryResult) => withFiles(r, locateTokenFindings(r.findings, cssSources));
-  const markup = (r: CategoryResult, audit: (content: string) => Array<{ element: string; message: string }>) =>
-    withFiles(r, locateMarkupFindings(r.findings, markupSources, audit));
+  const markup = (r: CategoryResult, audit: (content: string) => Array<{ element: string; message: string }>) => {
+    const located = collapseRepeats(locateMarkupFindings(r.findings, markupSources, audit));
+    const c = counts(located);
+    // Accessibility's summary quotes its counts; keep it matching the collapsed list.
+    const gist =
+      r.category === "accessibility" && located.length > 0
+        ? truncateGist(`${c.error} error${c.error === 1 ? "" : "s"} · ${c.warn} warn${c.warn === 1 ? "" : "s"}`)
+        : r.gist;
+    return { ...r, findings: located, counts: c, gist };
+  };
   const motion = buildMotionResult(cssContent, markupContent);
   return [
     tokens(buildColorResult(cssContent, opts, markupContent)),
@@ -587,7 +758,7 @@ export function aggregate(inputs: WalkedInputs, opts: AggregateOptions = {}): Ca
     tokens(buildSpacingResult(cssContent, opts)),
     markup(buildA11yResult(markupContent, markupSources), (c) => runA11yAudit(c)),
     markup(buildFormResult(markupContent, markupSources), (c) => runFormAudit(c)),
-    markup(buildNavResult(markupContent), (c) => runNavAudit(c)),
+    markup(buildNavResult(markupContent, markupSources), (c) => runNavAudit(c)),
     withFiles(motion, locateMarkupFindings(motion.findings, cssSources, (c) => runMotionAudit(c))),
     markup(buildCopyResult(markupContent), (c) => runContentAudit(c, { source: true })),
   ];

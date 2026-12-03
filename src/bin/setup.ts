@@ -555,9 +555,10 @@ async function main(): Promise<void> {
       await runUninstall(args);
       break;
     case "audit": {
-      const { runAudit } = await import("./audit.js");
+      const { runAudit, exitAfterFlush } = await import("./audit.js");
       const code = await runAudit(process.argv);
-      process.exit(code);
+      exitAfterFlush(code);
+      return;
     }
   }
 }

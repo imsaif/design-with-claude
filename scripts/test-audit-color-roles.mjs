@@ -484,6 +484,112 @@ function runColor(css) {
   else pass("a fill used as text (text-primary) is still checked as text");
 }
 
+// 29. Nothing readable is "not checked", never clean.
+{
+  const r = runColor(`:root { --bg-default: color-mix(in srgb, red, blue); }`);
+  if (!r.notChecked || r.gist !== "not checked") fail(`unreadable-only CSS should be not checked, got ${JSON.stringify(r)}`);
+  else pass("CSS with no readable colours is marked not checked, with a reason");
+  const e = runColor(``);
+  if (!e.notChecked) fail("empty CSS should be not checked");
+  else pass("no CSS at all is not checked");
+}
+
+// 30. Bare channels: Dub's Tailwind v3 RGB triplets and shadcn v3 hsl.
+{
+  const css = `
+    :root {
+      --content-muted: 163 163 163;
+      --foreground: 222.2 84% 4.9%;
+      --gap-scale: 1 2 3;
+    }
+  `;
+  const r = runColor(css);
+  if (r.notChecked || !r.findings.some((f) => f.token === "--content-muted" && f.severity === "error"))
+    fail(`bare channels should be read, got ${JSON.stringify(r)}`);
+  else pass("bare rgb and hsl channel values are read; light grey text flagged");
+}
+
+// 31. Aliases are checked under the semantic name, merged with their target.
+{
+  const css = `
+    :root { --gray-400: #a3a3a3; --text-subtle: var(--gray-400); --color-text-subtle: var(--text-subtle); }
+  `;
+  const r = runColor(css);
+  const errs = r.findings.filter((f) => f.severity === "error");
+  if (errs.length !== 1 || !/--text-subtle/.test(errs[0].token))
+    fail(`alias chain should give one error naming the text token, got ${JSON.stringify(r.findings)}`);
+  else pass("var() alias chains resolve, and alias + target merge into one finding");
+}
+
+// 32. .dark nested in @layer keeps its theme (shadcn v3 layout).
+{
+  const css = `
+    @layer base {
+      :root { --background: 0 0% 100%; --foreground: 222.2 84% 4.9%; }
+      .dark { --background: 222.2 84% 4.9%; --foreground: 210 40% 98%; }
+    }
+  `;
+  const r = runColor(css);
+  if (r.counts.error !== 0) fail(`nested .dark should pair with the dark background, got ${JSON.stringify(r.findings)}`);
+  else pass(".dark inside @layer base keeps its dark theme");
+}
+
+// 33. Values written as colours that can't be evaluated are reported.
+{
+  const css = `:root { --text-main: #111111; --brand-mix: color-mix(in oklab, #000 20%, #fff); --font-text: Inter, sans-serif; }`;
+  const r = runColor(css);
+  const note = r.findings.find((f) => f.token === "unread colours");
+  if (!note || !/1 colour value/.test(note.message)) fail(`color-mix should be reported as unread (and only it), got ${JSON.stringify(r.findings)}`);
+  else pass("unreadable colour values are counted and reported; font names are not");
+}
+
+// 34. Cal.com: a neutral-named alias takes its target's role (--color-default
+// points at a background), and var(--runtime, white) is unread, not "white".
+{
+  const r = runColor(`:root{--cal-bg:#ffffff;--cal-text:#111111;--color-default:var(--cal-bg);--text-color-brand:var(--cal-brand-text,white);}`);
+  if (r.counts.error !== 0 || !r.findings.some((f) => /unread/.test(f.token ?? "")))
+    fail("alias to a background, or to an undeclared runtime colour, should not error", JSON.stringify(r.findings.map((f) => f.message)));
+  else pass("aliases take their target's role; an undeclared target is unread, not its fallback");
+}
+
+// 35. Excalidraw-style SCSS: `.theme--dark` is dark mode, `--button-bg` is a
+// surface, a component's own colours aren't page text, and the page surface
+// isn't taken from a component rule.
+{
+  const css = `.app { --color-surface-lowest: #ffffff; --button-bg: #f1f0ff; --popup-text-inverted-color: #ffffff; --gray-50: #999999; }
+.app.theme--dark { --color-surface-lowest: #121212; --button-bg: #2e2d39; }
+.app .Help { --background: #363541; }
+.app .Btn--danger { --text-color: #aaaaaa; color: var(--text-color); }
+.app .Btn--ghost { --text-color: var(--gray-50); }`;
+  const r = runColor(css);
+  if (r.counts.error !== 0) fail("component and suffix-role tokens should not error", JSON.stringify(r.findings.map((f) => f.message)));
+  else if (!r.findings.some((f) => /component rule/.test(f.message))) fail("component-scoped text should get a note", JSON.stringify(r.findings));
+  else pass("theme--dark, suffix roles, inverted -color, and component-scoped colours");
+  // A theme-level text colour that fails still errors.
+  const bad = runColor(`.app { --text-muted: #cccccc; } .app.theme--dark { --text-muted: #333333; }`);
+  if (bad.counts.error !== 2) fail(`theme-level failures should still error (got ${bad.counts.error})`, JSON.stringify(bad.findings.map((f) => f.message)));
+  else pass("theme-level failures in both modes still error");
+}
+
+// 36. shadcn: one theme's text pairs with its own theme's fill; a :root alias
+// doesn't override what .dark sets itself; Tailwind's --color- copies merge;
+// see-through colours and chart fills aren't judged as text; @variant dark.
+{
+  const css = `.theme-zinc { --primary: #18181b; --primary-foreground: #fafafa; }
+.theme-violet { --primary: #6d28d9; --primary-foreground: #f9fafb; }
+:root { --background: #ffffff; --foreground: #0a0a0a; --surface: #f8f8f8; --surface-foreground: var(--foreground); --code: var(--surface); --code-foreground: var(--surface-foreground); --chart-1: #d4d4d4; --secondary: #f4f4f5; --secondary-foreground: #18181b; }
+.dark { --background: #0a0a0a; --foreground: #fafafa; --surface: #161616; --surface-foreground: #a1a1a1; --code: var(--surface); --code-foreground: var(--surface-foreground); }
+.theme-sketch { --secondary: #ffffff; --secondary-foreground: #4f46e5; @variant dark { --secondary: oklch(1 0 0 / 0.2); --secondary-foreground: oklch(1 0 0); } }
+@theme inline { --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); }
+.x { color: var(--chart-1); }`;
+  const r = runColor(css);
+  if (r.counts.error !== 0) fail("shadcn themes should produce no errors", JSON.stringify(r.findings.filter((f) => f.severity === "error").map((f) => [f.token, f.message])));
+  else pass("per-theme fills, dark overrides of aliases, --color- merge, alpha, chart, @variant dark");
+  const one = runColor(`:root { --primary: #5ea500; --primary-foreground: #f7fee7; } @theme inline { --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); }`);
+  if (one.counts.error !== 1) fail(`a real failure should be reported once, not per Tailwind copy (got ${one.counts.error})`);
+  else pass("a real on-fill failure is reported once, naming both copies");
+}
+
 if (failed > 0) {
   process.stderr.write(`\n${failed} test(s) failed\n`);
   process.exit(1);

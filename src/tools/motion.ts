@@ -161,7 +161,9 @@ export function auditExpensiveProperties(css: string): MotionFinding[] {
     if (EXPENSIVE_PROPS.has(prop)) hits.push(prop);
   }
   // For `animation`, the properties are inside @keyframes — check those blocks.
-  const kfRe = /@keyframes\s+[a-zA-Z_][\w-]*\s*\{([\s\S]*?)\n\}/g;
+  // Balanced braces, so a minified `...}}` ends the block where it really
+  // ends instead of running on to the next file's first "\n}".
+  const kfRe = /@keyframes\s+[a-zA-Z_][\w-]*\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g;
   for (const kf of css.matchAll(kfRe)) {
     const body = kf[1];
     for (const prop of EXPENSIVE_PROPS) {
