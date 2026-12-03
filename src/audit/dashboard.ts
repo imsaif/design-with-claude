@@ -134,7 +134,19 @@ export function renderDashboard(
   const skippedCss = inputs.totals.generatedCssSkipped ?? 0;
   if (skippedCss > 0) {
     lines.push(
-      paint(ANSI.dim, `(skipped ${skippedCss} generated CSS file${skippedCss === 1 ? "" : "s"}, e.g. compiled Tailwind; pass --css=<path> to include one)`),
+      paint(
+        ANSI.dim,
+        `(skipped ${skippedCss} generated, minified or third-party CSS file${skippedCss === 1 ? "" : "s"}; pass --css=<path> to include one)`,
+      ),
+    );
+  }
+  const skippedMarkup = inputs.totals.nonProductMarkupSkipped ?? 0;
+  if (skippedMarkup > 0) {
+    lines.push(
+      paint(
+        ANSI.dim,
+        `(skipped ${skippedMarkup} demo, vendored or API-route file${skippedMarkup === 1 ? "" : "s"} users never see; pass --markup=<path> to include one)`,
+      ),
     );
   }
   lines.push(divider());
