@@ -614,12 +614,49 @@ function buildCopyResult(markup: string): CategoryResult {
   return { category: "copy", severity: worstSeverity(findings), findings, gist: truncateGist(parts.join(" · ")), counts: counts(findings) };
 }
 
+// More than this many identical findings in one file read as one problem
+// repeated (a generated list, a copied table), so they show as one finding
+// with a count, pointing at the first.
+const REPEAT_LIMIT = 5;
+
+function collapseRepeats(findings: GenericFinding[]): GenericFinding[] {
+  const groups = new Map<string, GenericFinding[]>();
+  for (const f of findings) {
+    if (f.files?.length !== 1) continue;
+    const key = `${f.severity}|${f.files[0]}|${f.message}`;
+    groups.set(key, [...(groups.get(key) ?? []), f]);
+  }
+  const out: GenericFinding[] = [];
+  const done = new Set<string>();
+  for (const f of findings) {
+    const key = f.files?.length === 1 ? `${f.severity}|${f.files[0]}|${f.message}` : null;
+    const group = key ? groups.get(key)! : null;
+    if (!group || group.length <= REPEAT_LIMIT) {
+      out.push(f);
+      continue;
+    }
+    if (done.has(key!)) continue;
+    done.add(key!);
+    const first = group.reduce((a, b) => ((b.line ?? Infinity) < (a.line ?? Infinity) ? b : a));
+    out.push({ ...first, message: `${f.message} (${group.length} times in this file)` });
+  }
+  return out;
+}
+
 export function aggregate(inputs: WalkedInputs, opts: AggregateOptions = {}): CategoryResult[] {
   const { cssContent, markupContent, markupSources = [], cssSources = [] } = inputs;
   const withFiles = (r: CategoryResult, findings: GenericFinding[]): CategoryResult => ({ ...r, findings });
   const tokens = (r: CategoryResult) => withFiles(r, locateTokenFindings(r.findings, cssSources));
-  const markup = (r: CategoryResult, audit: (content: string) => Array<{ element: string; message: string }>) =>
-    withFiles(r, locateMarkupFindings(r.findings, markupSources, audit));
+  const markup = (r: CategoryResult, audit: (content: string) => Array<{ element: string; message: string }>) => {
+    const located = collapseRepeats(locateMarkupFindings(r.findings, markupSources, audit));
+    const c = counts(located);
+    // Accessibility's summary quotes its counts; keep it matching the collapsed list.
+    const gist =
+      r.category === "accessibility" && located.length > 0
+        ? truncateGist(`${c.error} error${c.error === 1 ? "" : "s"} · ${c.warn} warn${c.warn === 1 ? "" : "s"}`)
+        : r.gist;
+    return { ...r, findings: located, counts: c, gist };
+  };
   const motion = buildMotionResult(cssContent, markupContent);
   return [
     tokens(buildColorResult(cssContent, opts, markupContent)),

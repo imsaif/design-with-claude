@@ -121,6 +121,17 @@ const cat = (results, c) => results.find((r) => r.category === c);
   else pass("dark-mode colour failure points at the dark declaration");
 }
 
+// 6. Many identical findings in one file collapse into one with a count.
+{
+  const imgs = Array.from({ length: 8 }, (_, i) => `<img src="${i}.svg" />`).join("\n");
+  const a11y = cat(run({ markup: [["flags.html", `<html>${imgs}</html>`], ["one.html", `<html><img src="x.png" /></html>`]] }), "accessibility");
+  const alt = a11y.findings.filter((f) => /no alt/.test(f.message));
+  const flags = alt.find((f) => f.files?.[0] === "flags.html");
+  if (alt.length !== 2 || !/8 times in this file/.test(flags?.message ?? "") || a11y.counts.error !== 2)
+    fail(`8 repeats should collapse to one (+1 elsewhere), got ${JSON.stringify(alt.map((f) => [f.files, f.message]))}`);
+  else pass("repeated identical findings in one file collapse into one with a count");
+}
+
 if (failed > 0) {
   process.stderr.write(`\n${failed} test(s) failed\n`);
   process.exit(1);
