@@ -223,10 +223,12 @@ function resolveAliases(
     }
     pending = next;
   }
+  // Pointing at something this CSS never declares: set at runtime (Cal.com
+  // sets brand colours per customer) or in a package we didn't scan. The
+  // fallback in var(--x, white) is only a default, so don't check it as if
+  // it were the colour; report the token as unread instead.
   for (const a of pending) {
-    const fb = a.fallback ? normalizeToHex(a.fallback, a.name) : null;
-    if (fb) tokens.push({ name: a.name, hex: fb, scope: a.scope });
-    else if (looksLikeColor(a.name, "")) unread.push({ name: a.name, raw: `var(${a.target})` });
+    if (looksLikeColor(a.name, "")) unread.push({ name: a.name, raw: `var(${a.target}${a.fallback ? `, ${a.fallback}` : ""})` });
   }
 }
 

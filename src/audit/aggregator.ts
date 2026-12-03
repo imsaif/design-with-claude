@@ -298,19 +298,28 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
   let aaFailCount = 0;
   let skippedRole = 0;
   for (const t of tokens) {
-    const role = classifyTokenRole(t.name);
+    // An alias whose own name says nothing (`--color-default: var(--cal-bg)`)
+    // takes the role of the colour it points at. One whose name does say
+    // (`--text-subtle: var(--gray-400)`) keeps its own.
+    const ownRole = classifyTokenRole(t.name);
+    const role = ownRole === "unknown" && t.aliasOf ? classifyTokenRole(t.aliasOf) : ownRole;
+    const names = t.aliasOf ? [t.name, t.aliasOf] : [t.name];
     // Surfaces, borders, and decorative tokens aren't body text — skip the
     // 4.5:1 check that would flag every background-*, border-*, ring-* token.
     if (role === "surface" || role === "border" || role === "decorative") {
       skippedRole++;
       continue;
     }
+    const usedAsText = () => names.some((n) => tokenUsage(n, css, markup).text);
     // A fill is still checked if the markup uses it as text (`text-primary`).
-    if (fills.has(t.name.toLowerCase()) && !tokenUsage(t.name, css, markup).text) {
+    if (names.some((n) => fills.has(n.toLowerCase())) && !usedAsText()) {
       skippedRole++;
       continue;
     }
-    const usage = role === "unknown" ? tokenUsage(t.name, css, markup) : null;
+    const usage =
+      role === "unknown"
+        ? names.map((n) => tokenUsage(n, css, markup)).reduce((a, b) => ({ text: a.text || b.text, nonText: a.nonText || b.nonText }))
+        : null;
     if (usage?.nonText && !usage.text) {
       skippedRole++;
       continue;
@@ -323,7 +332,7 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
     let surfaceLabel = surface;
     // Text made for a coloured fill (button labels) is checked against that
     // fill, never the page: white-on-brand is fine, white-on-page is not.
-    const fillNames = onFillCandidates(t.name);
+    const fillNames = onFillCandidates(t.name) ?? (t.aliasOf ? onFillCandidates(t.aliasOf) : null);
     if (fillNames) {
       const fill = findFill(tokens, fillNames, dark);
       if (!fill) {
@@ -358,7 +367,7 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
       // page but passes on that background, the page is probably the wrong
       // pairing; say so without failing the build. Fails on both: still an error.
       if (!fillNames) {
-        const mirror = findFill(tokens, mirroredBackgrounds(t.name), dark);
+        const mirror = findFill(tokens, names.flatMap((n) => mirroredBackgrounds(n)), dark);
         if (mirror && classifyContrast(contrastRatio(t.hex, mirror.hex)).aaLarge) {
           add(t, surfaceLabel, {
             severity: "info",

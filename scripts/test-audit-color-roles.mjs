@@ -543,6 +543,15 @@ function runColor(css) {
   else pass("unreadable colour values are counted and reported; font names are not");
 }
 
+// 34. Cal.com: a neutral-named alias takes its target's role (--color-default
+// points at a background), and var(--runtime, white) is unread, not "white".
+{
+  const r = runColor(`:root{--cal-bg:#ffffff;--cal-text:#111111;--color-default:var(--cal-bg);--text-color-brand:var(--cal-brand-text,white);}`);
+  if (r.counts.error !== 0 || !r.findings.some((f) => /unread/.test(f.token ?? "")))
+    fail("alias to a background, or to an undeclared runtime colour, should not error", JSON.stringify(r.findings.map((f) => f.message)));
+  else pass("aliases take their target's role; an undeclared target is unread, not its fallback");
+}
+
 if (failed > 0) {
   process.stderr.write(`\n${failed} test(s) failed\n`);
   process.exit(1);
