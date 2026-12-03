@@ -132,7 +132,8 @@ function matchTokenRole(n: string): TokenRole {
   if (/^--(text|foreground|fg|on-|content|caption|placeholder|label-text)\b/.test(n)) return "text";
   if (/^--(background|bg|surface|elevated|overlay|backdrop|panel|sheet|tint|fill|soft|canvas|sunken)\b/.test(n)) return "surface";
   if (/^--(border|divider|outline|ring|stroke|hairline|separator|rule|line|keyline)\b/.test(n)) return "border";
-  if (/^--(success|warning|error|danger|info|focus|state|status|muted|disabled|highlight|shadow|caret|selection)\b/.test(n)) return "decorative";
+  // `--chart-*`: data-viz fills, held to 3:1 as graphics, not 4.5:1 as text.
+  if (/^--(success|warning|error|danger|info|focus|state|status|muted|disabled|highlight|shadow|caret|selection|chart)\b/.test(n)) return "decorative";
   if (/^--(accent|primary|brand|action|cta|link|interactive|button)\b/.test(n)) return "accent";
   return "unknown";
 }
@@ -163,6 +164,9 @@ function classifyTokenRole(name: string): TokenRole {
   return "unknown";
 }
 
+// Names ending in a palette step: a number, light/dark grades, white/black.
+const PALETTE_STEP_RE = /-(\d{1,3}|(light|dark)(er|est)?(-(light|dark)(er|est)?)?|white|black)$/i;
+
 // A token declared inside one component's rule (`.app .menu { --x: ... }`)
 // sits on that component's background, which source can't tell us. Theme-level
 // scopes are :root/html/body, one root class, and dark-mode markers.
@@ -187,7 +191,7 @@ function isDarkScope(scope?: string): boolean {
   if (!scope) return false;
   const s = scope.toLowerCase();
   return (
-    /prefers-color-scheme:\s*dark|\bdata-theme=["']?dark["']?\]|(^|\s|>)\.dark(\s|$|>|\.)|\b(html|body)\.dark\b/.test(s) ||
+    /@(?:custom-)?variant\s+dark\b|prefers-color-scheme:\s*dark|\bdata-theme=["']?dark["']?\]|(^|\s|>)\.dark(\s|$|>|\.)|\b(html|body)\.dark\b/.test(s) ||
     // `.theme--dark`, `.dark-theme`, `.theme-dark`, `[data-mode="dark"]`: a
     // class or attribute whose dash-separated words include "dark".
     /\.(?:\w+[-_]+)*dark(?!\w)|\[data-[\w-]+=["']?dark["']?\]/.test(s)
@@ -275,7 +279,14 @@ function findFill(
   tokens: Array<{ name: string; hex: string; scope?: string }>,
   names: string[],
   dark: boolean,
+  scope?: string,
 ): { name: string; hex: string } | null {
+  // Same scope first: `.theme-zinc --primary-foreground` goes with
+  // `.theme-zinc --primary`, not with whichever theme was declared last.
+  for (const n of names) {
+    const hit = tokens.find((t) => t.name.toLowerCase() === n && (t.scope ?? "") === (scope ?? ""));
+    if (hit) return { name: hit.name, hex: hit.hex };
+  }
   for (const n of names) {
     let hit: { name: string; hex: string } | null = null;
     for (const t of tokens) {
@@ -310,7 +321,10 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
   const byKey = new Map<string, GenericFinding>();
   const rank = { info: 0, warn: 1, error: 2 } as const;
   const add = (t: { name: string; aliasOf?: string; hex: string }, against: string, f: GenericFinding) => {
-    const key = `${t.aliasOf ?? t.name}|${t.hex}|${against}`;
+    // Tailwind v4's `@theme inline` re-declares every token as `--color-x:
+    // var(--x)`, so the same failure arrives once per name; key on the base.
+    const base = (n: string) => n.replace(/--color-/g, "--");
+    const key = `${base(t.aliasOf ?? t.name)}|${t.hex}|${base(against)}`;
     const prev = byKey.get(key);
     if (!prev) {
       byKey.set(key, f);
@@ -351,8 +365,10 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
       skippedRole++;
       continue;
     }
+    // Accent-named colours (`--button-gray-1`) are text only if something
+    // uses them as text: one used only for backgrounds and borders is a fill.
     const usage =
-      role === "unknown"
+      role === "unknown" || role === "accent"
         ? names.map((n) => tokenUsage(n, css, markup)).reduce((a, b) => ({ text: a.text || b.text, nonText: a.nonText || b.nonText }))
         : null;
     if (usage?.nonText && !usage.text) {
@@ -363,13 +379,22 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
     // their scope. Pairing a dark-mode --text-primary against #ffffff is the
     // class of false positive this whole helper exists to prevent.
     const dark = isDarkScope(t.scope);
-    let surface = dark ? darkSurface : lightSurface;
+    // A theme block that declares its own page background (`.theme-rose {
+    // --background: ... }`) is checked against that, not the default theme's.
+    const ownSurface = t.scope
+      ? tokens.find(
+          (s) =>
+            (s.scope ?? "") === t.scope &&
+            /^--(?:color-)?(background|bg|surface)(-(default|base|main|page|app))?$/i.test(s.name),
+        )
+      : undefined;
+    let surface = ownSurface?.hex ?? (dark ? darkSurface : lightSurface);
     let surfaceLabel = surface;
     // Text made for a coloured fill (button labels) is checked against that
     // fill, never the page: white-on-brand is fine, white-on-page is not.
     const fillNames = onFillCandidates(t.name) ?? (t.aliasOf ? onFillCandidates(t.aliasOf) : null);
     if (fillNames) {
-      const fill = findFill(tokens, fillNames, dark);
+      const fill = findFill(tokens, fillNames, dark, t.scope);
       if (!fill) {
         // The fill isn't in the scanned CSS, so any ratio would be a guess.
         if (!classifyContrast(contrastRatio(t.hex, surface)).aaLarge) {
@@ -389,7 +414,7 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
     if (!c.aaBody && !c.aaLarge) {
       // Unknown role and no usage found: it may be text in a file type we don't
       // scan, so say so, but don't fail a build on a guess.
-      if (usage && !usage.text) {
+      if (role === "unknown" && usage && !usage.text) {
         add(t, surfaceLabel, {
           severity: "info",
           token: t.name,
@@ -402,7 +427,7 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
       // page but passes on that background, the page is probably the wrong
       // pairing; say so without failing the build. Fails on both: still an error.
       if (!fillNames) {
-        const mirror = findFill(tokens, names.flatMap((n) => mirroredBackgrounds(n)), dark);
+        const mirror = findFill(tokens, names.flatMap((n) => mirroredBackgrounds(n)), dark, t.scope);
         if (mirror && classifyContrast(contrastRatio(t.hex, mirror.hex)).aaLarge) {
           add(t, surfaceLabel, {
             severity: "info",
@@ -411,6 +436,17 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
           });
           continue;
         }
+      }
+      // A palette swatch (`--color-gray-10`, `--primary-light`, `--icon-white`)
+      // names a colour, not a job: whether it fails depends on the background
+      // where each rule uses it, which the token can't tell us.
+      if ((role === "unknown" || role === "accent") && !fillNames && PALETTE_STEP_RE.test(t.name)) {
+        add(t, surfaceLabel, {
+          severity: "info",
+          token: t.name,
+          message: `${t.hex} is a palette colour that's used as text somewhere and would fail WCAG AA on the page background (ratio ${ratio.toFixed(2)}). Check the places it colours text.`,
+        });
+        continue;
       }
       if (isComponentScope(t.scope) && !fillNames) {
         add(t, surfaceLabel, {

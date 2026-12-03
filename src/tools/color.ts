@@ -195,10 +195,22 @@ function resolveAliases(
 ): void {
   const isDark = (s?: string) => !!s && /dark/i.test(s);
   let pending = aliases;
+  // What each scope declares itself. `:root { --x: var(--y) }` follows --y
+  // into .dark only when .dark doesn't set --x of its own.
+  const declared = new Set([...tokens, ...aliases].map((t) => `${t.name}|${t.scope ?? ""}`));
+  // Wait for a target that is itself still an unresolved alias, so a chain
+  // gets every theme rather than whichever resolved first. Once a pass makes
+  // no progress (a cycle), stop waiting.
+  let strict = true;
   // A few passes resolve chains (`--a: var(--b)`, `--b: var(--c)`).
-  for (let pass = 0; pass < 4 && pending.length > 0; pass++) {
+  for (let pass = 0; pass < 8 && pending.length > 0; pass++) {
     const next: typeof pending = [];
+    const unresolved = new Set(pending.map((a) => a.name));
     for (const a of pending) {
+      if (strict && unresolved.has(a.target)) {
+        next.push(a);
+        continue;
+      }
       let targets = tokens.filter((t) => t.name === a.target);
       // An alias declared inside a dark scope means the dark value; one in a
       // neutral scope (`:root`, `@theme inline`) follows every theme the
@@ -212,6 +224,7 @@ function resolveAliases(
           const scope = isDark(a.scope) ? a.scope : [a.scope, t.scope].filter(Boolean).join(" ") || undefined;
           const key = `${scope ?? ""}`;
           if (seen.has(key)) continue;
+          if (scope !== a.scope && declared.has(`${a.name}|${scope ?? ""}`)) continue;
           seen.add(key);
           tokens.push({ name: a.name, hex: t.hex, scope, aliasOf: t.aliasOf ?? t.name });
         }
@@ -221,7 +234,9 @@ function resolveAliases(
     }
     if (next.length === pending.length) {
       pending = next;
-      break;
+      if (!strict) break;
+      strict = false;
+      continue;
     }
     pending = next;
   }
@@ -252,7 +267,25 @@ export function colorToHex(raw: string, name = ""): string | null {
   return normalizeToHex(raw, name);
 }
 
+// The alpha written in a colour, or 1. `oklch(1 0 0 / 0.2)`, `rgba(...,.5)`,
+// `#ffffff33`.
+function alphaOf(raw: string): number {
+  const hex = raw.match(/^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i);
+  if (hex) return parseInt(hex[1] ? hex[1] + hex[1] : hex[2]!, 16) / 255;
+  const fn = raw.match(/(?:\/|,(?=[^,]*\)$))\s*([\d.]+)(%?)\s*\)$/);
+  if (fn && /^(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(/i.test(raw)) {
+    const commas = (raw.match(/,/g) ?? []).length;
+    if (fn[0].trimStart().startsWith(",") && commas < 3) return 1;
+    return parseFloat(fn[1]!) / (fn[2] ? 100 : 1);
+  }
+  return 1;
+}
+
 function normalizeToHex(raw: string, name = ""): string | null {
+  // A see-through colour's contrast depends on what's behind it, which source
+  // can't tell; reading it as solid made `white / 0.2` on dark look like
+  // white. Nearly opaque (>= 0.9) is close enough to judge.
+  if (alphaOf(raw.trim()) < 0.9) return null;
   // #rgb, #rgba, #rrggbb, #rrggbbaa. Alpha is ignored, as for rgba() below.
   const hexMatch = raw.match(/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/);
   if (hexMatch) {

@@ -571,6 +571,25 @@ function runColor(css) {
   else pass("theme-level failures in both modes still error");
 }
 
+// 36. shadcn: one theme's text pairs with its own theme's fill; a :root alias
+// doesn't override what .dark sets itself; Tailwind's --color- copies merge;
+// see-through colours and chart fills aren't judged as text; @variant dark.
+{
+  const css = `.theme-zinc { --primary: #18181b; --primary-foreground: #fafafa; }
+.theme-violet { --primary: #6d28d9; --primary-foreground: #f9fafb; }
+:root { --background: #ffffff; --foreground: #0a0a0a; --surface: #f8f8f8; --surface-foreground: var(--foreground); --code: var(--surface); --code-foreground: var(--surface-foreground); --chart-1: #d4d4d4; --secondary: #f4f4f5; --secondary-foreground: #18181b; }
+.dark { --background: #0a0a0a; --foreground: #fafafa; --surface: #161616; --surface-foreground: #a1a1a1; --code: var(--surface); --code-foreground: var(--surface-foreground); }
+.theme-sketch { --secondary: #ffffff; --secondary-foreground: #4f46e5; @variant dark { --secondary: oklch(1 0 0 / 0.2); --secondary-foreground: oklch(1 0 0); } }
+@theme inline { --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); }
+.x { color: var(--chart-1); }`;
+  const r = runColor(css);
+  if (r.counts.error !== 0) fail("shadcn themes should produce no errors", JSON.stringify(r.findings.filter((f) => f.severity === "error").map((f) => [f.token, f.message])));
+  else pass("per-theme fills, dark overrides of aliases, --color- merge, alpha, chart, @variant dark");
+  const one = runColor(`:root { --primary: #5ea500; --primary-foreground: #f7fee7; } @theme inline { --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); }`);
+  if (one.counts.error !== 1) fail(`a real failure should be reported once, not per Tailwind copy (got ${one.counts.error})`);
+  else pass("a real on-fill failure is reported once, naming both copies");
+}
+
 if (failed > 0) {
   process.stderr.write(`\n${failed} test(s) failed\n`);
   process.exit(1);
