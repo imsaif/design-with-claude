@@ -173,6 +173,11 @@ export default function CalcomAccessibilityAudit() {
             choose a length at all (<a href={WCAG_KEYBOARD} {...ext}>WCAG 2.1.1</a>). The audit didn&rsquo;t catch this,
             because nothing about the element is missing on paper. It&rsquo;s the wrong element.
           </p>
+          <p className={styles.caption}>
+            Hosted Cal.com has already fixed this. On a test booking page there on 3 December 2026, each length was a
+            real button that the keyboard reaches and a screen reader announces as selected. The open-source edition
+            still has the version below. The scroll arrows have no name in either.
+          </p>
           <figure className={d.viz}>
             <span className={d.vlabel}>The duration options, in the code</span>
             <div className={d.diff}>
@@ -292,8 +297,9 @@ export default function CalcomAccessibilityAudit() {
           <ul className={d.list}>
             <li>
               Code: <a href={`${REPO_URL}/tree/${COMMIT}`} {...ext}>calcom/cal.diy at {COMMIT.slice(0, 7)}</a> (13 November
-              2026), the latest version on 3 December 2026. Cal.diy is the open-source community edition of Cal.com. The
-              hosted Cal.com product isn&rsquo;t public, so we can&rsquo;t say whether it has changed since.
+              2026), the latest version on 3 December 2026. Cal.diy is the open-source community edition of Cal.com. Hosted
+              Cal.com&rsquo;s code isn&rsquo;t public. We checked only the duration picker there, on a test booking page,
+              by reading the rendered page; the other findings may or may not apply to it.
             </li>
             <li>Tool: dwic-audit 1.0.0-alpha.13, every file included.</li>
             <li>
