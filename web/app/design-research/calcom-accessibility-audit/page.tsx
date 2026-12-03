@@ -176,7 +176,8 @@ export default function CalcomAccessibilityAudit() {
           <p className={styles.caption}>
             Hosted Cal.com has already fixed this. On a test booking page there on 3 December 2026, each length was a
             real button that the keyboard reaches and a screen reader announces as selected. The open-source edition
-            still has the version below. The scroll arrows have no name in either.
+            still has the version below. The scroll arrows have no name in either. We&rsquo;ve{" "}
+            <a href="https://github.com/calcom/cal.diy/issues/30664" {...ext}>reported both to Cal.diy</a>.
           </p>
           <figure className={d.viz}>
             <span className={d.vlabel}>The duration options, in the code</span>
