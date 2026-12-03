@@ -60,7 +60,8 @@ try {
 
   // --- 3 ---
   for (const heading of ["Color", "Typography", "Spacing", "Accessibility", "Forms", "Navigation", "Motion", "Copy"]) {
-    if (!new RegExp(`## ${heading} —`, "i").test(content)) fail(`missing heading: ${heading}`);
+    // A category with nothing readable is listed under "Not checked" instead.
+    if (!new RegExp(`## ${heading} —`, "i").test(content) && !new RegExp(`- \\*\\*${heading}:\\*\\*`).test(content)) fail(`missing heading: ${heading}`);
   }
   pass("all 8 category headings present");
 

@@ -4,7 +4,7 @@
 
 import type { WalkedInputs } from "./walker.js";
 import { locateMarkupFindings, locateTokenFindings } from "./locate.js";
-import { parseTokensFromCss, contrastRatio, classifyContrast } from "../tools/color.js";
+import { parseColorTokens, contrastRatio, classifyContrast } from "../tools/color.js";
 import { stripCssComments } from "../tools/css-utils.js";
 import {
   parseTypeTokensFromCss,
@@ -49,6 +49,9 @@ export interface CategoryResult {
   findings: GenericFinding[];
   gist: string;
   counts: { error: number; warn: number; info: number };
+  // Set when the category had nothing it could read, so "no findings" means
+  // "not checked", never "clean". The reason says what was missing.
+  notChecked?: string;
 }
 
 const CATEGORY_ORDER: Category[] = [
@@ -250,17 +253,42 @@ function findFill(
 
 function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): CategoryResult {
   const css = stripCssComments(rawCss);
-  const tokens = parseTokensFromCss(css);
-  const findings: GenericFinding[] = [];
+  const { tokens, unread } = parseColorTokens(css);
+  const unreadExample = unread[0] ? ` (e.g. ${unread[0].name}: ${unread[0].raw})` : "";
   if (tokens.length === 0) {
     return {
       category: "color",
       severity: "clean",
       findings: [],
-      gist: "no color tokens detected",
+      gist: "not checked",
       counts: { error: 0, warn: 0, info: 0 },
+      notChecked:
+        unread.length > 0
+          ? `${unread.length} colour value${unread.length === 1 ? "" : "s"} in a format dwic can't read${unreadExample}`
+          : "no colour tokens found in the scanned CSS",
     };
   }
+  // One finding per colour problem: an alias (`--color-muted: var(--muted)`),
+  // the token it points at, and the same token declared in two files all
+  // describe one pairing. Keep the most severe, list every name.
+  const findings: GenericFinding[] = [];
+  const byKey = new Map<string, GenericFinding>();
+  const rank = { info: 0, warn: 1, error: 2 } as const;
+  const add = (t: { name: string; aliasOf?: string; hex: string }, against: string, f: GenericFinding) => {
+    const key = `${t.aliasOf ?? t.name}|${t.hex}|${against}`;
+    const prev = byKey.get(key);
+    if (!prev) {
+      byKey.set(key, f);
+      findings.push(f);
+      return;
+    }
+    const names = new Set([...(prev.token ?? "").split(" / "), t.name].filter(Boolean));
+    if (rank[f.severity] > rank[prev.severity]) {
+      prev.severity = f.severity;
+      prev.message = f.message;
+    }
+    prev.token = [...names].join(" / ");
+  };
   const lightSurface = detectSurface(tokens, false);
   const darkSurface = detectSurface(tokens, true);
   // A colour that some other token is "text on" is a fill: shadcn's --accent
@@ -301,7 +329,7 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
       if (!fill) {
         // The fill isn't in the scanned CSS, so any ratio would be a guess.
         if (!classifyContrast(contrastRatio(t.hex, surface)).aaLarge) {
-          findings.push({
+          add(t, fillNames[0], {
             severity: "info",
             token: t.name,
             message: `${t.hex} is text for a coloured fill (${fillNames[0]}), which wasn't found in the scanned CSS. Check its contrast against that fill.`,
@@ -318,7 +346,7 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
       // Unknown role and no usage found: it may be text in a file type we don't
       // scan, so say so, but don't fail a build on a guess.
       if (usage && !usage.text) {
-        findings.push({
+        add(t, surfaceLabel, {
           severity: "info",
           token: t.name,
           message: `${t.hex} on ${surfaceLabel} would fail WCAG AA (ratio ${ratio.toFixed(2)}) if used as text, but no use of this token was found in the scanned files. Check it if it colors text.`,
@@ -332,7 +360,7 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
       if (!fillNames) {
         const mirror = findFill(tokens, mirroredBackgrounds(t.name), dark);
         if (mirror && classifyContrast(contrastRatio(t.hex, mirror.hex)).aaLarge) {
-          findings.push({
+          add(t, surfaceLabel, {
             severity: "info",
             token: t.name,
             message: `${t.hex} on ${surfaceLabel} fails WCAG AA (ratio ${ratio.toFixed(2)}) but passes on ${mirror.name} (${mirror.hex}), which its name pairs it with. Check it is never used directly on the page.`,
@@ -340,8 +368,7 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
           continue;
         }
       }
-      aaFailCount++;
-      findings.push({
+      add(t, surfaceLabel, {
         // WCAG AA contrast failures are build-blocking errors, not warnings:
         // under the EU Accessibility Act (in force since June 2025) they are
         // compliance failures, and dwic exits non-zero so they fail CI.
@@ -350,6 +377,15 @@ function buildColorResult(rawCss: string, opts: AggregateOptions, markup = ""): 
         message: `${t.hex} on ${surfaceLabel} fails WCAG AA (ratio ${ratio.toFixed(2)}; AA large 3, AA body 4.5).`,
       });
     }
+  }
+
+  aaFailCount = findings.filter((f) => f.severity === "error").length;
+  if (unread.length > 0) {
+    findings.push({
+      severity: "info",
+      token: "unread colours",
+      message: `${unread.length} colour value${unread.length === 1 ? "" : "s"} couldn't be read, so ${unread.length === 1 ? "it was" : "they were"} not checked${unreadExample}.`,
+    });
   }
 
   // Mandated-accent check.
@@ -388,7 +424,8 @@ function buildTypographyResult(css: string, opts: AggregateOptions): CategoryRes
       category: "typography",
       severity: "clean",
       findings: [],
-      gist: "no type tokens detected",
+      gist: "not checked",
+      notChecked: "no type tokens (font sizes, line heights, weights) found in the scanned CSS",
       counts: { error: 0, warn: 0, info: 0 },
     };
   }
@@ -434,7 +471,8 @@ function buildSpacingResult(css: string, opts: AggregateOptions): CategoryResult
       category: "spacing",
       severity: "clean",
       findings: [],
-      gist: "no spacing tokens detected",
+      gist: "not checked",
+      notChecked: "no spacing tokens found in the scanned CSS",
       counts: { error: 0, warn: 0, info: 0 },
     };
   }
@@ -458,7 +496,8 @@ function buildA11yResult(markup: string, sources?: WalkedInputs["markupSources"]
       category: "accessibility",
       severity: "clean",
       findings: [],
-      gist: "no markup scanned",
+      gist: "not checked",
+      notChecked: "no HTML, JSX or TSX files found",
       counts: { error: 0, warn: 0, info: 0 },
     };
   }
@@ -553,7 +592,8 @@ function buildCopyResult(markup: string): CategoryResult {
       category: "copy",
       severity: "clean",
       findings: [],
-      gist: "no copy scanned",
+      gist: "not checked",
+      notChecked: "no UI text found to read",
       counts: { error: 0, warn: 0, info: 0 },
     };
   }

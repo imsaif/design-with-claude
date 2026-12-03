@@ -108,49 +108,157 @@ export function classifyContrast(ratio: number): ContrastClassification {
   };
 }
 
-// Parses CSS text for `--color-*: <value>` declarations, normalizing to hex.
-// Accepts #rgb / #rrggbb, rgb()/rgba(), hsl()/hsla(), oklch() and white/black.
-// Ignores var() refs
-// for now — those need a resolution step we can add once there's a caller need.
-export function parseTokensFromCss(
-  rawCss: string,
-): Array<{ name: string; hex: string; scope?: string }> {
-  const css = stripCssComments(rawCss);
-  const tokens: Array<{ name: string; hex: string; scope?: string }> = [];
-  // Split into selector blocks so we can capture scope (e.g. `html[data-theme="dark"]`).
-  const blockRe = /([^{}]+)\{([^}]*)\}/g;
-  let blockMatch: RegExpExecArray | null;
-  while ((blockMatch = blockRe.exec(css)) !== null) {
-    const selector = blockMatch[1].trim();
-    const body = blockMatch[2];
-    const declRe = /(--[a-zA-Z0-9-_]+)\s*:\s*([^;]+);/g;
-    let declMatch: RegExpExecArray | null;
-    while ((declMatch = declRe.exec(body)) !== null) {
-      const name = declMatch[1];
-      const raw = declMatch[2].trim();
-      const hex = normalizeToHex(raw);
-      if (hex) tokens.push({ name, hex, scope: selector === ":root" ? undefined : selector });
-    }
-  }
-  // Also catch declarations outside any block (rare, but happens in snippets).
-  const flatBody = css.replace(blockRe, "");
-  const declRe = /(--[a-zA-Z0-9-_]+)\s*:\s*([^;]+);/g;
-  let declMatch: RegExpExecArray | null;
-  while ((declMatch = declRe.exec(flatBody)) !== null) {
-    const name = declMatch[1];
-    const raw = declMatch[2].trim();
-    const hex = normalizeToHex(raw);
-    if (hex) tokens.push({ name, hex });
-  }
-  return tokens;
+export interface ColorToken {
+  name: string;
+  hex: string;
+  scope?: string;
+  // Set when the value was `var(--target)`: the same colour under a second
+  // name, so checks can merge the two instead of reporting it twice.
+  aliasOf?: string;
 }
 
-function normalizeToHex(raw: string): string | null {
-  const hexMatch = raw.match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+export interface ParsedColors {
+  tokens: ColorToken[];
+  // Colour-looking declarations we could not turn into a colour (color-mix(),
+  // relative colours, var() to something undeclared). Reported, never dropped.
+  unread: Array<{ name: string; raw: string }>;
+}
+
+// Parses CSS text for custom-property colours, normalising to hex. Reads
+// #rgb/#rgba/#rrggbb/#rrggbbaa, rgb(), hsl(), oklch(), white/black, bare
+// channel values (`255 255 255`, `222.2 47.4% 11.2%`) and var() aliases.
+export function parseTokensFromCss(rawCss: string): ColorToken[] {
+  return parseColorTokens(rawCss).tokens;
+}
+
+export function parseColorTokens(rawCss: string): ParsedColors {
+  // SCSS interpolation (`#{$x}`) carries braces that would break the block walk.
+  const css = stripCssComments(rawCss).replace(/#\{[^}]*\}/g, "0");
+  const decls = collectCustomProps(css);
+  const tokens: ColorToken[] = [];
+  const aliases: Array<{ name: string; target: string; fallback?: string; scope?: string }> = [];
+  const unread: Array<{ name: string; raw: string }> = [];
+  for (const d of decls) {
+    const hex = normalizeToHex(d.raw, d.name);
+    if (hex) {
+      tokens.push({ name: d.name, hex, scope: d.scope });
+      continue;
+    }
+    const v = d.raw.match(/^var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)$/);
+    if (v) {
+      aliases.push({ name: d.name, target: v[1], fallback: v[2]?.trim(), scope: d.scope });
+      continue;
+    }
+    if (looksLikeColor(d.name, d.raw)) unread.push({ name: d.name, raw: d.raw });
+  }
+  resolveAliases(tokens, aliases, unread);
+  return { tokens, unread };
+}
+
+// Walks the CSS once, keeping the stack of enclosing selectors so a token in
+// `@layer base { .dark { ... } }` or `@media (prefers-color-scheme: dark)
+// { :root { ... } }` keeps its theme.
+function collectCustomProps(css: string): Array<{ name: string; raw: string; scope?: string }> {
+  const out: Array<{ name: string; raw: string; scope?: string }> = [];
+  const stack: string[] = [];
+  let buf = "";
+  const flushDecl = () => {
+    const m = buf.match(/^\s*(--[\w-]+)\s*:\s*([\s\S]+?)\s*$/);
+    if (m) {
+      const scope = stack.filter((s) => s !== ":root").join(" ").trim();
+      out.push({ name: m[1], raw: m[2].replace(/\s*!important$/i, "").trim(), scope: scope || undefined });
+    }
+    buf = "";
+  };
+  for (let i = 0; i < css.length; i++) {
+    const ch = css[i];
+    if (ch === "{") {
+      stack.push(buf.trim());
+      buf = "";
+    } else if (ch === "}") {
+      flushDecl();
+      stack.pop();
+    } else if (ch === ";") {
+      flushDecl();
+    } else {
+      buf += ch;
+    }
+  }
+  flushDecl();
+  return out;
+}
+
+function resolveAliases(
+  tokens: ColorToken[],
+  aliases: Array<{ name: string; target: string; fallback?: string; scope?: string }>,
+  unread: Array<{ name: string; raw: string }>,
+): void {
+  const isDark = (s?: string) => !!s && /dark/i.test(s);
+  let pending = aliases;
+  // A few passes resolve chains (`--a: var(--b)`, `--b: var(--c)`).
+  for (let pass = 0; pass < 4 && pending.length > 0; pass++) {
+    const next: typeof pending = [];
+    for (const a of pending) {
+      let targets = tokens.filter((t) => t.name === a.target);
+      // An alias declared inside a dark scope means the dark value; one in a
+      // neutral scope (`:root`, `@theme inline`) follows every theme the
+      // target is defined for.
+      if (isDark(a.scope)) targets = targets.filter((t) => isDark(t.scope));
+      if (targets.length > 0) {
+        const seen = new Set<string>();
+        for (const t of targets) {
+          const scope = isDark(a.scope) ? a.scope : t.scope;
+          const key = `${scope ?? ""}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          tokens.push({ name: a.name, hex: t.hex, scope, aliasOf: t.aliasOf ?? t.name });
+        }
+      } else {
+        next.push(a);
+      }
+    }
+    if (next.length === pending.length) {
+      pending = next;
+      break;
+    }
+    pending = next;
+  }
+  for (const a of pending) {
+    const fb = a.fallback ? normalizeToHex(a.fallback, a.name) : null;
+    if (fb) tokens.push({ name: a.name, hex: fb, scope: a.scope });
+    else if (looksLikeColor(a.name, "")) unread.push({ name: a.name, raw: `var(${a.target})` });
+  }
+}
+
+const COLOR_NAME_RE = /colou?r|(^|-)(bg|background|fg|foreground|brand|primary|secondary|accent|surface|ink)(-|$)/i;
+// Written as a colour but in a form we can't evaluate: color-mix(), lab(),
+// relative `oklch(from ...)`, malformed hex.
+const COLOR_SYNTAX_RE = /^(#|(rgba?|hsla?|oklch|oklab|lab|lch|hwb|color|color-mix)\()/i;
+
+// raw === "" means an unresolved var() alias: judge by name alone.
+function looksLikeColor(name: string, raw: string): boolean {
+  if (raw === "") return COLOR_NAME_RE.test(name);
+  return COLOR_SYNTAX_RE.test(raw);
+}
+
+// Names that hold three plain numbers but are not colours.
+const NON_COLOR_NAME_RE = /size|space|spacing|gap|width|height|radius|index|duration|delay|weight|opacity|grid|column|row|order|scale|offset|blur|leading|tracking/i;
+
+function normalizeToHex(raw: string, name = ""): string | null {
+  // #rgb, #rgba, #rrggbb, #rrggbbaa. Alpha is ignored, as for rgba() below.
+  const hexMatch = raw.match(/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/);
   if (hexMatch) {
     let h = hexMatch[1];
-    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
-    return `#${h.toLowerCase()}`;
+    if (h.length <= 4) h = h.slice(0, 3).split("").map((c) => c + c).join("");
+    return `#${h.slice(0, 6).toLowerCase()}`;
+  }
+  // Bare channels for `hsl(var(--x))` / `rgb(var(--x) / <alpha-value>)`:
+  // shadcn v3 (`222.2 47.4% 11.2%`) and Tailwind v3 RGB triplets.
+  const bareHsl = raw.match(/^(-?[\d.]+)(?:deg)?\s+([\d.]+)%\s+([\d.]+)%$/);
+  if (bareHsl) return normalizeToHex(`hsl(${bareHsl[1]} ${bareHsl[2]}% ${bareHsl[3]}%)`);
+  const bareRgb = raw.match(/^(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})$/);
+  if (bareRgb && !NON_COLOR_NAME_RE.test(name) && [1, 2, 3].every((i) => Number(bareRgb[i]) <= 255)) {
+    return normalizeToHex(`rgb(${bareRgb[1]} ${bareRgb[2]} ${bareRgb[3]})`);
   }
   const rgbMatch = raw.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+%?))?\s*\)$/);
   if (rgbMatch) {
