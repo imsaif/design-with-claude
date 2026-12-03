@@ -91,6 +91,12 @@ const cat = (results, c) => results.find((r) => r.category === c);
   const both = cat(run({ markup: [["layout.tsx", a + "\n" + b]] }), "navigation");
   if (!both.findings.some((f) => /landmarks detected/.test(f.message))) fail("two unlabeled navs in one file should still warn");
   else pass("two unlabeled navs in one file still warn");
+  // A file with a link list but no nav, alongside a file with a nav, is not
+  // a page missing its nav.
+  const list = `export const L = () => <ul><li><a href="/a">a</a></li></ul>;`;
+  const mixed = cat(run({ markup: [["list.tsx", list], ["nav-mobile.tsx", a]] }), "navigation");
+  if (mixed.findings.some((f) => /no <nav> landmark/.test(f.message))) fail("per-file run should not report missing nav", JSON.stringify(mixed.findings));
+  else pass("a link list in a file without a nav isn't flagged when the project has a nav");
 }
 
 // 4. Minified keyframes don't run on into the next file.

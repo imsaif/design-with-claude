@@ -161,13 +161,16 @@ export function auditMobileDisclosure(markup: string): NavFinding[] {
 export function runNavAuditBySource(sources: Array<{ content: string }>): NavFinding[] {
   const whole = neutralizeJsxExpressions(sources.map((s) => s.content).join("\n\n"));
   const findings: NavFinding[] = [];
-  const hasNav = NAV_BLOCK_RE.test(whole);
-  NAV_BLOCK_RE.lastIndex = 0;
+  // Non-global copy: a shared /g regex carries lastIndex into matchAll().
+  const hasNavIn = (text: string) => new RegExp(NAV_BLOCK_RE.source).test(text);
+  const hasNav = hasNavIn(whole);
   if (!hasNav) findings.push(...auditNavLandmarks(whole));
   findings.push(...auditCurrentPage(whole), ...auditSkipLink(whole));
   for (const s of sources) {
     const cleaned = neutralizeJsxExpressions(s.content);
-    if (hasNav) findings.push(...auditNavLandmarks(cleaned));
+    // Only the "several unlabeled navs on one page" part, and only for files
+    // that have a nav: a file without one is not a page missing its nav.
+    if (hasNav && hasNavIn(cleaned)) findings.push(...auditNavLandmarks(cleaned));
     findings.push(...auditNestingDepth(cleaned), ...auditMobileDisclosure(cleaned));
   }
   return findings;
