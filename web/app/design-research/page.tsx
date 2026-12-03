@@ -26,6 +26,14 @@ export const metadata = {
 // One study today. The structure holds many.
 const STUDIES = [
   {
+    slug: "/design-research/calcom-accessibility-audit",
+    updated: "December 2026",
+    title: "What an accessibility audit finds in Cal.com",
+    summary:
+      "One command over Cal.com's open-source code, every finding checked by hand. Most were real, a few were not, and the most serious problem on the booking page was one the tool missed.",
+    art: "accessibility" as const,
+  },
+  {
     slug: "/design-research/after-your-design-becomes-code",
     updated: "November 2026",
     title: "After your design becomes code",

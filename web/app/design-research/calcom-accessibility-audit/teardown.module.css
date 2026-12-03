@@ -1,0 +1,21 @@
+/* Score bar: one row, segments sized by count. */
+.bar { display: flex; gap: 3px; height: 14px; border-radius: 7px; overflow: hidden; }
+.seg { display: block; min-width: 6px; }
+.real { background: var(--dr-error); }
+.unclear { background: var(--dr-warn); }
+.wrong { background: var(--dr-muted); }
+
+.key { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: var(--fs-body); color: var(--dr-secondary); }
+.key li { display: inline-flex; align-items: center; gap: 0.45rem; }
+.key b { color: var(--dr-ink); font-variant-numeric: tabular-nums; }
+.dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+/* Contrast samples, always on white so the ratio shown is the ratio seen. */
+.swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.swatch { background: #ffffff; border: 1px solid #e2e1dc; border-radius: 12px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.swatch p { margin: 0; font-size: var(--fs-body); line-height: 1.5; }
+.swatch span { font-size: var(--fs-caption); color: #475569; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .swatches { grid-template-columns: 1fr; }
+}
