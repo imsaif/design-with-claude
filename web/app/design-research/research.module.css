@@ -442,6 +442,11 @@
   border-radius: 8px;
   margin: 0.25rem 0 1rem;
 }
+/* The site-wide selection colour is dark text on a light tint; on this dark box it hides the command. */
+.code::selection, .code *::selection {
+  background: rgba(234, 240, 255, 0.3);
+  color: #ffffff;
+}
 .pill {
   display: inline-flex; align-items: center; gap: 0.4rem;
   font-size: var(--fs-caption); font-weight: 600;

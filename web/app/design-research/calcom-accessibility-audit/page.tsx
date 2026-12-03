@@ -286,7 +286,7 @@ export default function CalcomAccessibilityAudit() {
           <p className={styles.caption}>
             The same command works on any project folder. It needs no account and your code stays on your computer:
           </p>
-          <pre className={styles.code}>{`npx dwic-audit@1.0.0-alpha.13`}</pre>
+          <pre className={styles.code}>{`npx dwic-audit`}</pre>
           <p className={styles.caption}>
             Treat what it finds as a list to check, not a verdict. Then read the code around each finding, because that is
             where the booking-page problem was.
