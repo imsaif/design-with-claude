@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/`, lastModified, changeFrequency: "weekly", priority: 1 },
     { url: `${BASE}/how-it-works`, lastModified, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE}/design-research`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE}/design-research/calcom-accessibility-audit`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/design-research/ai-generated-frontends`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/design-research/ai-generated-frontends/data`, lastModified, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/design-research/agentic-terminal`, lastModified, changeFrequency: "monthly", priority: 0.8 },
