@@ -345,8 +345,11 @@ export function auditButtons(markup: string): A11yFinding[] {
     const isCustom = m[1] === "Button";
     const openAttrs = m[2] ?? "";
     const realTag = `<${m[1]}${openAttrs}>`;
-    const nth = seenTags.get(realTag) ?? 0;
-    seenTags.set(realTag, nth + 1);
+    // Counted the way the locator matches: any run of whitespace is equal, so
+    // tags differing only in indentation don't swap places (Dub filter-list).
+    const tagKey = realTag.replace(/\s+/g, " ");
+    const nth = seenTags.get(tagKey) ?? 0;
+    seenTags.set(tagKey, nth + 1);
     const rawInner = m[3] ?? "";
     const inner = rawInner.replace(/<[^>]+>/g, "").trim();
     const openTag = `<button${openAttrs}>`;

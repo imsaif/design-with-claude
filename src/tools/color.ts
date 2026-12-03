@@ -244,6 +244,10 @@ function looksLikeColor(name: string, raw: string): boolean {
 // Names that hold three plain numbers but are not colours.
 const NON_COLOR_NAME_RE = /size|space|spacing|gap|width|height|radius|index|duration|delay|weight|opacity|grid|column|row|order|scale|offset|blur|leading|tracking/i;
 
+export function colorToHex(raw: string, name = ""): string | null {
+  return normalizeToHex(raw, name);
+}
+
 function normalizeToHex(raw: string, name = ""): string | null {
   // #rgb, #rgba, #rrggbb, #rrggbbaa. Alpha is ignored, as for rgba() below.
   const hexMatch = raw.match(/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/);

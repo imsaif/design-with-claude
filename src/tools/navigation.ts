@@ -11,7 +11,9 @@ export interface NavFinding {
 }
 
 // Case-sensitive on purpose: `<Nav>` and `<A>` are custom components.
-const NAV_BLOCK_RE = /<nav\b([^>]*)>([\s\S]*?)<\/nav>/g;
+// A self-closed `<nav {...props} />` (a wrapper component's own render) has no
+// body; letting it open a block ran ~800K characters on to some later </nav>.
+const NAV_BLOCK_RE = /<nav\b([^>]*?)(?<!\/)>([\s\S]*?)<\/nav>/g;
 const ANCHOR_RE = /<a\b([^>]*)>/g;
 
 function hasAttr(tag: string, name: string): boolean {
@@ -147,6 +149,26 @@ export function auditMobileDisclosure(markup: string): NavFinding[] {
         message: `${linkCount} links in one nav with no disclosure toggle (no \`aria-expanded\` button, no hamburger/menu hint). Verify the mobile layout exposes them without horizontal scroll.`,
       });
     }
+  }
+  return findings;
+}
+
+// Block checks (nesting, link counts, how many navs share a page) only mean
+// something inside one file: across the concatenated project a menu's <ul>s
+// and a later file's </nav> become one imaginary 4-level menu, and two navs
+// that never render together count as one page's. Presence checks (no <nav>
+// at all, no skip link) stay project-wide.
+export function runNavAuditBySource(sources: Array<{ content: string }>): NavFinding[] {
+  const whole = neutralizeJsxExpressions(sources.map((s) => s.content).join("\n\n"));
+  const findings: NavFinding[] = [];
+  const hasNav = NAV_BLOCK_RE.test(whole);
+  NAV_BLOCK_RE.lastIndex = 0;
+  if (!hasNav) findings.push(...auditNavLandmarks(whole));
+  findings.push(...auditCurrentPage(whole), ...auditSkipLink(whole));
+  for (const s of sources) {
+    const cleaned = neutralizeJsxExpressions(s.content);
+    if (hasNav) findings.push(...auditNavLandmarks(cleaned));
+    findings.push(...auditNestingDepth(cleaned), ...auditMobileDisclosure(cleaned));
   }
   return findings;
 }

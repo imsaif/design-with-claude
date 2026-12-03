@@ -16,7 +16,7 @@ import { parseSpacingTokensFromCss, auditSpacingTokens } from "../tools/spacing.
 import { checkMandatedFamily } from "../tools/typography.js";
 import { runA11yAudit } from "../tools/accessibility.js";
 import { runFormAudit } from "../tools/form.js";
-import { runNavAudit } from "../tools/navigation.js";
+import { runNavAudit, runNavAuditBySource } from "../tools/navigation.js";
 import { runMotionAudit } from "../tools/motion.js";
 import { runContentAudit } from "../tools/content.js";
 
@@ -541,7 +541,7 @@ function buildFormResult(markup: string, sources?: WalkedInputs["markupSources"]
   return { category: "form", severity: worstSeverity(findings), findings, gist: truncateGist(parts.join(" · ")), counts: counts(findings) };
 }
 
-function buildNavResult(markup: string): CategoryResult {
+function buildNavResult(markup: string, sources?: Array<{ content: string }>): CategoryResult {
   if (!/<nav\b/i.test(markup)) {
     return {
       category: "navigation",
@@ -551,7 +551,7 @@ function buildNavResult(markup: string): CategoryResult {
       counts: { error: 0, warn: 0, info: 0 },
     };
   }
-  const raw = runNavAudit(markup);
+  const raw = sources && sources.length > 0 ? runNavAuditBySource(sources) : runNavAudit(markup);
   const findings: GenericFinding[] = raw.map((f) => ({
     severity: f.severity,
     element: f.element,
@@ -627,7 +627,7 @@ export function aggregate(inputs: WalkedInputs, opts: AggregateOptions = {}): Ca
     tokens(buildSpacingResult(cssContent, opts)),
     markup(buildA11yResult(markupContent, markupSources), (c) => runA11yAudit(c)),
     markup(buildFormResult(markupContent, markupSources), (c) => runFormAudit(c)),
-    markup(buildNavResult(markupContent), (c) => runNavAudit(c)),
+    markup(buildNavResult(markupContent, markupSources), (c) => runNavAudit(c)),
     withFiles(motion, locateMarkupFindings(motion.findings, cssSources, (c) => runMotionAudit(c))),
     markup(buildCopyResult(markupContent), (c) => runContentAudit(c, { source: true })),
   ];

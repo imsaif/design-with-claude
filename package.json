@@ -43,6 +43,7 @@
     "test:audit-motion-designer": "node scripts/test-audit-motion-designer.mjs",
     "test:detect-project-config": "node scripts/test-detect-project-config.mjs",
     "test:audit-walker": "node scripts/test-audit-walker.mjs",
+    "test:audit-locations": "node scripts/test-audit-locations.mjs",
     "test:audit-aggregator": "node scripts/test-audit-aggregator.mjs",
     "test:audit-dashboard": "node scripts/test-audit-dashboard.mjs",
     "test:audit-drift": "node scripts/test-audit-drift.mjs",
