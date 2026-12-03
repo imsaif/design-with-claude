@@ -8,13 +8,13 @@ import t from "./teardown.module.css";
 const SITE_URL = "https://www.designwithclaude.com";
 const PAGE_PATH = "/design-research/calcom-accessibility-audit";
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
-const PAGE_TITLE = "What an accessibility audit finds in Cal.com";
+const PAGE_TITLE = "What an accessibility audit finds in Cal.com’s open-source code";
 const PAGE_DESCRIPTION =
-  "We ran one command over Cal.com's open-source code and checked every finding by hand. Most were real, a few were not, and the most serious problem on the booking page was one the tool missed.";
+  "We ran one command over Cal.diy, the open-source edition of Cal.com, and checked every finding by hand. Most were real, a few were not, and the most serious problem on the booking page was one the tool missed.";
 const DATE_PUBLISHED = "2026-12-03";
 
 const COMMIT = "ae027bb70e694e2d2c44569f398d6cbcee0389b1";
-const REPO_URL = "https://github.com/calcom/cal.com";
+const REPO_URL = "https://github.com/calcom/cal.diy";
 const src = (path: string, line?: number) => `${REPO_URL}/blob/${COMMIT}/${path}${line ? `#L${line}` : ""}`;
 const WCAG_CONTRAST = "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html";
 const WCAG_NAME = "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html";
@@ -99,7 +99,7 @@ const MISSES = [
   "It counted five endless animations in one stylesheet. There are two, both loading spinners.",
   "It flagged two unlabelled navigation menus that are really one menu in a desktop and a mobile version.",
   "Where a visible label exists but isn’t connected to its field, it said to add a label. The fix is to connect the one that’s there.",
-  "It flagged components that nothing in Cal.com uses, and shared components whose label comes from the code that uses them.",
+  "It flagged components that nothing in Cal.diy uses, and shared components whose label comes from the code that uses them.",
   "It missed two more icon-only buttons, and the duration options described above.",
 ];
 
@@ -120,9 +120,10 @@ export default function CalcomAccessibilityAudit() {
         <p className={styles.eyebrow}>Teardown &middot; December 2026</p>
         <h1 className={styles.title}>{PAGE_TITLE}</h1>
         <p className={styles.lede}>
-          Cal.com is one of the best-known open-source products, and its booking page is seen by people who never chose
-          to use it. We ran one command over its code and then read every finding in the source, to see what an
-          automated audit gets right, what it gets wrong, and what it misses.
+          Cal.com published its scheduling app as open source, now called Cal.diy, the community edition for people who
+          host it themselves. Its booking page is seen by people who never chose to use it. We ran one command over that
+          code and then read every finding in the source, to see what an automated audit gets right, what it gets wrong,
+          and what it misses.
         </p>
         <div className={styles.meta}>
           <span>By <b>Imran Mohammed</b></span>
@@ -194,7 +195,7 @@ export default function CalcomAccessibilityAudit() {
         <section className={styles.section}>
           <h2 className={styles.sectionHead}>One grey, used everywhere</h2>
           <p className={styles.caption}>
-            Cal.com&rsquo;s theme has a &ldquo;muted&rdquo; text colour for secondary information. On a white background
+            The theme has a &ldquo;muted&rdquo; text colour for secondary information. On a white background
             it reaches 2.54:1. WCAG asks for 4.5:1 for normal text (<a href={WCAG_CONTRAST} {...ext}>1.4.3</a>). The class
             that applies it appears in 57 files, including the booking details page.
           </p>
@@ -203,7 +204,7 @@ export default function CalcomAccessibilityAudit() {
             <div className={t.swatches}>
               <div className={t.swatch}>
                 <p style={{ color: "#9ca3b0" }}>Secondary details, in the muted grey.</p>
-                <span>Cal.com muted &middot; #9ca3b0 &middot; 2.54:1</span>
+                <span>Cal.diy muted &middot; #9ca3b0 &middot; 2.54:1</span>
               </div>
               <div className={t.swatch}>
                 <p style={{ color: "#6b7280" }}>Secondary details, in the muted grey.</p>
@@ -290,8 +291,9 @@ export default function CalcomAccessibilityAudit() {
           <h3>Method</h3>
           <ul className={d.list}>
             <li>
-              Code: <a href={`${REPO_URL}/tree/${COMMIT}`} {...ext}>calcom/cal.com at {COMMIT.slice(0, 7)}</a> (13 November
-              2026), the latest version on 3 December 2026.
+              Code: <a href={`${REPO_URL}/tree/${COMMIT}`} {...ext}>calcom/cal.diy at {COMMIT.slice(0, 7)}</a> (13 November
+              2026), the latest version on 3 December 2026. Cal.diy is the open-source community edition of Cal.com. The
+              hosted Cal.com product isn&rsquo;t public, so we can&rsquo;t say whether it has changed since.
             </li>
             <li>Tool: dwic-audit 1.0.0-alpha.13, every file included.</li>
             <li>
