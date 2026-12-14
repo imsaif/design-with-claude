@@ -80,7 +80,17 @@ edit("plugin/commands/spacing-layout-specialist.md", [
   ["- Store as CSS custom properties: `--space-4: 16px`.", "- Store as CSS custom properties, one per step of the scale (step 4 = 16px)."],
 ]);
 edit("plugin/commands/design-empathy.md", [
-  ["carries its full `https://`\nURL on the same line", "carries its full\nsource link on the same line"],
+  ["web searches and opens every page to check each quote", "searches and checks every source to confirm each quote"],
+  ["word\n> for word with the URL of the page it is on.", "word\n> for word with where it was found."],
+  ["open each URL yourself and confirm the quote is on the\npage.", "check each source yourself and confirm the quote is\nthere."],
+  ["carries its full `https://`\nURL on the same line", "carries its\nsource on the same line"],
+  ["no URLs, no `public` label", "no sources, no `public` label"],
+]);
+// Dotted component names end in real domain endings (.group, .tab), so the
+// directory reads them as web addresses.
+edit("plugin/commands/design-system-architect.md", [
+  ["`<Select>`, `<Select.Option>`, `<Select.Group>`.", "`<Select>` with its `Option` and `Group` parts."],
+  ["`<Tabs>`, `<Tabs.List>`, `<Tabs.Tab>`, `<Tabs.Panel>`.", "`<Tabs>` with its `List`, `Tab` and `Panel` parts."],
 ]);
 edit("plugin/commands/design-brief.md", [
   [/### Start here\n- \*\*Guide\*\* \(`\/guide`\):[^\n]*\n\n/, ""],
@@ -183,6 +193,14 @@ const BANNED = [
   [/&#\d+;|&[a-z]+;|\\u[0-9a-f]{4}|\\x[0-9a-f]{2}/i, "character code"],
 ];
 const ALLOWED_VARIABLES = new Set(["$ARGUMENTS"]);
+// Any dotted name whose last part is a real domain ending reads as an address
+// (Select.Group, Tabs.Tab). Markdown file names (EMPATHY.md) passed the
+// directory's check in several files, so .md is allowed.
+const TLDS = new Set(
+  readFileSync(join(root, "scripts/directory-tlds.txt"), "utf8").split("\n").map((s) => s.trim().toLowerCase()).filter(Boolean),
+);
+TLDS.delete("md");
+const DOTTED = /\b[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+\b/g;
 const LINK_FIELDS = new Set(["homepage", "repository", "url"]);
 
 function walk(dir) {
@@ -215,6 +233,10 @@ for (const file of walk(out)) {
       if (!m) continue;
       if (what === "variable" && ALLOWED_VARIABLES.has(m[0])) continue;
       problems.push(`${rel}:${i + 1}: ${what} (${m[0].trim()})`);
+    }
+    for (const tok of line.match(DOTTED) ?? []) {
+      if (/^\d+(\.\d+)+$/.test(tok)) continue; // version numbers
+      if (TLDS.has(tok.split(".").at(-1).toLowerCase())) problems.push(`${rel}:${i + 1}: looks like a web address (${tok})`);
     }
   });
 }
