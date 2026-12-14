@@ -186,7 +186,7 @@ Do not stop the designer. If the session has web search, first tell them what th
 and ask whether to run it:
 
 > I can look for what real people say about this in public reviews and forums. It runs several
-> web searches and opens every page to check each quote, so it takes a few minutes and uses more
+> searches and checks every source to confirm each quote, so it takes a few minutes and uses more
 > of your Claude usage (or API credit) than the rest of this session. Run it, or skip it and work
 > from your beliefs alone?
 
@@ -196,11 +196,11 @@ research subagent with this brief:
 
 > Find what real people say about <the problem> and about <competitors the designer named>, in
 > app-store reviews, G2 or Capterra reviews, and Reddit or forum threads. Return each quote word
-> for word with the URL of the page it is on. No paraphrase, no summary in place of a quote.
+> for word with where it was found. No paraphrase, no summary in place of a quote.
 
-Then, before anything enters `EMPATHY.md`, open each URL yourself and confirm the quote is on the
-page. Drop any quote you cannot confirm. Every quote from this research carries its full
-source link on the same line, wherever it appears in the file, including `## Odd ones out` and any quote you
+Then, before anything enters `EMPATHY.md`, check each source yourself and confirm the quote is
+there. Drop any quote you cannot confirm. Every quote from this research carries its
+source on the same line, wherever it appears in the file, including `## Odd ones out` and any quote you
 mention only to set aside. If no quote survives the check, say so to the designer and propose the
 sentence `No public quotes confirmed.` for `## Needs`, written as a plain sentence, not a bullet. Label everything kept `public`: real people, but
 not this product's users. With fewer than 50 reviews behind a theme, mark it `early signal`. Each
@@ -212,7 +212,7 @@ reminders went to spam. Have you seen that?"). Their answers go on the confirmat
 beliefs, labelled `assumed` (or `recalled` for a specific remembered moment).
 
 If the session has no web search, say so plainly, and continue with the designer's beliefs alone:
-every need `assumed`, no URLs, no `public` label, plus the interview questions and the one
+every need `assumed`, no sources, no `public` label, plus the interview questions and the one
 conversation most worth having.
 
 ## Labels

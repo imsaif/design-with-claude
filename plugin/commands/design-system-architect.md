@@ -60,7 +60,7 @@ is worse than a finding you did not make.
 - Use a `size` prop with named sizes: `size="sm" | "md" | "lg"`. Never accept pixel values.
 - Boolean props for binary states: `disabled`, `loading`, `fullWidth`. Name them as adjectives.
 - Use `children` or slots for content injection. Avoid string-only props for content that might include icons.
-- Compound components for complex patterns: `<Select>`, `<Select.Option>`, `<Select.Group>`.
+- Compound components for complex patterns: `<Select>` with its `Option` and `Group` parts.
 - Default prop values should produce the most commonly used variant.
 
 ### Variant Naming Conventions
@@ -71,7 +71,7 @@ is worse than a finding you did not make.
 
 ### Composition Patterns
 - **Slots**: Allow injection of custom content into predefined areas.
-- **Compound components**: Tightly coupled sub-components sharing implicit state. `<Tabs>`, `<Tabs.List>`, `<Tabs.Tab>`, `<Tabs.Panel>`.
+- **Compound components**: Tightly coupled sub-components sharing implicit state. `<Tabs>` with its `List`, `Tab` and `Panel` parts.
 - **Headless components**: Logic-only components with no default styling.
 - Prefer composition over prop explosion. If a component has more than 8-10 props, consider breaking it into composable parts.
 - Support `className`, `style`, and `ref` forwarding on all components.
