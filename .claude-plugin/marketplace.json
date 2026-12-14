@@ -1,0 +1,33 @@
+{
+  "name": "design-with-claude",
+  "owner": {
+    "name": "imsaif"
+  },
+  "metadata": {
+    "description": "A product designer inside your terminal: 43 design skills"
+  },
+  "plugins": [
+    {
+      "name": "design-with-claude",
+      "source": "./plugin",
+      "description": "43 design skills as slash commands: accessibility, color, typography, spacing, motion, forms, navigation, copy, and more",
+      "version": "1.0.16",
+      "category": "design",
+      "tags": [
+        "design",
+        "ux",
+        "ui",
+        "accessibility",
+        "design-system",
+        "agents"
+      ],
+      "keywords": [
+        "design",
+        "ux",
+        "ui",
+        "accessibility",
+        "design-system"
+      ]
+    }
+  ]
+}
