@@ -40,11 +40,32 @@ Each command is a specialist file containing structured domain knowledge: WCAG s
 
 ### With the skills CLI
 
-Works in Claude Code, Cursor, Cline, Gemini CLI, Antigravity and others — no Claude Code required:
+Ten of the specialists work by themselves in Claude Code, Cursor, Cline, Gemini CLI, Antigravity and others:
 
 ```bash
 npx skills@1.7.4 add imsaif/design-with-claude
 ```
+
+Or take only the one you need:
+
+```bash
+npx skills@1.7.4 add imsaif/design-with-claude --skill design-critic
+```
+
+| Skill | Use it when |
+|---|---|
+| `accessibility-specialist` | a screen might fail WCAG |
+| `anti-slop-designer` | a UI looks machine-made |
+| `color-specialist` | colour or contrast is failing |
+| `dark-mode-specialist` | dark mode looks wrong |
+| `design-critic` | you want an honest read on a design |
+| `design-empathy` | you are designing for users you have only imagined |
+| `form-designer` | a form is losing people |
+| `motion-designer` | animation feels wrong |
+| `typography-specialist` | type is doing no work |
+| `ui-copywriter` | you are writing marketing or landing copy |
+
+For the whole library, install the plugin below.
 
 ### As a Plugin (recommended)
 
