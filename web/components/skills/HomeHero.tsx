@@ -5,6 +5,7 @@ import {
   EyeIcon,
 } from "@heroicons/react/24/outline";
 
+import { SKILLS } from "@/app/data/skills";
 import { HERO_LINE, HERO_SUB } from "@/lib/message";
 import { AddToClaude } from "./AddToClaude";
 
@@ -53,7 +54,7 @@ export function HomeHero() {
             ))}
           </div>
           <Link href="/library" className="home-examples-link">
-            See all the skills
+            See all {SKILLS.length} skills
           </Link>
         </div>
       </section>

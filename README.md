@@ -1,44 +1,39 @@
-# dwic — a product designer inside your terminal
+# Design with Claude
 
-dwic (design with claude) puts a product designer inside Claude Code. It audits your design system, prescribes the fix, and remembers what changed across every session.
+**A product designer inside Claude.** Give Claude real design knowledge, so it can critique your screens honestly and help you fix accessibility, forms, colour, type and copy.
 
-## The one-line audit
+### [Add to Claude →](https://claude.ai/customize/plugins/id/2a816308-8cd9-4bee-948a-ed2d13277ec9%40anthropic-plugin-directory)
 
+Free and open source. Opens the plugin's page in Anthropic's directory.
+
+## Then just ask
+
+- "Be honest, is this signup screen any good?"
+- "People keep abandoning this form. Why?"
+- "Can someone using a screen reader get through this?"
+
+Claude picks the right specialist. There are **50 design skills across 8 categories** (40 design specialists and 8 technical guides for designers), all listed [below](#commands) and in the [library](https://www.designwithclaude.com/library). The directory version leaves out the setup and technical guides.
+
+## Other ways to install
+
+### Claude Code, with everything
+
+Type these inside Claude Code:
+
+```bash
+# Add the marketplace
+/plugin marketplace add imsaif/design-with-claude
+
+# Install the plugin
+/plugin install design-with-claude@design-with-claude
+
+# Switch it on (without this, the commands don't appear)
+/reload-plugins
 ```
-npx dwic-audit@1.0.0-alpha.13
-```
 
-No token, no install, no Claude Code required; your code never leaves your machine. dwic scans your project, prints a dashboard of design-system gaps across 8 categories (color, typography, spacing, accessibility, forms, navigation, motion, copy), and writes a shareable markdown report to `.dwic/audit-<date>.md`. The check is deterministic (WCAG contrast math, token parsing, markup heuristics), so it's reproducible and CI-friendly via its exit code. Run against a deliberately-broken fixture:
+Commands are namespaced: `/design-with-claude:design-brief`, `/design-with-claude:accessibility-specialist`, etc.
 
-![dwic audit running against a broken project: 8 categories, 22 findings, 7 errors, exit 2](https://raw.githubusercontent.com/imsaif/design-with-claude/main/media/dwic-audit.gif)
-
-`dwic audit` pings an anonymous counter on each run so we can see the CLI → MCP funnel. Pass `--no-telemetry` or set `DWIC_TELEMETRY=off` to disable; the payload is category-level counts only (no file contents, no paths).
-
-## Inside Claude Code
-
-Install the MCP server and the product designer works interactively. Ask the specialists (`color-specialist`, `accessibility-specialist`, `typography-specialist`, and the rest) to audit or fix, and dwic remembers your project's decisions across sessions instead of re-asking every time.
-
-```
-npx dwic-audit@1.0.0-alpha.13 setup --token=imr_xxx --project=my-app
-```
-
-Get a token at [designwithclaude.com/get-started](https://designwithclaude.com/get-started). For full usage docs, start there.
-
----
-
-## The free library — dwic's open knowledge base
-
-This repo also ships **50 design skills across 8 categories** (40 design specialists and 8 technical guides for designers) as plain Claude Code slash commands. No runtime, no dependencies, no API keys. Browse them at [designwithclaude.com/library](https://designwithclaude.com/library).
-
-These aren't a separate product. They're the **same knowledge base dwic runs on**. Each specialist's expertise lives in a markdown role prompt under `plugin/commands/`, and dwic's MCP specialists load those exact files. When you ask dwic's `color-specialist` inside Claude Code, its expertise comes from the same `commands/color-specialist.md` that the free `/color-specialist` slash command loads.
-
-The difference is the runtime around them. dwic wires **12 of these specialists** as MCP tools and adds what plain prompts can't: a deterministic audit engine, project memory, and the one-line CLI. The rest of the library is free to drop into Claude Code as slash commands today.
-
-Each command is a specialist file containing structured domain knowledge: WCAG specifics, token architecture patterns, motion timing curves, healthcare UX compliance rules, checkout conversion best practices. The technical guides help designers get unstuck with common walls — environment setup, database connections, auth, deployment, and error debugging. This isn't generic prompting — it's deep, opinionated expertise.
-
-## Install the library
-
-### With the skills CLI
+### Cursor and other tools
 
 Ten of the specialists work by themselves in Claude Code, Cursor, Cline, Gemini CLI, Antigravity and others:
 
@@ -65,24 +60,7 @@ npx skills@1.7.4 add imsaif/design-with-claude/skills --skill design-critic
 | `typography-specialist` | type is doing no work |
 | `ui-copywriter` | you are writing marketing or landing copy |
 
-For the whole library, install the plugin below.
-
-### As a Plugin (recommended)
-
-```bash
-# Add the marketplace
-/plugin marketplace add imsaif/design-with-claude
-
-# Install the plugin
-/plugin install design-with-claude@design-with-claude
-
-# Switch it on (without this, the commands don't appear)
-/reload-plugins
-```
-
-Commands are namespaced: `/design-with-claude:design-brief`, `/design-with-claude:accessibility-specialist`, etc.
-
-### As Standalone Commands
+### As standalone commands
 
 If you prefer shorter command names (no namespace prefix):
 
@@ -96,7 +74,7 @@ cp -r ~/.design-with-claude/plugin/commands/ ~/.claude/commands/
 
 This gives you `/design-brief`, `/accessibility-specialist`, etc. directly.
 
-## Quick Start
+## Start with a brief
 
 ```
 /design-brief Build a SaaS analytics dashboard with dark mode and accessibility focus
@@ -309,6 +287,28 @@ normally use them: learn who it's for, pin the decisions, check the code obeys t
 /environment-setup What's a .env file and why do I need one?
 /code-explainer What does this middleware.ts file do?
 ```
+
+## The audit
+
+A separate, free command that checks a code project's design system. It needs no account and works without Claude Code:
+
+```
+npx dwic-audit@1.0.0-alpha.13
+```
+
+It reports problems in 8 categories (color, typography, spacing, accessibility, forms, navigation, motion, copy) and saves a markdown report to `.dwic/audit-<date>.md`. It uses fixed rules, not AI, so the same project gets the same answers, and its exit code works in CI. Here it is on a deliberately broken project:
+
+![dwic audit running against a broken project: 8 categories, 22 findings, 7 errors, exit 2](https://raw.githubusercontent.com/imsaif/design-with-claude/main/media/dwic-audit.gif)
+
+Your code never leaves your machine. Each run sends one anonymous count: category totals, the audit version, the detected framework and a random ID. Pass `--no-telemetry` or set `DWIC_TELEMETRY=off` to turn it off. Details are on the [privacy page](https://www.designwithclaude.com/privacy).
+
+To have Claude Code fix what it finds and remember your project's decisions, set up the audit's MCP server, which wires in 12 of the specialists:
+
+```
+npx dwic-audit@1.0.0-alpha.13 setup --token=imr_xxx --project=my-app
+```
+
+Get a token at [designwithclaude.com/get-started](https://www.designwithclaude.com/get-started), and read [how the audit works](https://www.designwithclaude.com/how-it-works).
 
 ## How It Works
 
