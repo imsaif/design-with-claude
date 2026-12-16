@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "dwic — a product designer inside your terminal";
+import { HERO_LINE, HERO_SUB } from "@/lib/message";
+
+export const alt = HERO_LINE;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -56,10 +58,10 @@ export default async function OpengraphImage() {
               fontWeight: 700,
               lineHeight: 1.05,
               letterSpacing: -2.5,
-              maxWidth: 1000,
+              maxWidth: 760,
             }}
           >
-            dwic is a product designer inside your terminal.
+            {HERO_LINE}
           </div>
           <div
             style={{
@@ -70,7 +72,7 @@ export default async function OpengraphImage() {
               maxWidth: 920,
             }}
           >
-            It knows your design system, your design choices, and your code. It catches changes before they get shipped.
+            {HERO_SUB}
           </div>
         </div>
 
@@ -94,8 +96,7 @@ export default async function OpengraphImage() {
               fontWeight: 500,
             }}
           >
-            <span style={{ opacity: 0.55 }}>$</span>
-            <span>npx dwic-audit</span>
+            <span>Add to Claude</span>
           </div>
           <div style={{ fontSize: 22, fontWeight: 500, opacity: 0.6 }}>
             designwithclaude.com

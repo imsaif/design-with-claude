@@ -1,5 +1,6 @@
 import { Nav } from "@/components/skills/Nav";
-import { GetStartedPreview } from "@/components/skills/GetStartedPreview";
+import { HomeHero } from "@/components/skills/HomeHero";
+import { Footer } from "@/components/skills/Footer";
 
 export default function LandingPage() {
   return (
@@ -9,8 +10,9 @@ export default function LandingPage() {
       </a>
       <Nav />
       <main id="main-content">
-        <GetStartedPreview />
+        <HomeHero />
       </main>
+      <Footer />
     </>
   );
 }

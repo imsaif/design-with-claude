@@ -4,10 +4,11 @@ import { SkillsDirectory } from "@/components/skills/SkillsDirectory";
 import { EcosystemLinks } from "@/components/skills/EcosystemLinks";
 import { Footer } from "@/components/skills/Footer";
 import { SKILLS, CATEGORIES } from "@/app/data/skills";
+import { HERO_LINE, HERO_SUB } from "@/lib/message";
 
 export const metadata = {
-  title: "Turn Claude Code into your product designer | dwic",
-  description: `${SKILLS.length} free design specialists as Claude Code slash commands, across ${CATEGORIES.length} categories. Install all of them as one plugin, or copy a single markdown file into any Claude Code project.`,
+  title: `${SKILLS.length} free design skills for Claude | dwic`,
+  description: `${HERO_SUB} ${SKILLS.length} free skills across ${CATEGORIES.length} categories, in one plugin.`,
   alternates: {
     canonical: "/library",
   },
@@ -22,11 +23,8 @@ export default function LibraryPage() {
       <Nav />
       <main id="main-content">
         <section className="skills-hero">
-          <p className="skills-hero-eyebrow">Plugin · free · open source</p>
-          <h1>Turn Claude Code into your product designer.</h1>
-          <p className="skills-hero-sub">
-            Design superpowers, from {SKILLS.length} specialists.
-          </p>
+          <h1>{HERO_LINE}</h1>
+          <p className="skills-hero-sub">{HERO_SUB}</p>
           <InstallBanner />
         </section>
         <SkillsDirectory />

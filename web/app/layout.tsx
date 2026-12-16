@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
+import { HERO_LINE, HERO_SUB } from "@/lib/message";
 import "./globals.css";
 import "./skills.css";
 
@@ -19,9 +20,8 @@ const satoshi = localFont({
 });
 
 const siteUrl = "https://www.designwithclaude.com";
-const title = "dwic — a product designer inside your terminal";
-const description =
-  "dwic (design with claude) is an MCP server that audits your design system from inside Claude Code. Flags contrast failures, mandated-accent drift, and structural gaps in your CSS — then prescribes the fix and remembers it across every session.";
+const title = `${HERO_LINE} | Design with Claude`;
+const description = HERO_SUB;
 
 export const metadata: Metadata = {
   title,
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     "accessibility audit",
     "wcag contrast checker",
     "design tokens",
-    "claude code mcp",
+    "claude plugin",
     "claude code plugin",
     "ai design tools",
     "design system",

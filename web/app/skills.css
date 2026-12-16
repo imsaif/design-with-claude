@@ -788,29 +788,6 @@
   }
 }
 
-/* Link to the plugin's page in Anthropic's directory */
-.gs-directory {
-  margin: 1.25rem auto 0;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--text-secondary);
-}
-
-.gs-directory-link {
-  font-weight: 600;
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.gs-directory-link svg {
-  display: inline;
-  width: 13px;
-  height: 13px;
-  margin-left: 0.25rem;
-  stroke-width: 2.25;
-}
-
 /* See demo CTA */
 .gs-demo-cta {
   display: inline-flex;
@@ -1429,64 +1406,105 @@
   text-align: center;
 }
 
-.skills-install-options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-}
-
-.skills-install-btn {
+.install-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-width: 14.5rem;
-  min-height: 3rem;
-  padding: 0.75rem 1.5rem;
-  border: 1px solid #162036;
+  min-height: 3.25rem;
+  padding: 0.8rem 2rem;
   border-radius: 999px;
-  background: transparent;
-  color: #162036;
-  font-family: var(--font-dm-sans), sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.skills-install-btn:hover {
-  background: rgba(22, 32, 54, 0.07);
-}
-
-.skills-install-btn--primary {
   background: #162036;
   color: #ffffff;
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
 }
 
-.skills-install-btn--primary:hover {
+.install-btn:hover {
   background: #26345a;
 }
 
-.skills-install-btn:focus-visible {
+.install-btn:focus-visible {
   outline: 2px solid #162036;
   outline-offset: 3px;
 }
 
-.skills-install-btn svg {
-  width: 16px;
-  height: 16px;
+.install-btn svg {
+  width: 17px;
+  height: 17px;
   stroke-width: 2.25;
 }
 
-/* Phones: one button per line. */
-@media (max-width: 600px) {
-  .skills-install-options {
-    flex-direction: column;
-    max-width: 20rem;
-    margin: 0 auto;
+.skills-install-note button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.skills-install-note button:focus-visible {
+  outline: 2px solid #162036;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Home: what to ask once the plugin is added */
+.home-install-note {
+  margin: 0.875rem 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.home-examples {
+  width: 100%;
+  margin-top: clamp(2rem, 5vh, 3.5rem);
+}
+
+.gs-hero-title,
+.skills-hero h1,
+.skills-hero-sub,
+.gs-hero-sub {
+  text-wrap: balance;
+}
+
+.home-examples-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.gs-cards.gs-cards--three {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 1.25rem;
+  padding-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .gs-cards.gs-cards--three {
+    grid-template-columns: 1fr;
+    max-width: 34rem;
+    padding: 0;
   }
+}
+
+.home-examples-link {
+  display: inline-block;
+  margin: 1.75rem 0 1rem;
+  padding: 0.25rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .skills-install-note {
