@@ -12,7 +12,7 @@ const PAGE_TITLE = "How it works";
 const PAGE_DESCRIPTION =
   "One command checks your design for contrast, type, spacing and accessibility problems. Run it anywhere, or let Claude Code fix what it finds.";
 const DATE_PUBLISHED = "2026-05-29";
-const DATE_MODIFIED = "2026-07-29";
+const DATE_MODIFIED = "2026-12-16";
 
 export const metadata = {
   title: `${PAGE_TITLE} · designwithclaude`,
@@ -83,10 +83,10 @@ export default function HowItWorksPage() {
       <main id="main-content">
         <section className="skills-hero">
           <p className="skills-hero-eyebrow">How it works · 2 min read</p>
-          <h1>How dwic works.</h1>
+          <h1>How the audit works.</h1>
           <p className="skills-hero-sub">
-            One command finds what&rsquo;s broken in your design. Claude Code
-            fixes it.
+            A free command, separate from the plugin. It finds what&rsquo;s
+            broken in your design. Claude Code fixes it.
           </p>
         </section>
 
@@ -152,6 +152,7 @@ export default function HowItWorksPage() {
           </div>
           <HtdwcCliCopy command="npx dwic-audit setup --token=imr_xxx --project=my-app" />
           <p className="htdwc-cli-note">
+            <Link href="/get-started">Get your token by email</Link> first.
             Restart Claude Code once. The specialists show up as tools in every
             project.
           </p>

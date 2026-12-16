@@ -4,9 +4,7 @@ export const DIRECTORY_URL =
   "https://claude.ai/customize/plugins/id/2a816308-8cd9-4bee-948a-ed2d13277ec9%40anthropic-plugin-directory";
 
 type InstallEvent =
-  | "install_options_seen"
-  | "home_directory_link_seen"
-  | "home_directory_link_clicked"
+  | "add_to_claude_seen"
   | "add_to_claude_clicked"
   | "claude_code_install_copied";
 

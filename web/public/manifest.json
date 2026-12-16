@@ -1,7 +1,7 @@
 {
-  "name": "dwic — the design auditor inside Claude Code",
+  "name": "Design with Claude",
   "short_name": "dwic",
-  "description": "dwic (design with claude) — MCP server that audits your design system tokens for contrast failures, brand drift, and structural gaps, then prescribes the fix across Claude Code sessions.",
+  "description": "A product designer inside Claude. Get an honest critique of your screens, and help with accessibility, forms, colour, type and copy.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",

@@ -1,8 +1,16 @@
 # dwic — design with claude
 
-> dwic ("dwick", d + wi + c = design with claude) is a design auditor that runs inside Claude Code. An MCP server + CLI for code-first designers: audit your design system, preserve intent across sessions, and catch drift before it ships.
+> A product designer inside Claude. A free, open-source plugin: get an honest critique of your screens, and help with accessibility, forms, colour, type and copy.
 
-## What it is
+## The plugin
+
+Add it from Anthropic's plugin directory: https://claude.ai/customize/plugins/id/2a816308-8cd9-4bee-948a-ed2d13277ec9%40anthropic-plugin-directory
+
+Then ask in plain words, for example "Be honest, is this signup screen any good?" All the skills are listed in the [library](https://www.designwithclaude.com/library).
+
+## The audit
+
+dwic ("dwick", d + wi + c = design with claude) is also a separate design auditor for code projects: an MCP server and a command-line tool.
 
 dwic is distributed as the npm package `dwic`. Install it once, and Claude Code gains 14 design specialists that can audit or generate palettes, type scales, spacing ramps, component specs, copy, motion, and accessibility wiring. A persistent project profile (framework, stack, design system, tone) lives at designwithclaude.com so audits stay grounded in your actual system.
 
@@ -24,7 +32,8 @@ Get a token by submitting your email at [designwithclaude.com/get-started](https
 
 ## Core surfaces
 
-- [Homepage](https://designwithclaude.com/): product overview, interactive audit demo, install flow.
+- [Homepage](https://www.designwithclaude.com/): what the plugin does and how to add it.
+- [How the audit works](https://www.designwithclaude.com/how-it-works): the audit command, its eight checks and its limits.
 - [How to design with Claude](https://designwithclaude.com/how-to-design-with-claude): cornerstone guide — the dwic workflow loop (audit → generate → iterate → watch), the 9 specialists, the audit dashboard explained, links into deeper reading. The canonical answer to the brand-name search query.
 - [Get started](https://designwithclaude.com/get-started): email gate; mints your token; returns the install command.
 - [Library](https://designwithclaude.com/library): the V1 free library — 41 role-based design specialists across 8 categories as Claude Code slash commands (standalone or plugin). Separate from the dwic auditor; installable independently.

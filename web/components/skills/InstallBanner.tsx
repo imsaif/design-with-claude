@@ -1,18 +1,11 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import {
-  ArrowUpRightIcon,
-  ClipboardIcon,
-  CheckIcon,
-} from "@heroicons/react/24/outline";
+import { trackInstall } from "@/lib/directory";
+import { AddToClaude } from "./AddToClaude";
 
-import { DIRECTORY_URL, trackInstall } from "@/lib/directory";
-import { useSeen } from "./useSeen";
-
-// Two plain buttons. The whole shape is the control: one opens the listing in
-// Claude's directory, the other copies the three commands you paste into Claude
-// Code (they are typed inside Claude Code, so there is no shell command to show).
+// One button, for the directory listing. Claude Code users who want the setup
+// guides too can copy the three commands that install the full plugin instead.
 //
 // Step 2 is `design-with-claude`, not `design-with-claude@design-with-claude`:
 // the suffix names the marketplace, which here shares the plugin's name.
@@ -27,7 +20,6 @@ const PLUGIN_INSTALL = [
 
 export function InstallBanner() {
   const [copied, setCopied] = useState(false);
-  const ref = useSeen<HTMLElement>(() => trackInstall("install_options_seen"));
 
   const handleCopy = useCallback(async () => {
     try {
@@ -41,36 +33,14 @@ export function InstallBanner() {
   }, []);
 
   return (
-    <section id="install" className="skills-install" ref={ref}>
-      <div className="skills-install-options">
-        <a
-          href={DIRECTORY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="skills-install-btn skills-install-btn--primary"
-          onClick={() => trackInstall("add_to_claude_clicked")}
-        >
-          Add to Claude
-          <ArrowUpRightIcon aria-hidden="true" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="skills-install-btn"
-          aria-live="polite"
-        >
-          {copied ? "Copied, now paste it" : "Copy for Claude Code"}
-          {copied ? (
-            <CheckIcon aria-hidden="true" />
-          ) : (
-            <ClipboardIcon aria-hidden="true" />
-          )}
-        </button>
-      </div>
+    <section id="install" className="skills-install">
+      <AddToClaude />
       <p className="skills-install-note">
-        The app version comes from Anthropic&apos;s plugin directory and leaves
-        out the setup, deploy and debugging guides. Claude Code gets everything.
+        Using Claude Code?{" "}
+        <button type="button" onClick={handleCopy} aria-live="polite">
+          {copied ? "Copied, now paste them" : "Copy the install commands"}
+        </button>{" "}
+        to get the setup guides too.
       </p>
     </section>
   );
