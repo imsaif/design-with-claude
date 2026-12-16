@@ -7,7 +7,9 @@
 // install source, so it keeps everything; this script writes a trimmed copy:
 //
 //   - leaves out the technical guides, whose whole job is installing things
-//   - rewords the lines that name the audit command, CSS variables or links
+//   - rewords the lines that name CSS variables or links
+//   - removes every instruction to run the dwic audit, which this copy does not
+//     include; /design-triage reviews the source itself when there is no report
 //   - scans the result and exits non-zero if anything the directory refuses is left
 //
 // Usage: node scripts/build-directory-plugin.mjs <out-dir>
@@ -60,20 +62,62 @@ function edit(file, pairs) {
   writeFileSync(path, text);
 }
 
-const AUDIT = /`npx dwic-audit@[\w.-]+`/g;
-
+// The audit is not in this copy, so nothing here may tell people to run it.
+// Triage still uses a report when one exists and otherwise makes its own list.
 edit("plugin/commands/design-triage.md", [
-  [" It needs no token and your code stays on the machine. It sends one anonymous count of the findings unless `--no-telemetry` is passed.", " It needs no token and your code stays on the machine."],
-  [AUDIT, "the dwic audit"],
+  [/^description: .*$/m, 'description: "Use when a project has a pile of design problems and no plan. Reviews the source, or reads an audit report if there is one, ranks the findings into an order someone can work through, then works through it."'],
+  [/You take an audit report full of findings[^\n]*\n\n[^\n]*You are that missing step\.\n/, `You take a pile of design findings and turn it into an ordered plan someone can actually work through — then you work through it. When invoked with $ARGUMENTS, you gather the findings, rank them by what genuinely ships worst, and fix in that order.
+
+The findings come from an audit report if the user has one, and from your own review of the source if they do not. A long list with no order gets read once and abandoned. You are the step between finding and fixing.
+`],
+  [/- There is no `\.dwic\/audit-\*\.md` and the user does not want one generated\.[^\n]*\n/, "- There is no interface source to review and no report. Use `/design-brief` if they want guidance rather than a fix pass.\n"],
+  ["- The audit came back clean. Say so", "- The report or your review came back clean. Say so"],
+  ["## Step 0: get a report", "## Step 0: gather the findings"],
+  [/ If it is more than a few days old, say so and offer to re-run [^\n]*\n/, " If it is more than a few days old, say so and check each finding against the current source before ranking it.\n"],
+  [/- \*\*None found\*\* — [^\n]*\n/, "- **None found** — this is the normal case. Do not stop or ask for a report; review the source yourself, as below.\n"],
+  ["Everything you triage must come from the report or from source you have read.\n", `Everything you triage must come from the report or from source you have read.
+
+### Reviewing the source yourself
+
+Read the pages, components and styles in scope. In a large project, pick the main user flow, or ask which one matters, and say what you did not read. Check the eight categories:
+
+- **Color** — text and background pairs below WCAG AA; work the ratio out from the values
+- **Typography** — sizes off the project's own scale, too many sizes, body text too small
+- **Spacing** — values off the project's own scale
+- **Accessibility** — images with no alternative text, click handlers on elements that are not buttons or links, missing landmarks, broken heading order
+- **Forms** — inputs with no label, missing input types, no error handling
+- **Navigation** — no navigation landmark, no current-page state
+- **Motion** — transitions on every property, no reduced-motion support
+- **Copy** — vague button labels, jargon, errors that do not say what to do
+
+Record each finding with its file and line, and group the ones that share a cause. Open the plan by saying it comes from your own reading of the source, and which files you read.
+`],
+  ["## What the report gives you\n\nThe audit writes", "## If you have a report\n\nThe report has"],
+  ["The audit ranks by severity. You rank by", "A report ranks by severity. You rank by"],
+  ["anything in a category the audit marked clean", "anything in a category that came back clean"],
+  ["findings from .dwic/audit-<date>.md", "findings from <the report's file name, or \"my review of <files>\">"],
+  ["in <categories>, listed in the report.", "in <categories>, listed below."],
+  ["The report names a token or element; find where it lives.", "A report names a token or element; find where it lives."],
+  [/After the run, recommend [^\n]*\n/, "After the run, read the changed source again and check each finding you fixed. **Do not claim a finding is cleared without that second look**, and mark anything that needs a rendered screen as unverified.\n"],
+  [/\| Audit category \| Slash command \| MCP tool \|\n\|---\|---\|---\|\n/, "| Category | Slash command |\n|---|---|\n"],
+  [/^(\| \w+ \| `\/[\w-]+` \|) `[\w-]+` \|$/gm, "$1"],
+  ["## Routing: audit category → specialist", "## Routing: category → specialist"],
+  [/The slash command and the MCP tool names differ for spacing\.[^\n]*\n/, "A report may call the spacing one `spacing-specialist`; the command here is `/spacing-layout-specialist`.\n"],
+  [/- No finding was reported as cleared without [^\n]*\n/, "- No finding was reported as cleared without the changed source being read again.\n"],
+  ["- Presenting the audit's own severity order as a fix order.", "- Presenting a report's severity order as a fix order."],
+  ["- Claiming the audit is clean without re-running it.", "- Claiming the project is clean without reading the changed source again.\n- Stopping because there is no report. Review the source instead."],
 ]);
-edit("plugin/commands/design-critic.md", [[AUDIT, "the dwic audit"]]);
+edit("plugin/commands/design-critic.md", [
+  [/For a structured, scored evaluation across a full project, run `npx dwic-audit@[\w.-]+` rather than using this skill\./, "For a ranked fix list across a full project, use `/design-triage` instead."],
+]);
 edit("plugin/commands/design-enforce.md", [
-  [AUDIT, "the dwic audit"],
+  [/`npx dwic-audit@[\w.-]+` checks whether the token \*values\* are sound\./, "`color-specialist` checks whether the color *values* are sound."],
+  [/Run `npx dwic-audit@[\w.-]+`\./, "Use `/color-specialist`, `/typography-specialist` or `/spacing-layout-specialist`."],
   ["`color: #F79009` when `--color-warning: #F79009` exists", "`color: #F79009` when a warning colour token already holds `#F79009`"],
 ]);
 edit("plugin/commands/anti-slop-designer.md", [
   ["using the existing `--color-accent` token", "using the existing accent colour token"],
-  [AUDIT, "the dwic audit"],
+  [/for a scored evaluation across a whole project, run `npx dwic-audit@[\w.-]+`\./, "for a ranked fix list across a whole project, use `/design-triage`."],
   ["sweep for `—` and `&mdash;` before", "sweep for `—` and its HTML entity before"],
 ]);
 edit("plugin/commands/spacing-layout-specialist.md", [
@@ -93,6 +137,7 @@ edit("plugin/commands/design-system-architect.md", [
   ["`<Tabs>`, `<Tabs.List>`, `<Tabs.Tab>`, `<Tabs.Panel>`.", "`<Tabs>` with its `List`, `Tab` and `Panel` parts."],
 ]);
 edit("plugin/commands/design-brief.md", [
+  ["Turns a dwic audit report into a ranked fix plan and works through it in order", "Reviews the project, or reads an audit report if there is one, then ranks the problems and fixes them in order"],
   [/### Start here\n- \*\*Guide\*\* \(`\/guide`\):[^\n]*\n\n/, ""],
   [/- \*\*Setup Guide\*\*[^\n]*\n/, ""],
   [/- \*\*Database Setup\*\*[^\n]*\n/, ""],
@@ -109,14 +154,21 @@ edit("plugin/commands/briefing-claude.md", [
 ]);
 edit("plugin/skills/design-with-claude/SKILL.md", [
   ["Routes to 50 domain specialists.", `Routes to ${commandCount} domain specialists.`],
-  [/```bash\nnpx dwic-audit@[\w.-]+\n```\n\n/, "Run the dwic audit, the scan that ships with dwic.\n\n"],
-  [" Your code stays on the machine; it sends one anonymous count of the findings unless `--no-telemetry` is passed.", " Your code stays on the machine."],
+  ["Start by measuring, then route to the specialist who fixes what you measured.", "Start by reading what is there, then route to the specialist who fixes what you found."],
+  [/## Start here: measure before you design\n[\s\S]*?\*\*Audit finding → specialist:\*\*\n\n\| Audit category \| Invoke \|/, `## Start here: look before you design
+
+When the request is vague ("improve our design", "is this any good?"), read the source first: pages, components, styles and tokens. What you find tells you which specialist to invoke instead of guessing.
+
+**Finding → specialist:**
+
+| Finding | Invoke |`],
+  [/Or hand the whole report to `\/design-triage`[^\n]*\n/, "Several problems at once? Use `/design-triage`. It reviews the project, or reads an audit report if there is one, ranks the findings by what costs most to leave broken, and works the fix list in order.\n"],
+  ["The audit checks whether your token values are sound; this checks whether anything obeys them.", "The foundation specialists below check whether your token values are sound; this checks whether anything obeys them."],
+  [/- When `npx dwic-audit@[\w.-]+` already reported clean[^\n]*\n/, ""],
   ["- `/setup-guide` — install Node, Claude Code, first project\n", ""],
   ["- `/environment-setup` — what `.env` is, what never goes to GitHub\n", ""],
   ["- `/debug-helper` — paste an error, get the exact fix\n", ""],
   ["- `/database-setup` · `/auth-implementation` · `/deploy-to-vercel` — working code, not just guidance\n", ""],
-  ["When `npx dwic-audit@", "When the dwic audit@"],
-  [/the dwic audit@[\w.-]+` already/, "the dwic audit already"],
   [/## Install\n[\s\S]*$/, "MIT licensed.\n"],
 ]);
 
@@ -181,6 +233,7 @@ Do not edit this branch by hand. Change \`plugin/\` on \`main\`; the next merge 
 // Scan everything except the top-level README and LICENSE, which the directory
 // allows. In JSON, link fields (homepage, repository, url) are allowed too.
 const BANNED = [
+  [/dwic audit\b/i, "mention of the dwic audit, which this copy does not include"],
   [/\bnpx\b|\bnpm\b|\byarn\b|\bpnpm\b|\bpip\b|\bbrew\b|\bcurl\b|\bwget\b/, "package manager or download command"],
   [/https?:\/\/|www\./, "web address"],
   [/\b[a-z0-9-]+\.(com|dev|io|app|org|net|ai|sh|co|guide)\b/i, "bare domain"],
