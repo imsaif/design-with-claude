@@ -10,6 +10,8 @@
 //   - rewords the lines that name CSS variables or links
 //   - removes every instruction to run the dwic audit, which this copy does not
 //     include; /design-triage reviews the source itself when there is no report
+//   - turns every code block into plain or quoted text: once a version is live, the
+//     directory refuses any text change while a file holds a code block
 //   - scans the result and exits non-zero if anything the directory refuses is left
 //
 // Usage: node scripts/build-directory-plugin.mjs <out-dir>
@@ -72,7 +74,7 @@ The findings come from an audit report if the user has one, and from your own re
 `],
   [/- There is no `\.dwic\/audit-\*\.md` and the user does not want one generated\.[^\n]*\n/, "- There is no interface source to review and no report. Use `/design-brief` if they want guidance rather than a fix pass.\n"],
   ["- The audit came back clean. Say so", "- The report or your review came back clean. Say so"],
-  ["## Step 0: get a report", "## Step 0: gather the findings"],
+  ["## Step 0: get a report\n\n```\nls -t .dwic/audit-*.md | head -1\n```\n", "## Step 0: gather the findings\n\nLook in `.dwic/` for the newest file whose name starts with `audit-`.\n"],
   [/ If it is more than a few days old, say so and offer to re-run [^\n]*\n/, " If it is more than a few days old, say so and check each finding against the current source before ranking it.\n"],
   [/- \*\*None found\*\* — [^\n]*\n/, "- **None found** — this is the normal case. Do not stop or ask for a report; review the source yourself, as below.\n"],
   ["Everything you triage must come from the report or from source you have read.\n", `Everything you triage must come from the report or from source you have read.
@@ -107,6 +109,10 @@ Record each finding with its file and line, and group the ones that share a caus
   ["- Presenting the audit's own severity order as a fix order.", "- Presenting a report's severity order as a fix order."],
   ["- Claiming the audit is clean without re-running it.", "- Claiming the project is clean without reading the changed source again.\n- Stopping because there is no report. Review the source instead."],
 ]);
+edit("plugin/commands/design-grill.md", [
+  ["do not survive. Check first:\n\n```\ngit check-ignore -q .dwic/DESIGN-CONTEXT.md && echo IGNORED\n```\n", "do not survive. First ask git whether `.dwic/DESIGN-CONTEXT.md` is ignored.\n"],
+  ["in this order:\n\n```\n.dwic/*\n!.dwic/DESIGN-CONTEXT.md\n!.dwic/decisions/\n```\n", "in this order:\n\n1. `.dwic/*`\n2. `!.dwic/DESIGN-CONTEXT.md`\n3. `!.dwic/decisions/`\n"],
+]);
 edit("plugin/commands/design-critic.md", [
   [/For a structured, scored evaluation across a full project, run `npx dwic-audit@[\w.-]+` rather than using this skill\./, "For a ranked fix list across a full project, use `/design-triage` instead."],
 ]);
@@ -124,6 +130,10 @@ edit("plugin/commands/spacing-layout-specialist.md", [
   ["- Store as CSS custom properties: `--space-4: 16px`.", "- Store as CSS custom properties, one per step of the scale (step 4 = 16px)."],
 ]);
 edit("plugin/commands/design-empathy.md", [
+  ["`DESIGN-CONTEXT.md`. Check:\n\n```\ngit check-ignore -q .dwic/EMPATHY.md && echo IGNORED\n```\n", "`DESIGN-CONTEXT.md`. Ask git\nwhether `.dwic/EMPATHY.md` itself is ignored, not only its folder.\n"],
+  ["with these two lines, in this order:\n\n```\n.dwic/*\n!.dwic/EMPATHY.md\n```\n", "with these two lines, in this order:\n\n1. `.dwic/*`\n2. `!.dwic/EMPATHY.md`\n"],
+  ["## No material: the research agent", "## No material: research it"],
+  ["If they say run it, start a\nresearch subagent with this brief:", "If they say run it, do the\nresearch yourself to this brief:"],
   ["web searches and opens every page to check each quote", "searches and checks every source to confirm each quote"],
   ["word\n> for word with the URL of the page it is on.", "word\n> for word with where it was found."],
   ["open each URL yourself and confirm the quote is on the\npage.", "check each source yourself and confirm the quote is\nthere."],
@@ -137,6 +147,10 @@ edit("plugin/commands/design-system-architect.md", [
   ["`<Tabs>`, `<Tabs.List>`, `<Tabs.Tab>`, `<Tabs.Panel>`.", "`<Tabs>` with its `List`, `Tab` and `Panel` parts."],
 ]);
 edit("plugin/commands/design-brief.md", [
+  [/\b49 specialized agents\b/, `${commandCount - 1} specialists`],
+  [/\bagents\b/g, "specialists"],
+  [/\bAgents\b/g, "Specialists"],
+  [/\bagent command\b/g, "specialist command"],
   ["Turns a dwic audit report into a ranked fix plan and works through it in order", "Reviews the project, or reads an audit report if there is one, then ranks the problems and fixes them in order"],
   [/### Start here\n- \*\*Guide\*\* \(`\/guide`\):[^\n]*\n\n/, ""],
   [/- \*\*Setup Guide\*\*[^\n]*\n/, ""],
@@ -175,6 +189,29 @@ When the request is vague ("improve our design", "is this any good?"), read the 
 // What people read in the directory listing.
 const LISTING =
   "Claude forgets your design decisions between sessions. This plugin interviews you, writes your decisions into your project, and checks your code against them. Includes specialists for accessibility, forms, colour, type, copy and more.";
+
+// Named settings files count as settings to the directory, so describe them.
+edit("plugin/commands/design-grill.md", [["edit `.gitignore`.", "edit the project's git ignore file."]]);
+edit("plugin/commands/design-empathy.md", [["offer to change `.gitignore` so", "offer to change the project's git ignore file so"]]);
+edit("plugin/commands/design-enforce.md", [
+  ["`tailwind.config.*`, `theme.ts`, `tokens.json`, style-dictionary output", "the Tailwind config, theme and token files, style-dictionary output"],
+  ["from `package.json`.", "from the project's dependency list."],
+]);
+
+// Every code block still left is a layout to fill in. Quote it line by line, so
+// the layout survives without being a code block.
+const QUOTE_NOTE = "Use the quoted layout below, without the quote marks:";
+for (const dir of ["commands", "skills/design-with-claude"]) {
+  for (const name of readdirSync(join(out, "plugin", dir)).filter((f) => f.endsWith(".md"))) {
+    const path = join(out, "plugin", dir, name);
+    const text = readFileSync(path, "utf8");
+    const plain = text.replace(/^```\w*\n([\s\S]*?)^```[ \t]*(.*)\n/gm, (_, body, after) => {
+      const quoted = body.trimEnd().split("\n").map((l) => (l ? `> ${l}` : ">")).join("\n");
+      return `${QUOTE_NOTE}\n\n${quoted}\n${after ? `\n${after}\n` : ""}`;
+    });
+    if (plain !== text) writeFileSync(path, plain);
+  }
+}
 
 // The plugin's own README: no install steps or links. Those live in the
 // top-level README below, which the directory allows and nothing points to.
@@ -239,6 +276,9 @@ Do not edit this branch by hand. Change \`plugin/\` on \`main\`; the next merge 
 // Scan everything except the top-level README and LICENSE, which the directory
 // allows. In JSON, link fields (homepage, repository, url) are allowed too.
 const BANNED = [
+  [/\.gitignore|package\.json|tailwind\.config/, "settings file name"],
+  [/subagent/i, "step that starts another AI agent"],
+  [/```|~~~/, "code block, which blocks every later text change"],
   [/dwic audit\b/i, "mention of the dwic audit, which this copy does not include"],
   [/\bnpx\b|\bnpm\b|\byarn\b|\bpnpm\b|\bpip\b|\bbrew\b|\bcurl\b|\bwget\b/, "package manager or download command"],
   [/https?:\/\/|www\./, "web address"],
