@@ -1429,36 +1429,6 @@
   text-align: center;
 }
 
-.skills-install .gs-hero-cli-row {
-  width: auto;
-  display: inline-flex;
-}
-
-.skills-install .gs-hero-cli-row {
-  gap: 0.6rem;
-  padding: 0.45rem 0.45rem 0.45rem 1.1rem;
-}
-
-/* The briefcase marks the row as an install control, the way Anthropic's plugin
-   pages do. Decorative: the label already says what the row is. */
-.skills-install-mark {
-  width: 1.125rem;
-  height: 1.125rem;
-  flex: none;
-  color: #ffffff;
-}
-
-.skills-install-dest {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  font-family: var(--font-dm-sans), sans-serif;
-  font-size: 1rem;
-  font-weight: 500;
-  color: #f4f6fb;
-  text-align: left;
-}
-
 .skills-install-options {
   display: flex;
   flex-wrap: wrap;
@@ -1466,38 +1436,57 @@
   gap: 0.75rem;
 }
 
-.skills-install a.gs-hero-cli-copy {
+.skills-install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 14.5rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid #162036;
+  border-radius: 999px;
+  background: transparent;
+  color: #162036;
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-/* Phones: one option per line, each kept as a single row. */
-@media (max-width: 720px) {
+.skills-install-btn:hover {
+  background: rgba(22, 32, 54, 0.07);
+}
+
+.skills-install-btn--primary {
+  background: #162036;
+  color: #ffffff;
+}
+
+.skills-install-btn--primary:hover {
+  background: #26345a;
+}
+
+.skills-install-btn:focus-visible {
+  outline: 2px solid #162036;
+  outline-offset: 3px;
+}
+
+.skills-install-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.25;
+}
+
+/* Phones: one button per line. */
+@media (max-width: 600px) {
   .skills-install-options {
     flex-direction: column;
-    max-width: 22rem;
+    max-width: 20rem;
     margin: 0 auto;
   }
-  .skills-install .gs-hero-cli-row {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    width: 100%;
-    border-radius: 999px;
-    padding: 0.45rem 0.45rem 0.45rem 1.1rem;
-  }
-  .skills-install-dest {
-    font-size: 0.9375rem;
-  }
-  .skills-install .gs-hero-cli-copy {
-    padding: 0.7rem 1rem;
-  }
-}
-
-.skills-install a.gs-hero-cli-copy:focus-visible,
-.skills-install button.gs-hero-cli-copy:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: -4px;
-  box-shadow: inset 0 0 0 2px #162036;
 }
 
 .skills-install-note {
