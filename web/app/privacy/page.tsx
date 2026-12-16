@@ -21,7 +21,8 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
  * - audit ping: src/audit/telemetry.ts (payload, ~/.dwic/state.json, --no-telemetry, DWIC_TELEMETRY=off)
  *   → web/app/api/events (recordAnonymousEvent).
  * - paid MCP: src/api-client.ts EventPayload sends toolName, input, output, project.
- * - website: no analytics scripts in web/app or web/components.
+ * - website: Microsoft Clarity, loaded in web/app/layout.tsx when its project ID is set;
+ *   install-button events in web/lib/directory.ts. (Corrected 2026-12-16: this page said "no analytics".)
  * If any of these change, change this page in the same commit.
  */
 export default function PrivacyPage() {
@@ -32,7 +33,7 @@ export default function PrivacyPage() {
       </a>
       <Nav />
       <main id="main-content" className={styles.page}>
-        <p className={styles.eyebrow}>Last updated 17 November 2026</p>
+        <p className={styles.eyebrow}>Last updated 16 December 2026</p>
         <h1 className={styles.title}>Privacy</h1>
         <p className={styles.lede}>
           dwic is built to need as little of your data as possible. The Claude Code plugin sends nothing to us. The
@@ -87,8 +88,11 @@ export default function PrivacyPage() {
         <section className={styles.section}>
           <h2 className={styles.sectionHead}>This website</h2>
           <p className={styles.caption}>
-            The site uses no analytics or advertising trackers and sets no tracking cookies. It is hosted on Vercel, which
-            keeps standard request logs.
+            The site uses Microsoft Clarity to see how pages are used. It sets cookies and records page views, clicks and
+            scrolling, including clicks on the install buttons. Microsoft processes that data under{" "}
+            <a href="https://privacy.microsoft.com/privacystatement" {...ext}>its privacy statement</a>. We use no
+            advertising trackers of our own. The site is hosted on Vercel, which keeps standard request logs. An earlier
+            version of this page said the site used no analytics; that was wrong.
           </p>
         </section>
 

@@ -2,22 +2,17 @@
 
 import { useCallback, useState } from "react";
 import {
+  ArrowUpRightIcon,
   ClipboardIcon,
   CheckIcon,
-  BriefcaseIcon,
 } from "@heroicons/react/24/outline";
 
-// Same control as the homepage hero: .gs-hero-cli-row for the navy pill and
-// .gs-hero-cli-copy for the white Copy button, used directly rather than copied,
-// so the two pages cannot drift apart.
-//
-// What sits inside differs, because the two pages install different things. The
-// homepage shows `$ npx dwic-audit`, one short shell command. This installs a
-// Claude Code plugin, which is three slash commands typed inside Claude Code, and
-// they do not fit a single nowrap row. So the pill carries the destination, the
-// way Anthropic's own plugin pages do (claude.com/plugins/<name> shows
-// "Install in / Claude Code" and never renders the command), and Copy puts all
-// three commands on the clipboard.
+import { DIRECTORY_URL, trackInstall } from "@/lib/directory";
+import { useSeen } from "./useSeen";
+
+// Two plain buttons. The whole shape is the control: one opens the listing in
+// Claude's directory, the other copies the three commands you paste into Claude
+// Code (they are typed inside Claude Code, so there is no shell command to show).
 //
 // Step 2 is `design-with-claude`, not `design-with-claude@design-with-claude`:
 // the suffix names the marketplace, which here shares the plugin's name.
@@ -32,41 +27,51 @@ const PLUGIN_INSTALL = [
 
 export function InstallBanner() {
   const [copied, setCopied] = useState(false);
+  const ref = useSeen<HTMLElement>(() => trackInstall("install_options_seen"));
 
-  const handleCopy = useCallback(() => {
-    navigator.clipboard.writeText(PLUGIN_INSTALL);
+  const handleCopy = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(PLUGIN_INSTALL);
+    } catch {
+      return; // Blocked by the browser: don't claim it was copied.
+    }
+    trackInstall("claude_code_install_copied");
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   }, []);
 
   return (
-    <section id="install" className="skills-install">
-      <div className="gs-hero-cli-row">
-        <BriefcaseIcon className="skills-install-mark" aria-hidden="true" />
-        <span className="skills-install-dest">
-          {copied ? "Paste into Claude Code" : "Install in Claude Code"}
-        </span>
+    <section id="install" className="skills-install" ref={ref}>
+      <div className="skills-install-options">
+        <a
+          href={DIRECTORY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="skills-install-btn skills-install-btn--primary"
+          onClick={() => trackInstall("add_to_claude_clicked")}
+        >
+          Add to Claude
+          <ArrowUpRightIcon aria-hidden="true" />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
         <button
           type="button"
           onClick={handleCopy}
-          className="gs-hero-cli-copy"
+          className="skills-install-btn"
           aria-live="polite"
-          aria-label={
-            copied ? "Commands copied" : "Copy the install commands to clipboard"
-          }
         >
+          {copied ? "Copied, now paste it" : "Copy for Claude Code"}
           {copied ? (
-            <CheckIcon className="gs-hero-cli-copy-icon" aria-hidden="true" />
+            <CheckIcon aria-hidden="true" />
           ) : (
-            <ClipboardIcon
-              className="gs-hero-cli-copy-icon"
-              aria-hidden="true"
-            />
+            <ClipboardIcon aria-hidden="true" />
           )}
-          {copied ? "Copied" : "Copy"}
         </button>
       </div>
-
+      <p className="skills-install-note">
+        The app version comes from Anthropic&apos;s plugin directory and leaves
+        out the setup, deploy and debugging guides. Claude Code gets everything.
+      </p>
     </section>
   );
 }
