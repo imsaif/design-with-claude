@@ -8,7 +8,8 @@ type InstallEvent =
   | "home_directory_link_seen"
   | "home_directory_link_clicked"
   | "add_to_claude_clicked"
-  | "claude_code_install_copied";
+  | "claude_code_install_copied"
+  | "other_tools_install_copied";
 
 // Custom events in Microsoft Clarity. Does nothing when Clarity isn't loaded
 // (local dev, blockers). What happens after "Add to Claude" is on Anthropic's

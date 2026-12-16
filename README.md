@@ -43,13 +43,13 @@ Each command is a specialist file containing structured domain knowledge: WCAG s
 Ten of the specialists work by themselves in Claude Code, Cursor, Cline, Gemini CLI, Antigravity and others:
 
 ```bash
-npx skills@1.7.4 add imsaif/design-with-claude
+npx skills@1.7.4 add imsaif/design-with-claude/skills
 ```
 
 Or take only the one you need:
 
 ```bash
-npx skills@1.7.4 add imsaif/design-with-claude --skill design-critic
+npx skills@1.7.4 add imsaif/design-with-claude/skills --skill design-critic
 ```
 
 | Skill | Use it when |

@@ -1489,6 +1489,31 @@
   }
 }
 
+.skills-install-other {
+  margin: 1.25rem auto 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.skills-install-other button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.skills-install-other button:focus-visible {
+  outline: 2px solid #162036;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 .skills-install-note {
   max-width: 34rem;
   margin: 1rem auto 0;
