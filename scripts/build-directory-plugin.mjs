@@ -172,17 +172,23 @@ When the request is vague ("improve our design", "is this any good?"), read the 
   [/## Install\n[\s\S]*$/, "MIT licensed.\n"],
 ]);
 
+// What people read in the directory listing.
+const LISTING =
+  "Claude forgets your design decisions between sessions. This plugin interviews you, writes your decisions into your project, and checks your code against them. Includes specialists for accessibility, forms, colour, type, copy and more.";
+
 // The plugin's own README: no install steps or links. Those live in the
 // top-level README below, which the directory allows and nothing points to.
 writeFileSync(
   join(out, "plugin/README.md"),
   `# design-with-claude (dwic)
 
-A product designer inside your terminal: ${commandCount} design skills for Claude Code, as slash commands.
+${LISTING}
 
-Accessibility, colour, typography, spacing, motion, forms, navigation, copy, design-system
-decisions (\`/design-grill\`), keeping code on your tokens (\`/design-enforce\`), and checking who
-you're building for without inventing users (\`/design-empathy\`).
+1. \`/design-grill\` interviews you and writes the decisions into your project.
+2. \`/design-enforce\` checks your code against those decisions and your tokens.
+3. \`/design-critic\` gives a ranked critique before you ship.
+
+\`/design-empathy\` records who you are building for, and only what you confirm.
 
 Start with \`/design-brief\` when you are not sure which specialist you need.
 
@@ -197,13 +203,13 @@ MIT licensed.
 
 const pluginJsonPath = join(out, "plugin/.claude-plugin/plugin.json");
 const pluginJson = JSON.parse(readFileSync(pluginJsonPath, "utf8"));
-pluginJson.description = `A product designer inside your terminal: ${commandCount} design skills as slash commands, covering accessibility, motion, color, forms, checkout, dashboards, and more`;
+pluginJson.description = LISTING;
 writeFileSync(pluginJsonPath, JSON.stringify(pluginJson, null, 2) + "\n");
 
 const market = JSON.parse(readFileSync(join(root, ".claude-plugin/marketplace.json"), "utf8"));
 delete market.owner.email;
-market.metadata.description = `A product designer inside your terminal: ${commandCount} design skills`;
-market.plugins[0].description = `${commandCount} design skills as slash commands: accessibility, color, typography, spacing, motion, forms, navigation, copy, and more`;
+market.metadata.description = LISTING;
+market.plugins[0].description = LISTING;
 mkdirSync(join(out, ".claude-plugin"), { recursive: true });
 writeFileSync(join(out, ".claude-plugin/marketplace.json"), JSON.stringify(market, null, 2) + "\n");
 
