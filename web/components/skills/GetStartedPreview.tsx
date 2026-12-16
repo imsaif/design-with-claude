@@ -26,6 +26,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COPY_TO_EMAIL_DELAY_MS = 1200;
 
 import DwicIcon from "@/components/DwicIcon";
+import { DirectoryLink } from "./DirectoryLink";
 import { SKILLS } from "@/app/data/skills";
 
 type TerminalLine = {
@@ -407,6 +408,7 @@ export function GetStartedPreview() {
                   </>
                 )}
               </div>
+              <DirectoryLink />
               <button
                 type="button"
                 className="gs-demo-cta"

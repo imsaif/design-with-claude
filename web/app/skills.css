@@ -788,6 +788,29 @@
   }
 }
 
+/* Link to the plugin's page in Anthropic's directory */
+.gs-directory {
+  margin: 1.25rem auto 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.gs-directory-link {
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gs-directory-link svg {
+  display: inline;
+  width: 13px;
+  height: 13px;
+  margin-left: 0.25rem;
+  stroke-width: 2.25;
+}
+
 /* See demo CTA */
 .gs-demo-cta {
   display: inline-flex;
@@ -1434,6 +1457,55 @@
   font-weight: 500;
   color: #f4f6fb;
   text-align: left;
+}
+
+.skills-install-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.skills-install a.gs-hero-cli-copy {
+  text-decoration: none;
+}
+
+/* Phones: one option per line, each kept as a single row. */
+@media (max-width: 720px) {
+  .skills-install-options {
+    flex-direction: column;
+    max-width: 22rem;
+    margin: 0 auto;
+  }
+  .skills-install .gs-hero-cli-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    border-radius: 999px;
+    padding: 0.45rem 0.45rem 0.45rem 1.1rem;
+  }
+  .skills-install-dest {
+    font-size: 0.9375rem;
+  }
+  .skills-install .gs-hero-cli-copy {
+    padding: 0.7rem 1rem;
+  }
+}
+
+.skills-install a.gs-hero-cli-copy:focus-visible,
+.skills-install button.gs-hero-cli-copy:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 2px #162036;
+}
+
+.skills-install-note {
+  max-width: 34rem;
+  margin: 1rem auto 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
 }
 
 /* Learn CTA */
