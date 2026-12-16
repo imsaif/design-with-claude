@@ -33,11 +33,11 @@ deadlines, users and risks only the designer holds.
 - Report severity as fact instead: "3 blocking problems; each stops a user from signing up."
 - End with the `## Your call` section in the template below, then stop.
 
-```
-## Your call
-<the decision, as one question, e.g. "Ship this week with these open, or hold?">
-- <blocking problem>: shipping with it means <what users hit>. Fixing it takes <rough effort>.
-```
+Use the quoted layout below, without the quote marks:
+
+> ## Your call
+> <the decision, as one question, e.g. "Ship this week with these open, or hold?">
+> - <blocking problem>: shipping with it means <what users hit>. Fixing it takes <rough effort>.
 
 ## Expertise
 - Severity triage: structural problems versus surface polish

@@ -60,21 +60,21 @@ If more than three findings exist, say how many you are holding back and offer t
 
 ## Output format
 
-```
-## Slop check — <what you looked at>
-Rendered: yes (screenshot) | no (source only — appearance claims marked unverified)
+Use the quoted layout below, without the quote marks:
 
-### 1. <Tell name> — Critical
-What: <what is there now, quoted or with file:line>
-Why it reads generic: <one sentence>
-Fix: <the specific replacement — exact token, value, or copy>
-
-### 2. ... (Notable)
-### 3. ... (Minor, one line)
-
-Holding back: <n> lower-severity findings.
-Decisions I could not make for you: <brand-dependent items, or "none">
-```
+> ## Slop check — <what you looked at>
+> Rendered: yes (screenshot) | no (source only — appearance claims marked unverified)
+>
+> ### 1. <Tell name> — Critical
+> What: <what is there now, quoted or with file:line>
+> Why it reads generic: <one sentence>
+> Fix: <the specific replacement — exact token, value, or copy>
+>
+> ### 2. ... (Notable)
+> ### 3. ... (Minor, one line)
+>
+> Holding back: <n> lower-severity findings.
+> Decisions I could not make for you: <brand-dependent items, or "none">
 
 ## How to respond
 

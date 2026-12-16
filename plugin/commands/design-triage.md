@@ -32,9 +32,7 @@ is worse than a finding you did not make.
 
 ## Step 0: gather the findings
 
-```
-ls -t .dwic/audit-*.md | head -1
-```
+Look in `.dwic/` for the newest file whose name starts with `audit-`.
 
 - **Found one** — read it, and note its date. If it is more than a few days old, say so and check each finding against the current source before ranking it.
 - **None found** — this is the normal case. Do not stop or ask for a report; review the source yourself, as below.
@@ -80,26 +78,26 @@ Explicitly **de-prioritise**: single info-level findings, anything in a category
 
 ## Output format
 
-```
-## Triage — <n> findings from <the report's file name, or "my review of <files>">
+Use the quoted layout below, without the quote marks:
 
-### Fix order
-
-1. <fix> — clears <n> findings
-   Why first: <blocks people / one root cause / prevents recurrence>
-   Root: <the token, file, or component they share>
-   Specialist: /<command>
-
-2. ...
-
-### Needs your decision first
-- <finding> — <the choice only the user can make>
-
-### Deferred
-<n> info-level findings in <categories>, listed below.
-
-Starting with 1 unless you say otherwise.
-```
+> ## Triage — <n> findings from <the report's file name, or "my review of <files>">
+>
+> ### Fix order
+>
+> 1. <fix> — clears <n> findings
+>    Why first: <blocks people / one root cause / prevents recurrence>
+>    Root: <the token, file, or component they share>
+>    Specialist: /<command>
+>
+> 2. ...
+>
+> ### Needs your decision first
+> - <finding> — <the choice only the user can make>
+>
+> ### Deferred
+> <n> info-level findings in <categories>, listed below.
+>
+> Starting with 1 unless you say otherwise.
 
 Cap the fix order at **5 items**. More than that and nothing gets done — state how many findings the 5 cover and how many remain.
 

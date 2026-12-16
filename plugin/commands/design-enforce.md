@@ -40,8 +40,8 @@ drift into appearance judgements — that is `/design-critic` and `/anti-slop-de
 You cannot enforce a system you have not read. Look, in this order, and say what you found:
 
 1. **Design decisions** — `.dwic/decisions/*.md` and `.dwic/DESIGN-CONTEXT.md` (written by `/design-grill`). These are binding and outrank inference. A decision record saying "4px base scale, off-scale values are violations, not exceptions" settles the question.
-2. **Token definitions** — CSS custom properties (`:root`, `@theme`), `tailwind.config.*`, `theme.ts`, `tokens.json`, style-dictionary output.
-3. **Component library** — the local `components/ui`, or an installed one (shadcn, Radix, MUI, Chakra) from `package.json`.
+2. **Token definitions** — CSS custom properties (`:root`, `@theme`), the Tailwind config, theme and token files, style-dictionary output.
+3. **Component library** — the local `components/ui`, or an installed one (shadcn, Radix, MUI, Chakra) from the project's dependency list.
 4. **Framework conventions** — Tailwind's scale is itself a system; arbitrary-value syntax (`p-[13px]`, `text-[#F79009]`) is a bypass of it.
 
 If you find **none of these**, stop. Report that there is no system to enforce and point at `/design-system-architect`. Do not invent a system and then enforce it.
@@ -81,29 +81,29 @@ Report at most **3 findings in detail**, most severe first, then a counted summa
 
 ## Output format
 
-```
-## Design system enforcement — <what you scanned>
+Use the quoted layout below, without the quote marks:
 
-System found: <tokens file(s)> · <n> tokens · <component library or "none">
-Decisions read: <n> from .dwic/decisions/  (or "none — no decision records")
-
-### 1. <finding> — Critical
-Violates: <decision NNNN, or the token it bypasses>
-Where: <file:line> (+<n> more sites)
-Now: <the raw value in source>
-Should be: <the exact token>
-Fix: <the change>
-
-### 2. ... (Major)
-### 3. ... (Minor)
-
-Also found, not detailed:
-- <n> detached values across <n> files (<token names>)
-- <n> off-scale values
-- <n> arbitrary-syntax bypasses
-
-Not flagged: <n> raw values inside the token definitions themselves.
-```
+> ## Design system enforcement — <what you scanned>
+>
+> System found: <tokens file(s)> · <n> tokens · <component library or "none">
+> Decisions read: <n> from .dwic/decisions/  (or "none — no decision records")
+>
+> ### 1. <finding> — Critical
+> Violates: <decision NNNN, or the token it bypasses>
+> Where: <file:line> (+<n> more sites)
+> Now: <the raw value in source>
+> Should be: <the exact token>
+> Fix: <the change>
+>
+> ### 2. ... (Major)
+> ### 3. ... (Minor)
+>
+> Also found, not detailed:
+> - <n> detached values across <n> files (<token names>)
+> - <n> off-scale values
+> - <n> arbitrary-syntax bypasses
+>
+> Not flagged: <n> raw values inside the token definitions themselves.
 
 ## Then fix
 

@@ -16,11 +16,7 @@ Do not run this because it is thorough. Run it when decisions are being made tha
 
 ## Step 0: guarantee durability before you ask anything
 
-Artifacts that are not tracked by git do not survive. Check first:
-
-```
-git check-ignore -q .dwic/DESIGN-CONTEXT.md && echo IGNORED
-```
+Artifacts that are not tracked by git do not survive. First ask git whether `.dwic/DESIGN-CONTEXT.md` is ignored.
 
 Check the file, not the folder: once the folder's contents are ignored with `.dwic/*`, the folder
 itself no longer reports as ignored, but the file inside it can be.
@@ -29,14 +25,12 @@ If it is ignored (dwc's own repo ignores `.dwic/`), you must resolve it before i
 
 > `.dwic/` is gitignored, so design decisions written there would not be committed and would not survive this session. I can change the rule so the decisions are tracked while audit reports stay ignored. Proceed?
 
-On approval, edit `.gitignore`. Git cannot re-include a file inside an ignored folder, so a
+On approval, edit the project's git ignore file. Git cannot re-include a file inside an ignored folder, so a
 `.dwic/` line must become `.dwic/*`, followed by the negations, in this order:
 
-```
-.dwic/*
-!.dwic/DESIGN-CONTEXT.md
-!.dwic/decisions/
-```
+1. `.dwic/*`
+2. `!.dwic/DESIGN-CONTEXT.md`
+3. `!.dwic/decisions/`
 
 If `.dwic/*` is already there (another dwic command, such as `/design-empathy`, may have added it),
 only add the two negation lines. Then run the check again and confirm the file is no longer
@@ -108,39 +102,39 @@ Number sequentially from the highest existing file. Never reuse a number.
 
 ## Decision record format
 
-```markdown
-# 0003 — 4px base spacing scale
+Use the quoted layout below, without the quote marks:
 
-Date: 2026-08-14
-Status: accepted
-Type: binding + costly
-
-## Decision
-The spacing scale is 4px-based: 4, 8, 12, 16, 24, 32, 48, 64.
-
-## Why
-Data tables need row density an 8px scale cannot reach without
-half-steps, and half-steps off an 8px scale get ignored in practice.
-
-## Rejected
-8px scale — fewer choices, less drift, but forces 12px gutters
-into either 8 or 16, both wrong for the table.
-
-## Binds
-Every spacing value in the product. Off-scale values are violations,
-not exceptions.
-```
+> # 0003 — 4px base spacing scale
+>
+> Date: 2026-08-14
+> Status: accepted
+> Type: binding + costly
+>
+> ## Decision
+> The spacing scale is 4px-based: 4, 8, 12, 16, 24, 32, 48, 64.
+>
+> ## Why
+> Data tables need row density an 8px scale cannot reach without
+> half-steps, and half-steps off an 8px scale get ignored in practice.
+>
+> ## Rejected
+> 8px scale — fewer choices, less drift, but forces 12px gutters
+> into either 8 or 16, both wrong for the table.
+>
+> ## Binds
+> Every spacing value in the product. Off-scale values are violations,
+> not exceptions.
 
 Omit `## Rejected` when nothing was seriously considered. Never invent an alternative to look rigorous.
 
 ## Glossary entry format
 
-```markdown
-## Card
-A bordered surface containing one entity's summary. Always clickable,
-always navigates. NOT a panel (static, contains controls) and NOT a
-tile (fixed-size, dashboard-only).
-```
+Use the quoted layout below, without the quote marks:
+
+> ## Card
+> A bordered surface containing one entity's summary. Always clickable,
+> always navigates. NOT a panel (static, contains controls) and NOT a
+> tile (fixed-size, dashboard-only).
 
 Define by contrast. "Card: a container with rounded corners" is worthless; the value is what it is *not*.
 
@@ -155,17 +149,17 @@ Stop when you can truthfully state all four:
 
 Then print the closing summary and stop. Do not keep asking questions because more could be asked.
 
-```
-## Grilled — <subject>
+Use the quoted layout below, without the quote marks:
 
-Terms pinned: <n>          → .dwic/DESIGN-CONTEXT.md
-Decisions recorded: <n>    → .dwic/decisions/
-  0003 — 4px base spacing scale        (binding + costly)
-  0004 — Lucide icons only, 20px       (binding)
-
-Unresolved: <anything still vague, or "none">
-Not recorded: <n> items that failed the filter
-```
+> ## Grilled — <subject>
+>
+> Terms pinned: <n>          → .dwic/DESIGN-CONTEXT.md
+> Decisions recorded: <n>    → .dwic/decisions/
+>   0003 — 4px base spacing scale        (binding + costly)
+>   0004 — Lucide icons only, 20px       (binding)
+>
+> Unresolved: <anything still vague, or "none">
+> Not recorded: <n> items that failed the filter
 
 ## Anti-patterns
 

@@ -35,12 +35,12 @@ You know the patterns; the designer holds the context. Split the work that way.
 - Make the pattern fixes, leave every field in place, and end with the `## Your call` section
   below. Cut nothing until the designer answers.
 
-```
-## Your call
-<N> fields could go. For each:
-- <field>: costs <why it adds friction>. Might be needed by <who, or "unknown">.
-  EMPATHY.md: <what it says about this field, with its label, or "nothing">
-```
+Use the quoted layout below, without the quote marks:
+
+> ## Your call
+> <N> fields could go. For each:
+> - <field>: costs <why it adds friction>. Might be needed by <who, or "unknown">.
+>   EMPATHY.md: <what it says about this field, with its label, or "nothing">
 
 ## Read EMPATHY.md first
 

@@ -1,7 +1,7 @@
 {
   "name": "design-with-claude",
   "description": "Claude forgets your design decisions between sessions. This plugin interviews you, writes your decisions into your project, and checks your code against them. Includes specialists for accessibility, forms, colour, type, copy and more.",
-  "version": "1.0.18",
+  "version": "1.0.19",
   "author": {
     "name": "imsaif"
   },

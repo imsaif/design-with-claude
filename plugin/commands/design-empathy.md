@@ -50,20 +50,15 @@ skew positive, and make every need look equally important. So:
 
 ## Step 0: where the file lives, and privacy
 
-**Durability.** `EMPATHY.md` lives in `.dwic/`, beside design-grill's `DESIGN-CONTEXT.md`. Check:
+**Durability.** `EMPATHY.md` lives in `.dwic/`, beside design-grill's `DESIGN-CONTEXT.md`. Ask git
+whether `.dwic/EMPATHY.md` itself is ignored, not only its folder.
 
-```
-git check-ignore -q .dwic/EMPATHY.md && echo IGNORED
-```
-
-If it is ignored, offer to change `.gitignore` so this one file is kept and the rest of `.dwic/`
+If it is ignored, offer to change the project's git ignore file so this one file is kept and the rest of `.dwic/`
 (audit reports) stays ignored. Git cannot re-include a file inside an ignored folder, so replace a
 `.dwic/` line with these two lines, in this order:
 
-```
-.dwic/*
-!.dwic/EMPATHY.md
-```
+1. `.dwic/*`
+2. `!.dwic/EMPATHY.md`
 
 If `.dwic/*` is already there (`/design-grill` may have added it), only add the negation line.
 Then run the check again to confirm the file is no longer ignored. If the designer declines, write
@@ -99,12 +94,14 @@ You propose; the designer records. Before every write to `EMPATHY.md`, show exac
 and a numbered list of each entry as it will appear, then ask which to keep ("all", "1 and 3",
 "none"):
 
-```
-**Proposed for EMPATHY.md**
-1. <entry exactly as it will be written>
-2. …
-Which should I keep?
-``` Write only what they confirm.
+Use the quoted layout below, without the quote marks:
+
+> **Proposed for EMPATHY.md**
+> 1. <entry exactly as it will be written>
+> 2. …
+> Which should I keep?
+
+Write only what they confirm.
 Anything declined is left out of the file entirely, including `## Assumptions in the code`. Entries
 from earlier sessions stay exactly as they are; any change to one (a new label, a status, a merged
 need) goes on the list like anything new. Show the list even when the designer has said yes to
@@ -180,7 +177,7 @@ everything in advance, so they can see what is being written. Save after each co
    `not decided yet`). Show the confirmation list, save what was confirmed in the template below,
    and tell the designer where the file is.
 
-## No material: the research agent
+## No material: research it
 
 Do not stop the designer. If the session has web search, first tell them what the research costs
 and ask whether to run it:
@@ -191,8 +188,8 @@ and ask whether to run it:
 > from your beliefs alone?
 
 Show this note even when $ARGUMENTS already says run or skip; then use that answer. If they
-skip, continue as if the session had no web search, below. If they say run it, start a
-research subagent with this brief:
+skip, continue as if the session had no web search, below. If they say run it, do the
+research yourself to this brief:
 
 > Find what real people say about <the problem> and about <competitors the designer named>, in
 > app-store reviews, G2 or Capterra reviews, and Reddit or forum threads. Return each quote word
@@ -234,41 +231,41 @@ A need moves from `assumed` to anything else only when it gains a source.
 
 ## EMPATHY.md template
 
-```markdown
-# Who this is for
+Use the quoted layout below, without the quote marks:
 
-Attribution: <the designer's choice>. Decided <date>.
-
-## Assumptions in the code
-- [flow: <name>] This code assumes <who or what> · `<file>:<line>` · supported | contradicted | untested | supported by recollection
-  Designer's answer: "<what they said>" · <label> · why: "<their words>" (recalled) | unknown
-
-## The job
-When <situation>, they want to <motivation>, so they can <outcome>.
-Evidence: "<word-for-word quote>" (<source, date>)
-
-## Needs
-- [flow: <name>] <need> · observed | reported | public | recalled | assumed · recurring | concentrated | isolated
-  "<quote>" (<source, date>) · <n> people
-
-## Odd ones out
-- <outlier or contradiction> (<source>)
-
-## Riskiest assumptions
-1. <assumption>
-   Cheapest test: <test>
-
-## Gap to build for
-<the designer's choice, or "not decided yet">
-
-## Who this is not for
-- <group>, because <reason>
-
-## Their words
-- "<phrase>" (<source>)
-
-Last updated: <date> · Next question for a real person: "The last time you…"
-```
+> # Who this is for
+>
+> Attribution: <the designer's choice>. Decided <date>.
+>
+> ## Assumptions in the code
+> - [flow: <name>] This code assumes <who or what> · `<file>:<line>` · supported | contradicted | untested | supported by recollection
+>   Designer's answer: "<what they said>" · <label> · why: "<their words>" (recalled) | unknown
+>
+> ## The job
+> When <situation>, they want to <motivation>, so they can <outcome>.
+> Evidence: "<word-for-word quote>" (<source, date>)
+>
+> ## Needs
+> - [flow: <name>] <need> · observed | reported | public | recalled | assumed · recurring | concentrated | isolated
+>   "<quote>" (<source, date>) · <n> people
+>
+> ## Odd ones out
+> - <outlier or contradiction> (<source>)
+>
+> ## Riskiest assumptions
+> 1. <assumption>
+>    Cheapest test: <test>
+>
+> ## Gap to build for
+> <the designer's choice, or "not decided yet">
+>
+> ## Who this is not for
+> - <group>, because <reason>
+>
+> ## Their words
+> - "<phrase>" (<source>)
+>
+> Last updated: <date> · Next question for a real person: "The last time you…"
 
 ## End condition
 
