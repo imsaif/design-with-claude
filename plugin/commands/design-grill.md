@@ -153,8 +153,8 @@ Use the quoted layout below, without the quote marks:
 
 > ## Grilled — <subject>
 >
-> Terms pinned: <n>          → .dwic/DESIGN-CONTEXT.md
-> Decisions recorded: <n>    → .dwic/decisions/
+> Terms pinned: <n>          → the design context file
+> Decisions recorded: <n>    → the decisions folder
 >   0003 — 4px base spacing scale        (binding + costly)
 >   0004 — Lucide icons only, 20px       (binding)
 >

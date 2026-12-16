@@ -90,7 +90,7 @@ Use the quoted layout below, without the quote marks:
 >
 > ### 1. <finding> — Critical
 > Violates: <decision NNNN, or the token it bypasses>
-> Where: <file:line> (+<n> more sites)
+> Where: <file and line> (+<n> more sites)
 > Now: <the raw value in source>
 > Should be: <the exact token>
 > Fix: <the change>
