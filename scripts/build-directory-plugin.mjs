@@ -19,6 +19,7 @@
 // to the `directory` branch, which the directory listing tracks.
 
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -191,11 +192,16 @@ const LISTING =
   "Claude forgets your design decisions between sessions. This plugin interviews you, writes your decisions into your project, and checks your code against them. Includes specialists for accessibility, forms, colour, type, copy and more.";
 
 // Named settings files count as settings to the directory, so describe them.
-edit("plugin/commands/design-grill.md", [["edit `.gitignore`.", "edit the project's git ignore file."]]);
+edit("plugin/commands/design-grill.md", [
+  ["edit `.gitignore`.", "edit the project's git ignore file."],
+  ["→ .dwic/DESIGN-CONTEXT.md", "→ the design context file"],
+  ["→ .dwic/decisions/", "→ the decisions folder"],
+]);
 edit("plugin/commands/design-empathy.md", [["offer to change `.gitignore` so", "offer to change the project's git ignore file so"]]);
 edit("plugin/commands/design-enforce.md", [
   ["`tailwind.config.*`, `theme.ts`, `tokens.json`, style-dictionary output", "the Tailwind config, theme and token files, style-dictionary output"],
   ["from `package.json`.", "from the project's dependency list."],
+  ["Where: <file:line> (+<n> more sites)", "Where: <file and line> (+<n> more sites)"],
 ]);
 
 // Every code block still left is a layout to fill in. Quote it line by line, so
@@ -338,6 +344,40 @@ for (const file of walk(out)) {
       if (TLDS.has(tok.split(".").at(-1).toLowerCase())) problems.push(`${rel}:${i + 1}: looks like a web address (${tok})`);
     }
   });
+}
+
+// An update may not name an address the live version lacks (1.0.19, 16 Dec 2026).
+// A Markdown reader also sees one in <file:line> and in a bare file name such as
+// NOTES.md, so compare what both versions show outside code blocks.
+function addresses(text) {
+  const found = new Set();
+  const prose = text.replace(/^```[\s\S]*?^```/gm, "");
+  for (const m of prose.matchAll(/https?:\/\/[^\s)"'`>]+/g)) found.add(m[0]);
+  for (const m of prose.matchAll(/<[a-z][a-z0-9+.-]{1,31}:[^\s<>]*>/gi)) found.add(m[0]);
+  const collect = (t, label) => {
+    for (const tok of t.match(DOTTED) ?? []) {
+      const end = tok.split(".").at(-1).toLowerCase();
+      if (end === "md" || TLDS.has(end)) found.add(label + tok);
+    }
+  };
+  collect(prose, "");
+  collect(prose.replace(/`[^`\n]*`/g, ""), "unquoted ");
+  return found;
+}
+const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+const liveTag = git("tag", "--list", "directory-live-*", "--sort=-creatordate").split("\n")[0];
+if (!liveTag) {
+  problems.push("no directory-live-* tag found, so new addresses cannot be checked (fetch tags first)");
+} else {
+  const live = new Set();
+  for (const f of git("ls-tree", "-r", "--name-only", liveTag, "plugin").split("\n").filter((n) => /\.(md|json)$/.test(n))) {
+    for (const a of addresses(git("show", `${liveTag}:${f}`))) live.add(a);
+  }
+  for (const file of walk(join(out, "plugin")).filter((n) => /\.(md|json)$/.test(n))) {
+    for (const a of addresses(readFileSync(file, "utf8"))) {
+      if (!live.has(a)) problems.push(`${relative(out, file)}: address the live version (${liveTag}) does not have (${a})`);
+    }
+  }
 }
 
 if (problems.length) {
