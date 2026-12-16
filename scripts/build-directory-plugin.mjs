@@ -190,6 +190,14 @@ When the request is vague ("improve our design", "is this any good?"), read the 
 const LISTING =
   "Claude forgets your design decisions between sessions. This plugin interviews you, writes your decisions into your project, and checks your code against them. Includes specialists for accessibility, forms, colour, type, copy and more.";
 
+// Named settings files count as settings to the directory, so describe them.
+edit("plugin/commands/design-grill.md", [["edit `.gitignore`.", "edit the project's git ignore file."]]);
+edit("plugin/commands/design-empathy.md", [["offer to change `.gitignore` so", "offer to change the project's git ignore file so"]]);
+edit("plugin/commands/design-enforce.md", [
+  ["`tailwind.config.*`, `theme.ts`, `tokens.json`, style-dictionary output", "the Tailwind config, theme and token files, style-dictionary output"],
+  ["from `package.json`.", "from the project's dependency list."],
+]);
+
 // Every code block still left is a layout to fill in. Quote it line by line, so
 // the layout survives without being a code block.
 const QUOTE_NOTE = "Use the quoted layout below, without the quote marks:";
@@ -268,6 +276,7 @@ Do not edit this branch by hand. Change \`plugin/\` on \`main\`; the next merge 
 // Scan everything except the top-level README and LICENSE, which the directory
 // allows. In JSON, link fields (homepage, repository, url) are allowed too.
 const BANNED = [
+  [/\.gitignore|package\.json|tailwind\.config/, "settings file name"],
   [/subagent/i, "step that starts another AI agent"],
   [/```|~~~/, "code block, which blocks every later text change"],
   [/dwic audit\b/i, "mention of the dwic audit, which this copy does not include"],
