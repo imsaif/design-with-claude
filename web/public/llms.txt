@@ -1,6 +1,6 @@
 # dwic — design with claude
 
-> A product designer inside Claude. A free, open-source plugin: get an honest critique of your screens, and help with accessibility, forms, colour, type and copy.
+> A product designer inside Claude. Give Claude real design knowledge, so it can critique your screens honestly and help you fix accessibility, forms, colour, type and copy. A free, open-source plugin.
 
 ## The plugin
 

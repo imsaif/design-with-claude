@@ -1,7 +1,7 @@
 {
   "name": "Design with Claude",
   "short_name": "dwic",
-  "description": "A product designer inside Claude. Get an honest critique of your screens, and help with accessibility, forms, colour, type and copy.",
+  "description": "A product designer inside Claude. Give Claude real design knowledge, so it can critique your screens honestly and help you fix accessibility, forms, colour, type and copy.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",

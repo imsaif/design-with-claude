@@ -1,6 +1,6 @@
 # Design with Claude
 
-**A product designer inside Claude.** Get an honest critique of your screens, and help with accessibility, forms, colour, type and copy.
+**A product designer inside Claude.** Give Claude real design knowledge, so it can critique your screens honestly and help you fix accessibility, forms, colour, type and copy.
 
 ### [Add to Claude →](https://claude.ai/customize/plugins/id/2a816308-8cd9-4bee-948a-ed2d13277ec9%40anthropic-plugin-directory)
 
