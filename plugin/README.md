@@ -1,10 +1,12 @@
 # design-with-claude (dwic)
 
-A product designer inside your terminal: 43 design skills for Claude Code, as slash commands.
+Claude forgets your design decisions between sessions. This plugin interviews you, writes your decisions into your project, and checks your code against them. Includes specialists for accessibility, forms, colour, type, copy and more.
 
-Accessibility, colour, typography, spacing, motion, forms, navigation, copy, design-system
-decisions (`/design-grill`), keeping code on your tokens (`/design-enforce`), and checking who
-you're building for without inventing users (`/design-empathy`).
+1. `/design-grill` interviews you and writes the decisions into your project.
+2. `/design-enforce` checks your code against those decisions and your tokens.
+3. `/design-critic` gives a ranked critique before you ship.
+
+`/design-empathy` records who you are building for, and only what you confirm.
 
 Start with `/design-brief` when you are not sure which specialist you need.
 

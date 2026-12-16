@@ -4,14 +4,14 @@
     "name": "imsaif"
   },
   "metadata": {
-    "description": "A product designer inside your terminal: 43 design skills"
+    "description": "Claude forgets your design decisions between sessions. This plugin interviews you, writes your decisions into your project, and checks your code against them. Includes specialists for accessibility, forms, colour, type, copy and more."
   },
   "plugins": [
     {
       "name": "design-with-claude",
       "source": "./plugin",
-      "description": "43 design skills as slash commands: accessibility, color, typography, spacing, motion, forms, navigation, copy, and more",
-      "version": "1.0.17",
+      "description": "Claude forgets your design decisions between sessions. This plugin interviews you, writes your decisions into your project, and checks your code against them. Includes specialists for accessibility, forms, colour, type, copy and more.",
+      "version": "1.0.18",
       "category": "design",
       "tags": [
         "design",
