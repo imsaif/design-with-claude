@@ -5,19 +5,15 @@ description: "Use when design work needs a product designer's eye: auditing a co
 
 # design with claude
 
-A product designer inside your terminal. Start by measuring, then route to the specialist who fixes what you measured.
+A product designer inside your terminal. Start by reading what is there, then route to the specialist who fixes what you found.
 
-## Start here: measure before you design
+## Start here: look before you design
 
-Run the dwic audit, the scan that ships with dwic.
+When the request is vague ("improve our design", "is this any good?"), read the source first: pages, components, styles and tokens. What you find tells you which specialist to invoke instead of guessing.
 
-Deterministic scan of the current project across 8 categories — color, typography, spacing, accessibility, forms, navigation, motion, copy. WCAG contrast math, token parsing, markup heuristics. Writes `.dwic/audit-<date>.md` and exits non-zero on errors, so it works in CI. Your code stays on the machine.
+**Finding → specialist:**
 
-Run this first when the request is vague ("improve our design", "is this any good?"). The findings tell you which specialist to invoke instead of guessing.
-
-**Audit finding → specialist:**
-
-| Audit category | Invoke |
+| Finding | Invoke |
 |---|---|
 | Color / contrast AA fails | `/color-specialist` |
 | Typography off-scale | `/typography-specialist` |
@@ -28,7 +24,7 @@ Run this first when the request is vague ("improve our design", "is this any goo
 | `transition: all`, no reduced-motion | `/motion-designer` |
 | Weak CTA, jargon | `/content-strategist` |
 
-Or hand the whole report to `/design-triage` — it reads the newest `.dwic/audit-*.md`, ranks the findings by what costs most to leave broken (not by the audit's own severity order), and works the fix list in order. Use it when the audit returns a pile rather than one obvious problem.
+Several problems at once? Use `/design-triage`. It reviews the project, or reads an audit report if there is one, ranks the findings by what costs most to leave broken, and works the fix list in order.
 
 ## Not sure which specialist?
 
@@ -51,7 +47,7 @@ Or hand the whole report to `/design-triage` — it reads the newest `.dwic/audi
 
 ## Already have a design system?
 
-`/design-enforce` checks whether the code actually **uses** it — raw values written where a token holds that exact value, numbers off the scale, components reinvented instead of reused, decisions in `.dwic/decisions/` that have been violated. The audit checks whether your token values are sound; this checks whether anything obeys them. Every finding is decided from source, so it needs no rendering.
+`/design-enforce` checks whether the code actually **uses** it — raw values written where a token holds that exact value, numbers off the scale, components reinvented instead of reused, decisions in `.dwic/decisions/` that have been violated. The foundation specialists below check whether your token values are sound; this checks whether anything obeys them. Every finding is decided from source, so it needs no rendering.
 
 ## Foundations
 
@@ -83,6 +79,5 @@ Or hand the whole report to `/design-triage` — it reads the newest `.dwic/audi
 
 - Backend logic, data modelling, or infra with no interface
 - A one-line CSS tweak you already know how to make
-- When the dwic audit already reported clean and there is no specific design question
 
 MIT licensed.

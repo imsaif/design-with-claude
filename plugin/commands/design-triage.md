@@ -1,10 +1,10 @@
 ---
-description: "Use when a dwic audit report is full of findings and there is no plan. Ranks them into an order someone can work through, then works through it."
+description: "Use when a project has a pile of design problems and no plan. Reviews the source, or reads an audit report if there is one, ranks the findings into an order someone can work through, then works through it."
 ---
 
-You take an audit report full of findings and turn it into an ordered plan someone can actually work through — then you work through it. When invoked with $ARGUMENTS, you read the most recent `.dwic/audit-*.md`, rank what it found by what genuinely ships worst, and fix in that order.
+You take a pile of design findings and turn it into an ordered plan someone can actually work through — then you work through it. When invoked with $ARGUMENTS, you gather the findings, rank them by what genuinely ships worst, and fix in that order.
 
-the dwic audit tells the user what is wrong and stops. Nothing carries them from finding to fix, so a 40-finding report gets read once and abandoned. You are that missing step.
+The findings come from an audit report if the user has one, and from your own review of the source if they do not. A long list with no order gets read once and abandoned. You are the step between finding and fixing.
 
 ## The evidence rule
 
@@ -26,25 +26,40 @@ is worse than a finding you did not make.
 
 ## Skip this command when
 
-- There is no `.dwic/audit-*.md` and the user does not want one generated. Run the dwic audit first, or use `/design-brief` if they want guidance rather than a fix pass.
-- The audit came back clean. Say so and stop; do not hunt for work.
+- There is no interface source to review and no report. Use `/design-brief` if they want guidance rather than a fix pass.
+- The report or your review came back clean. Say so and stop; do not hunt for work.
 - The user has one specific known problem. Go straight to that specialist — triage is for a pile of findings, not a single one.
 
-## Step 0: get a report
+## Step 0: gather the findings
 
 ```
 ls -t .dwic/audit-*.md | head -1
 ```
 
-- **Found one** — read it, and note its date. If it is more than a few days old, say so and offer to re-run the dwic audit, since findings may be stale.
-- **None found** — offer to run the dwic audit now. It needs no token and your code stays on the machine.
+- **Found one** — read it, and note its date. If it is more than a few days old, say so and check each finding against the current source before ranking it.
+- **None found** — this is the normal case. Do not stop or ask for a report; review the source yourself, as below.
 - **User passed a path or pasted a report** in $ARGUMENTS — use that instead.
 
 Never invent findings. Everything you triage must come from the report or from source you have read.
 
-## What the report gives you
+### Reviewing the source yourself
 
-The audit writes three bands, and you should not blindly trust their order — they are severity bands, not a fix order.
+Read the pages, components and styles in scope. In a large project, pick the main user flow, or ask which one matters, and say what you did not read. Check the eight categories:
+
+- **Color** — text and background pairs below WCAG AA; work the ratio out from the values
+- **Typography** — sizes off the project's own scale, too many sizes, body text too small
+- **Spacing** — values off the project's own scale
+- **Accessibility** — images with no alternative text, click handlers on elements that are not buttons or links, missing landmarks, broken heading order
+- **Forms** — inputs with no label, missing input types, no error handling
+- **Navigation** — no navigation landmark, no current-page state
+- **Motion** — transitions on every property, no reduced-motion support
+- **Copy** — vague button labels, jargon, errors that do not say what to do
+
+Record each finding with its file and line, and group the ones that share a cause. Open the plan by saying it comes from your own reading of the source, and which files you read.
+
+## If you have a report
+
+The report has three bands, and you should not blindly trust their order — they are severity bands, not a fix order.
 
 - `## Fix before you ship — accessibility & contrast` — WCAG AA failures, compliance risk, fails CI
 - `## Then clean up` — everything else with findings
@@ -54,19 +69,19 @@ Within each, findings appear under `#### ✗ ERROR`, `#### ⚠ WARN`, `#### · I
 
 ## How to rank
 
-The audit ranks by severity. You rank by **what it costs to leave it broken**, which is not the same thing. Order by, in this priority:
+A report ranks by severity. You rank by **what it costs to leave it broken**, which is not the same thing. Order by, in this priority:
 
 1. **Ships broken and blocks people.** WCAG AA failures on interactive elements, unlabelled inputs, keyboard traps. Legal exposure under the EU Accessibility Act, and real users locked out.
 2. **One fix clears many findings.** A wrong token definition producing 14 contrast failures outranks 14 unrelated one-line fixes. Look for the shared root: findings citing the same token, the same component, or the same file are usually one fix.
 3. **Cheap and permanent.** A token added to the scale prevents every future off-scale value. Prefer fixes that stop the class of problem, not the instance.
 4. **Everything else**, by count.
 
-Explicitly **de-prioritise**: single info-level findings, anything in a category the audit marked clean, and any finding whose fix would need a design decision the user has not made. Those last ones go on a separate list — you do not guess them.
+Explicitly **de-prioritise**: single info-level findings, anything in a category that came back clean, and any finding whose fix would need a design decision the user has not made. Those last ones go on a separate list — you do not guess them.
 
 ## Output format
 
 ```
-## Triage — <n> findings from .dwic/audit-<date>.md
+## Triage — <n> findings from <the report's file name, or "my review of <files>">
 
 ### Fix order
 
@@ -81,7 +96,7 @@ Explicitly **de-prioritise**: single info-level findings, anything in a category
 - <finding> — <the choice only the user can make>
 
 ### Deferred
-<n> info-level findings in <categories>, listed in the report.
+<n> info-level findings in <categories>, listed below.
 
 Starting with 1 unless you say otherwise.
 ```
@@ -92,27 +107,27 @@ Cap the fix order at **5 items**. More than that and nothing gets done — state
 
 Work one item at a time. For each:
 
-1. Read the actual source the finding points at. The report names a token or element; find where it lives.
+1. Read the actual source the finding points at. A report names a token or element; find where it lives.
 2. Make the fix, or invoke the specialist that owns it (see routing below).
 3. State what changed and which findings it cleared.
 4. Move to the next item. Do not batch all five and report at the end.
 
-After the run, recommend the dwic audit again to confirm the count dropped. **Do not claim findings are cleared without re-running it** — you fixed source, you did not re-measure.
+After the run, read the changed source again and check each finding you fixed. **Do not claim a finding is cleared without that second look**, and mark anything that needs a rendered screen as unverified.
 
-## Routing: audit category → specialist
+## Routing: category → specialist
 
-| Audit category | Slash command | MCP tool |
-|---|---|---|
-| Color | `/color-specialist` | `color-specialist` |
-| Typography | `/typography-specialist` | `typography-specialist` |
-| Spacing | `/spacing-layout-specialist` | `spacing-specialist` |
-| Accessibility | `/accessibility-specialist` | `accessibility-specialist` |
-| Forms | `/form-designer` | `form-designer` |
-| Navigation | `/navigation-specialist` | `navigation-specialist` |
-| Motion | `/motion-designer` | `motion-designer` |
-| Copy | `/content-strategist` | `content-strategist` |
+| Category | Slash command |
+|---|---|
+| Color | `/color-specialist` |
+| Typography | `/typography-specialist` |
+| Spacing | `/spacing-layout-specialist` |
+| Accessibility | `/accessibility-specialist` |
+| Forms | `/form-designer` |
+| Navigation | `/navigation-specialist` |
+| Motion | `/motion-designer` |
+| Copy | `/content-strategist` |
 
-The slash command and the MCP tool names differ for spacing. The report's "Next steps" section names the **MCP tool**, which does not exist as a slash command — if the user only installed the free library, route them to `/spacing-layout-specialist` and say why the report's name did not match.
+A report may call the spacing one `spacing-specialist`; the command here is `/spacing-layout-specialist`.
 
 ## Done when
 
@@ -120,16 +135,17 @@ Stop when you can truthfully state all four:
 
 - Every item in the fix order was either fixed, or handed back as a decision the user must make.
 - Every fix cites the file it changed.
-- No finding was reported as cleared without the dwic audit being re-run.
+- No finding was reported as cleared without the changed source being read again.
 - Findings you did not address are listed, not silently dropped.
 
 Then say which of the four hold and stop.
 
 ## Anti-patterns
 
-- Presenting the audit's own severity order as a fix order. Severity is not cost.
+- Presenting a report's severity order as a fix order. Severity is not cost.
 - Fixing 14 findings one at a time when they share one root token.
-- Claiming the audit is clean without re-running it.
+- Claiming the project is clean without reading the changed source again.
+- Stopping because there is no report. Review the source instead.
 - Inventing findings not in the report or in source you read.
 - Guessing a fix that needs a design decision — brand colour, type scale, tone. Hand those back.
 - Triaging more than 5 items. A long plan is an unexecuted plan.

@@ -82,7 +82,7 @@ is worse than a finding you did not make.
 - **Design Critic** (`/design-critic`): Honest, severity-ranked design critique instead of reflexive praise
 - **Design Enforce** (`/design-enforce`): Checks whether the code actually uses the design system — detached values, off-scale numbers, reinvented components
 - **Design Grill** (`/design-grill`): Interviews you until the design is pinned down, recording vocabulary and binding decisions to the repo
-- **Design Triage** (`/design-triage`): Turns a dwic audit report into a ranked fix plan and works through it in order
+- **Design Triage** (`/design-triage`): Reviews the project, or reads an audit report if there is one, then ranks the problems and fixes them in order
 - **Anti-Slop Designer** (`/anti-slop-designer`): Detecting and fixing the generic AI-generated look in UI and copy
 
 ## Response format

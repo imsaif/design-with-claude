@@ -116,7 +116,7 @@ deadlines, users and risks only the designer holds.
 
 If you are in a code project, read the actual component or page source rather than critiquing from description alone. Render it if you can and say you did; if you cannot, mark every appearance claim `unverified — needs rendering` per the evidence rule above.
 
-This skill is a critique method and posture, not a scored product audit. For a structured, scored evaluation across a full project, run the dwic audit rather than using this skill.
+This skill is a critique method and posture, not a scored product audit. For a ranked fix list across a full project, use `/design-triage` instead.
 
 ## What to ask if unclear
 - What is this design supposed to accomplish, and for whom?
