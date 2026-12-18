@@ -4339,3 +4339,133 @@ kbd {
 .hb-chip {
   white-space: nowrap;
 }
+
+/* Three columns on laptops and up: text 30 / live answer 30 / specialists 40 */
+@media (min-width: 961px) {
+  .hb {
+    display: grid;
+    grid-template-columns: 3fr 3fr 4fr;
+  }
+  .hb-hero {
+    display: contents;
+  }
+  .hb-hero-text {
+    padding-inline: clamp(1.5rem, 3vw, 3rem);
+  }
+  .hb-title {
+    font-size: clamp(2.25rem, min(3.4vw, 7vh), 3.5rem);
+  }
+  .hb-cta {
+    gap: 1rem 1.5rem;
+  }
+  .hb-stat {
+    min-width: 0;
+    padding: 0 1rem;
+  }
+  .hb-stat:first-child {
+    padding-left: 0;
+  }
+  .hb-stat dd {
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+  }
+  .hb-demo {
+    padding-inline: clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+  .hb-specialists {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 0;
+    border-left: 1px solid var(--border-secondary);
+  }
+  .hb-specialists-head {
+    justify-content: flex-start;
+    padding: clamp(1.5rem, 4vh, 3rem) clamp(1.5rem, 3vw, 3rem) 1.5rem;
+  }
+  .hb-cards {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    border-top: 1px solid var(--border-secondary);
+  }
+  .hb-card,
+  .hb-card:first-child {
+    flex: 1;
+    border-left: 0;
+    padding: clamp(1rem, 3vh, 2rem) clamp(1.5rem, 3vw, 3rem);
+  }
+  .hb-card + .hb-card {
+    border-top: 1px solid var(--border-secondary);
+  }
+}
+
+/* Type scaled down for the narrower three-column layout */
+@media (min-width: 961px) {
+  .hb-title {
+    font-size: clamp(2rem, min(2.9vw, 6vh), 2.875rem);
+  }
+  .hb-sub {
+    font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+  }
+  .hb .install-btn {
+    min-height: 2.875rem;
+    padding: 0.625rem 1.5rem;
+    font-size: 1rem;
+  }
+  .hb-works {
+    font-size: 0.9375rem;
+  }
+  .hb-note {
+    font-size: 0.8125rem;
+  }
+  .hb-stat dd {
+    font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  }
+  .hb-stat dt {
+    font-size: 0.8125rem;
+  }
+  .hb-chat-body {
+    font-size: 0.875rem;
+  }
+  .hb-ask code {
+    font-size: 0.8125rem;
+  }
+  .hb-specialists-head h2 {
+    font-size: clamp(1.375rem, 1.8vw, 1.75rem);
+  }
+  .hb-card h3 {
+    font-size: 1rem;
+  }
+  .hb-card p {
+    font-size: 0.875rem;
+  }
+  .hb-chip {
+    font-size: 0.75rem;
+  }
+}
+
+/* Specialists as a plain vertical list, top-aligned */
+@media (min-width: 961px) {
+  .hb-cards {
+    flex: none;
+  }
+  .hb-card,
+  .hb-card:first-child {
+    flex: none;
+    gap: 0.375rem;
+    padding: clamp(0.875rem, 2.2vh, 1.25rem) clamp(1.5rem, 3vw, 3rem);
+  }
+  .hb-card .hb-chip {
+    margin-bottom: 0.25rem;
+  }
+  .hb-cards {
+    border-bottom: 1px solid var(--border-secondary);
+  }
+}
+@media (min-width: 961px) {
+  .hb-specialists {
+    justify-content: center;
+  }
+  .hb-specialists-head {
+    padding-top: 0;
+  }
+}
