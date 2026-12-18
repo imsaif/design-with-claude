@@ -1438,7 +1438,8 @@
   stroke-width: 2.25;
 }
 
-.skills-install-note button {
+.skills-install-note button,
+.home-install-note button {
   padding: 0.25rem 0;
   border: 0;
   background: none;
@@ -1450,7 +1451,8 @@
   cursor: pointer;
 }
 
-.skills-install-note button:focus-visible {
+.skills-install-note button:focus-visible,
+.home-install-note button:focus-visible {
   outline: 2px solid #162036;
   outline-offset: 3px;
   border-radius: 2px;
@@ -1458,8 +1460,10 @@
 
 /* Home: what to ask once the plugin is added */
 .home-install-note {
-  margin: 0.875rem 0 0;
+  max-width: 30rem;
+  margin: 0.875rem auto 0;
   font-size: 0.875rem;
+  line-height: 1.55;
   color: var(--text-secondary);
 }
 
@@ -3808,3 +3812,866 @@ kbd {
   }
 }
 
+
+/* --- Home (2026-12 polish): split hero with a live answer, then specialists --- */
+
+.hb {
+  width: 100%;
+  font-family: var(--font-dm-sans), sans-serif;
+  color: var(--text-primary);
+}
+
+.hb code {
+  font-family: var(--font-dm-mono);
+}
+
+.hb-hero {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.hb-hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(3.5rem, 8vw, 6.5rem) clamp(1.5rem, 4.5vw, 4rem);
+}
+
+.hb-title {
+  margin: 0;
+  max-width: 19ch;
+  font-size: clamp(2.5rem, 4.6vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text-hero);
+  text-wrap: balance;
+}
+
+.hb-sub {
+  margin: 2rem 0 0;
+  max-width: 40rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.hb-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  margin-top: 3rem;
+}
+
+.hb-works {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.hb-works-mark {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* The name swaps rather than fades, so a paused animation never leaves a blank. */
+.hb-works-name {
+  display: inline-block;
+  min-width: 7.2em;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.hb-works-name::after {
+  content: "Claude.ai";
+  animation: hb-names 7.5s steps(1, end) infinite;
+}
+
+@keyframes hb-names {
+  0% { content: "Claude.ai"; }
+  33.33% { content: "Cowork"; }
+  66.66% { content: "Claude Code"; }
+}
+
+.hb-note {
+  margin: 2.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-tertiary);
+}
+
+.hb-note button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.hb-note button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.hb-stats {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 1.25rem;
+  align-self: stretch;
+  margin: 3.5rem 0 0;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border-primary);
+}
+
+.hb-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex: 1 1 0;
+  min-width: 7.5rem;
+  padding: 0 2.5rem;
+  border-left: 1px solid var(--border-secondary);
+}
+
+.hb-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.hb-stat dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.hb-stat dt {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+}
+
+/* Live answer panel */
+.hb-demo {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: clamp(1.5rem, 4.5vw, 4rem);
+  border-left: 1px solid var(--border-secondary);
+  background: var(--background-grain);
+}
+
+.hb-chat {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--border-secondary);
+  border-radius: 12px;
+  background: var(--surface-primary);
+  overflow: hidden;
+}
+
+.hb-chat-head {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-primary);
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+}
+
+.hb-chat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.hb-chat-body p {
+  margin: 0;
+}
+
+.hb-ask {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.625rem 0.875rem;
+  border-radius: 12px;
+  background: var(--background-grain);
+  color: var(--text-primary);
+  animation: hb-rise 0.35s var(--ease-expo) 0.3s both;
+}
+
+.hb-ask code {
+  font-size: 0.875rem;
+  color: var(--border-interactive-hover);
+}
+
+.hb-type {
+  display: inline-block;
+  animation: hb-reveal 1.2s steps(42, end) 0.6s both;
+}
+
+.hb-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+  animation: hb-status 1.6s ease 2.1s both;
+}
+
+.hb-status-mark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  animation: hb-spin 0.9s linear 4;
+}
+
+.hb-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-primary);
+}
+
+.hb-list li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.hb-list li:last-child {
+  border-bottom: 0;
+}
+
+.hb-list b {
+  color: var(--text-primary);
+}
+
+.hb-num {
+  padding-top: 2px;
+  font-family: var(--font-dm-mono);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.hb-stream {
+  animation: hb-reveal 0.7s steps(26, end) both;
+}
+.hb-d0 { animation-delay: 3.8s; }
+.hb-d1 { animation-delay: 4.4s; }
+.hb-d2 { animation-delay: 5.15s; }
+.hb-d3 { animation-delay: 5.9s; }
+
+@keyframes hb-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hb-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes hb-status {
+  0% { opacity: 0; max-height: 0; }
+  12%, 100% { opacity: 1; max-height: 2rem; }
+}
+
+@keyframes hb-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Specialists */
+.hb-specialists {
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.hb-specialists-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 4rem clamp(1.5rem, 4.5vw, 4rem) 2.5rem;
+}
+
+.hb-specialists-head h2 {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.hb-specialists-head a {
+  padding: 0.25rem 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-underline-offset: 4px;
+}
+
+.hb-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border-secondary);
+}
+
+.hb-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 4rem clamp(1.5rem, 4.5vw, 4rem) 4.5rem;
+  border-left: 1px solid var(--border-secondary);
+}
+
+.hb-card:first-child {
+  border-left: 0;
+}
+
+.hb-card h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.hb-card p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.hb-chip {
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border-secondary);
+  border-radius: 6px;
+  background: var(--background-grain);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.hb-card .hb-chip {
+  margin-bottom: 0.5rem;
+}
+
+.hb-brief {
+  margin: 0;
+  padding: 2.5rem clamp(1.5rem, 4.5vw, 4rem);
+  border-top: 1px solid var(--border-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.hb-brief .hb-chip {
+  padding: 0.125rem 0.375rem;
+}
+
+@media (max-width: 960px) {
+  .hb-hero {
+    grid-template-columns: 1fr;
+  }
+  .hb-demo {
+    border-left: 0;
+    border-top: 1px solid var(--border-secondary);
+  }
+  .hb-cards {
+    grid-template-columns: 1fr;
+  }
+  .hb-card {
+    padding-block: 2.5rem;
+    border-left: 0;
+    border-top: 1px solid var(--border-secondary);
+  }
+  .hb-card:first-child {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .hb-stat {
+    padding: 0 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-ask,
+  .hb-type,
+  .hb-status,
+  .hb-status-mark,
+  .hb-stream {
+    animation: none;
+  }
+  .hb-works-name::after {
+    animation: none;
+    content: "Claude.ai, Cowork and Claude Code";
+  }
+}
+
+/* Home fits one screen on laptops and up: hero fills what the specialists strip leaves. */
+@media (min-width: 961px) {
+  .hb {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 4rem - 1px);
+  }
+  .hb-hero {
+    flex: 1;
+  }
+  .hb-hero-text {
+    padding-block: clamp(1.25rem, 4vh, 4rem);
+  }
+  .hb-title {
+    font-size: clamp(2.5rem, min(4.6vw, 7vh), 3.75rem);
+  }
+  .hb-sub {
+    margin-top: clamp(1rem, 2.5vh, 2rem);
+  }
+  .hb-cta {
+    margin-top: clamp(1.25rem, 3vh, 3rem);
+  }
+  .hb-note {
+    margin-top: clamp(1rem, 2.5vh, 2.5rem);
+  }
+  .hb-stats {
+    margin-top: clamp(1.25rem, 3vh, 3.5rem);
+    padding-top: clamp(1rem, 2.5vh, 2.5rem);
+  }
+  .hb-stat dd {
+    font-size: clamp(1.5rem, 3.5vh, 2rem);
+  }
+  .hb-demo {
+    padding-block: clamp(1.5rem, 4vh, 4rem);
+  }
+  .hb-chat-body {
+    padding: clamp(1rem, 2.5vh, 1.5rem) 1.5rem;
+    gap: clamp(0.5rem, 1.5vh, 1rem);
+  }
+  .hb-list li {
+    padding: clamp(0.5rem, 1.2vh, 0.75rem) 0;
+  }
+
+  /* Specialists become one strip: heading column + three cards */
+  .hb-specialists {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+  .hb-specialists-head {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: clamp(1rem, 3vh, 2.5rem) clamp(1.5rem, 4.5vw, 4rem);
+  }
+  .hb-specialists-head h2 {
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+  }
+  .hb-brief {
+    padding: 0;
+    border-top: 0;
+    font-size: 0.875rem;
+  }
+  .hb-cards {
+    grid-column: span 3;
+    border-top: 0;
+  }
+  .hb-card {
+    justify-content: center;
+    gap: 0.625rem;
+    padding: clamp(1rem, 3vh, 2.5rem) clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+  .hb-card:first-child {
+    border-left: 1px solid var(--border-secondary);
+  }
+  .hb-card .hb-chip {
+    margin-bottom: 0.25rem;
+  }
+  .hb-card h3 {
+    font-size: 1.0625rem;
+  }
+  .hb-card p {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .hb-brief {
+    padding: 0;
+    border-top: 0;
+    flex-basis: 100%;
+    order: 3;
+  }
+}
+
+.hb-chip {
+  white-space: nowrap;
+}
+
+/* Three columns on laptops and up: text 30 / live answer 30 / specialists 40 */
+@media (min-width: 961px) {
+  .hb {
+    display: grid;
+    grid-template-columns: 3fr 3fr 4fr;
+  }
+  .hb-hero {
+    display: contents;
+  }
+  .hb-hero-text {
+    padding-inline: clamp(1.5rem, 3vw, 3rem);
+  }
+  .hb-title {
+    font-size: clamp(2.25rem, min(3.4vw, 7vh), 3.5rem);
+  }
+  .hb-cta {
+    gap: 1rem 1.5rem;
+  }
+  .hb-stat {
+    min-width: 0;
+    padding: 0 1rem;
+  }
+  .hb-stat:first-child {
+    padding-left: 0;
+  }
+  .hb-stat dd {
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+  }
+  .hb-demo {
+    padding-inline: clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+  .hb-specialists {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 0;
+    border-left: 1px solid var(--border-secondary);
+  }
+  .hb-specialists-head {
+    justify-content: flex-start;
+    padding: clamp(1.5rem, 4vh, 3rem) clamp(1.5rem, 3vw, 3rem) 1.5rem;
+  }
+  .hb-cards {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    border-top: 1px solid var(--border-secondary);
+  }
+  .hb-card,
+  .hb-card:first-child {
+    flex: 1;
+    border-left: 0;
+    padding: clamp(1rem, 3vh, 2rem) clamp(1.5rem, 3vw, 3rem);
+  }
+  .hb-card + .hb-card {
+    border-top: 1px solid var(--border-secondary);
+  }
+}
+
+/* Type scaled down for the narrower three-column layout */
+@media (min-width: 961px) {
+  .hb-title {
+    font-size: clamp(2rem, min(2.9vw, 6vh), 2.875rem);
+  }
+  .hb-sub {
+    font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+  }
+  .hb .install-btn {
+    min-height: 2.875rem;
+    padding: 0.625rem 1.5rem;
+    font-size: 1rem;
+  }
+  .hb-works {
+    font-size: 0.9375rem;
+  }
+  .hb-note {
+    font-size: 0.8125rem;
+  }
+  .hb-stat dd {
+    font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  }
+  .hb-stat dt {
+    font-size: 0.8125rem;
+  }
+  .hb-chat-body {
+    font-size: 0.875rem;
+  }
+  .hb-ask code {
+    font-size: 0.8125rem;
+  }
+  .hb-specialists-head h2 {
+    font-size: clamp(1.375rem, 1.8vw, 1.75rem);
+  }
+  .hb-card h3 {
+    font-size: 1rem;
+  }
+  .hb-card p {
+    font-size: 0.875rem;
+  }
+  .hb-chip {
+    font-size: 0.75rem;
+  }
+}
+
+/* Specialists as a plain vertical list, top-aligned */
+@media (min-width: 961px) {
+  .hb-cards {
+    flex: none;
+  }
+  .hb-card,
+  .hb-card:first-child {
+    flex: none;
+    gap: 0.375rem;
+    padding: clamp(0.875rem, 2.2vh, 1.25rem) clamp(1.5rem, 3vw, 3rem);
+  }
+  .hb-card .hb-chip {
+    margin-bottom: 0.25rem;
+  }
+  .hb-cards {
+    border-bottom: 1px solid var(--border-secondary);
+  }
+}
+@media (min-width: 961px) {
+  .hb-specialists {
+    justify-content: center;
+  }
+  .hb-specialists-head {
+    padding-top: 0;
+  }
+}
+/* Leave room for the footer too, so the whole home page fits without scrolling. */
+@media (min-width: 961px) {
+  .hb {
+    min-height: calc(100svh - 8rem - 2px);
+  }
+}
+
+/* Left column: spread to use the full height */
+@media (min-width: 961px) {
+  .hb-hero-text {
+    padding-block: clamp(1.5rem, 5vh, 4rem);
+  }
+  .hb-title {
+    line-height: 1.1;
+  }
+  .hb-sub {
+    margin-top: clamp(1.25rem, 4vh, 2.75rem);
+    line-height: 1.75;
+  }
+  .hb-cta {
+    margin-top: clamp(1.5rem, 5.5vh, 3.75rem);
+  }
+  .hb-note {
+    margin-top: clamp(1.25rem, 4.5vh, 3rem);
+    line-height: 1.85;
+  }
+  .hb-stats {
+    margin-top: clamp(1.5rem, 6vh, 4.5rem);
+    padding-top: clamp(1.25rem, 4.5vh, 3rem);
+  }
+  .hb-stat {
+    gap: clamp(0.5rem, 1.2vh, 0.875rem);
+  }
+}
+
+.hb-read {
+  display: flex;
+  align-items: stretch;
+  gap: 1.25rem;
+  margin: clamp(1rem, 3vh, 1.75rem) clamp(1.5rem, 3vw, 3rem);
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.hb-read:hover {
+  border-color: var(--text-tertiary);
+}
+
+.hb-read:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+}
+
+.hb-read-thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 7.5rem;
+  border-right: 1px solid var(--border-secondary);
+  background: var(--background-grain);
+}
+
+.hb-read-thumb img {
+  display: block;
+  width: auto;
+  height: 52px;
+}
+
+.hb-read-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.25rem 1rem 0;
+}
+
+.hb-read-meta {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+}
+
+.hb-read-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.hb-read-link {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hb-specialists-head a:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.hb-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hb-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--radius-pill);
+  background: var(--surface-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.hb-replay:hover {
+  border-color: var(--text-tertiary);
+}
+
+.hb-replay:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.hb-replay svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+/* Nothing animates for reduced motion, so there is nothing to replay. */
+@media (prefers-reduced-motion: reduce) {
+  .hb-replay {
+    display: none;
+  }
+}
+
+/* Specialists column is secondary: quieter type, lighter weight */
+@media (min-width: 961px) {
+  .hb-specialists-head {
+    gap: 0.5rem;
+  }
+  .hb-specialists-head h2 {
+    font-size: clamp(1.125rem, 1.4vw, 1.375rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .hb-brief,
+  .hb-specialists-head a {
+    font-size: 0.8125rem;
+  }
+  .hb-card h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .hb-card p {
+    font-size: 0.8125rem;
+    color: var(--text-tertiary);
+  }
+  .hb-card .hb-chip,
+  .hb-brief .hb-chip {
+    font-size: 0.6875rem;
+    padding: 0.125rem 0.5rem;
+  }
+  .hb-read-thumb {
+    width: 5.5rem;
+  }
+  .hb-read-thumb img {
+    height: 36px;
+  }
+  .hb-read-body {
+    padding-block: 0.75rem;
+    gap: 0.2rem;
+  }
+  .hb-read-meta {
+    font-size: 0.75rem;
+  }
+  .hb-read-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .hb-read-link {
+    font-size: 0.8125rem;
+  }
+}
+
+/* Main call to action gets a little more room: 36 / 30 / 34 */
+@media (min-width: 961px) {
+  .hb {
+    grid-template-columns: 36fr 30fr 34fr;
+  }
+}

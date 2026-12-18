@@ -12,7 +12,7 @@ type ArtKind = "terminal" | "accessibility" | "empathy" | "drift" | "soon";
 const ICON: Record<ArtKind, string> = {
   terminal: "file-code", // the code the terminal produces
   accessibility: "hide", // eye-off — the accessibility angle
-  empathy: "bulb", // understanding how the people you build for think
+  empathy: "heart", // caring about the people you build for
   drift: "pencil-ruler", // keeping a design to measure once it is code
   soon: "clock", // in the pipeline
 };

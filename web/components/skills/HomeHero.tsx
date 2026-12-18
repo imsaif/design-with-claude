@@ -1,62 +1,115 @@
 import Link from "next/link";
-import {
-  ChatBubbleLeftRightIcon,
-  ClipboardDocumentListIcon,
-  EyeIcon,
-} from "@heroicons/react/24/outline";
 
-import { SKILLS } from "@/app/data/skills";
-import { HERO_LINE, HERO_SUB } from "@/lib/message";
+import { StudyArt } from "@/app/design-research/StudyArt";
+import { HERO_LINE } from "@/lib/message";
+import { USAGE } from "@/lib/usage";
 import { AddToClaude } from "./AddToClaude";
+import { ClaudeMark } from "./ClaudeMark";
+import { HomeDemo } from "./HomeDemo";
+import { CopyInstallCommands } from "./CopyInstallCommands";
 
-// Requests people can type as they are, each answered by a different skill.
-const EXAMPLES = [
+// Home only. HERO_SUB stays the shared line for the library, search and link previews.
+const HOME_SUB =
+  "Get the design review you'd want from a senior colleague, right in Claude: what's broken, why it matters, and how to fix it.";
+
+// Each card is a command that answered this question in Claude.ai chat.
+const SPECIALISTS = [
   {
-    icon: ChatBubbleLeftRightIcon,
+    command: "/design-critic",
     ask: "Be honest, is this signup screen any good?",
-    answer:
-      "Get the problems ranked by how much they hurt, with a reason and a direction for each.",
+    answer: "Problems ranked, each with a fix.",
   },
   {
-    icon: ClipboardDocumentListIcon,
-    ask: "People keep abandoning this form. Why?",
-    answer:
-      "Find the fields, labels and error messages that get in people's way, and what to change.",
+    command: "/design-empathy",
+    ask: "Who is our checkout actually for?",
+    answer: "No invented personas. It tests what you believe.",
   },
   {
-    icon: EyeIcon,
-    ask: "Can someone using a screen reader get through this?",
-    answer:
-      "See where they would get stuck, and how to fix it against the accessibility guidelines.",
+    command: "/information-architect",
+    ask: "Why can't people find anything in our menu?",
+    answer: "Which labels overlap, and how to regroup them.",
   },
 ];
 
 export function HomeHero() {
   return (
-    <div className="gs">
-      <section className="gs-hero">
-        <div className="gs-hero-stack">
-          <h1 className="gs-hero-title">{HERO_LINE}</h1>
-          <p className="gs-hero-sub">{HERO_SUB}</p>
-          <AddToClaude />
-          <p className="home-install-note">Free and open source</p>
+    <div className="hb">
+      <section className="hb-hero">
+        <div className="hb-hero-text">
+          <h1 className="hb-title">{HERO_LINE}</h1>
+          <p className="hb-sub">{HOME_SUB}</p>
+
+          <div className="hb-cta">
+            <AddToClaude />
+            <p className="hb-works">
+              <ClaudeMark className="hb-works-mark" />
+              <span>
+                Works in{" "}
+                <span className="sr-only">
+                  Claude.ai, Cowork and Claude Code
+                </span>
+                <span className="hb-works-name" aria-hidden="true" />
+              </span>
+            </p>
+          </div>
+
+          <p className="hb-note">
+            Free and open source. Using Claude Code?{" "}
+            <CopyInstallCommands label="Copy the install commands" />.
+          </p>
+
+          <dl className="hb-stats" aria-label="Usage">
+            {USAGE.map(({ value, label }) => (
+              <div key={label} className="hb-stat">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        <div className="home-examples">
-          <h2 className="home-examples-title">Then just ask</h2>
-          <div className="gs-cards gs-cards--three">
-            {EXAMPLES.map(({ icon: Icon, ask, answer }) => (
-              <article key={ask} className="gs-card">
-                <Icon className="gs-card-icon" aria-hidden="true" />
-                <h3 className="gs-card-title">&ldquo;{ask}&rdquo;</h3>
-                <p className="gs-card-body">{answer}</p>
-              </article>
-            ))}
-          </div>
-          <Link href="/library" className="home-examples-link">
-            See all {SKILLS.length} skills
-          </Link>
+        <div className="hb-demo">
+          <HomeDemo />
         </div>
+      </section>
+
+      <section
+        className="hb-specialists"
+        aria-labelledby="hb-specialists-title"
+      >
+        <div className="hb-specialists-head">
+          <h2 id="hb-specialists-title">Ask a specialist</h2>
+          <p className="hb-brief">
+            Not sure which one? Start with{" "}
+            <code className="hb-chip">/design-brief</code> and it picks one for
+            you.
+          </p>
+          <Link href="/library">See every specialist</Link>
+        </div>
+        <div className="hb-cards">
+          {SPECIALISTS.map(({ command, ask, answer }) => (
+            <article key={command} className="hb-card">
+              <code className="hb-chip">{command}</code>
+              <h3>&ldquo;{ask}&rdquo;</h3>
+              <p>{answer}</p>
+            </article>
+          ))}
+        </div>
+        <Link
+          href="/design-research/building-empathy-in-the-terminal"
+          className="hb-read"
+        >
+          <span className="hb-read-thumb" aria-hidden="true">
+            <StudyArt kind="empathy" />
+          </span>
+          <span className="hb-read-body">
+            <span className="hb-read-meta">Worth a read · Design research</span>
+            <span className="hb-read-title">
+              Building empathy in the terminal
+            </span>
+            <span className="hb-read-link">Read the study →</span>
+          </span>
+        </Link>
       </section>
     </div>
   );
