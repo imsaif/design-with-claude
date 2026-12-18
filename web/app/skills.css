@@ -4469,3 +4469,9 @@ kbd {
     padding-top: 0;
   }
 }
+/* Leave room for the footer too, so the whole home page fits without scrolling. */
+@media (min-width: 961px) {
+  .hb {
+    min-height: calc(100svh - 8rem - 2px);
+  }
+}
