@@ -4675,3 +4675,24 @@ kbd {
     grid-template-columns: 36fr 30fr 34fr;
   }
 }
+
+/* No code lettering on the home page: commands and ranks use the site font,
+   so small labels don't read as template chrome. */
+.hb code,
+.hb-num {
+  font-family: inherit;
+}
+.hb-chip {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.hb-ask code {
+  font-size: inherit;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.hb-num {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

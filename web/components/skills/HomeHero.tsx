@@ -103,11 +103,11 @@ export function HomeHero() {
             <StudyArt kind="empathy" />
           </span>
           <span className="hb-read-body">
-            <span className="hb-read-meta">Worth a read · Design research</span>
+            <span className="hb-read-meta">Design research</span>
             <span className="hb-read-title">
               Building empathy in the terminal
             </span>
-            <span className="hb-read-link">Read the study →</span>
+            <span className="hb-read-link">Read the study</span>
           </span>
         </Link>
       </section>
