@@ -3812,3 +3812,430 @@ kbd {
   }
 }
 
+
+/* --- Home (2026-12 polish): split hero with a live answer, then specialists --- */
+
+.hb {
+  width: 100%;
+  font-family: var(--font-dm-sans), sans-serif;
+  color: var(--text-primary);
+}
+
+.hb code {
+  font-family: var(--font-dm-mono);
+}
+
+.hb-hero {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.hb-hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(3.5rem, 8vw, 6.5rem) clamp(1.5rem, 4.5vw, 4rem);
+}
+
+.hb-title {
+  margin: 0;
+  max-width: 19ch;
+  font-size: clamp(2.5rem, 4.6vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text-hero);
+  text-wrap: balance;
+}
+
+.hb-sub {
+  margin: 2rem 0 0;
+  max-width: 40rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.hb-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  margin-top: 3rem;
+}
+
+.hb-works {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.hb-works-mark {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* The name swaps rather than fades, so a paused animation never leaves a blank. */
+.hb-works-name {
+  display: inline-block;
+  min-width: 7.2em;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.hb-works-name::after {
+  content: "Claude.ai";
+  animation: hb-names 7.5s steps(1, end) infinite;
+}
+
+@keyframes hb-names {
+  0% { content: "Claude.ai"; }
+  33.33% { content: "Cowork"; }
+  66.66% { content: "Claude Code"; }
+}
+
+.hb-note {
+  margin: 2.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-tertiary);
+}
+
+.hb-note button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.hb-note button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.hb-stats {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 1.25rem;
+  align-self: stretch;
+  margin: 3.5rem 0 0;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border-primary);
+}
+
+.hb-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex: 1 1 0;
+  min-width: 7.5rem;
+  padding: 0 2.5rem;
+  border-left: 1px solid var(--border-secondary);
+}
+
+.hb-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.hb-stat dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.hb-stat dt {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+}
+
+/* Live answer panel */
+.hb-demo {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: clamp(1.5rem, 4.5vw, 4rem);
+  border-left: 1px solid var(--border-secondary);
+  background: var(--background-grain);
+}
+
+.hb-chat {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--border-secondary);
+  border-radius: 12px;
+  background: var(--surface-primary);
+  overflow: hidden;
+}
+
+.hb-chat-head {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-primary);
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+}
+
+.hb-chat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.hb-chat-body p {
+  margin: 0;
+}
+
+.hb-ask {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.625rem 0.875rem;
+  border-radius: 12px;
+  background: var(--background-grain);
+  color: var(--text-primary);
+  animation: hb-rise 0.35s var(--ease-expo) 0.3s both;
+}
+
+.hb-ask code {
+  font-size: 0.875rem;
+  color: var(--border-interactive-hover);
+}
+
+.hb-type {
+  display: inline-block;
+  animation: hb-reveal 1.2s steps(42, end) 0.6s both;
+}
+
+.hb-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+  animation: hb-status 1.6s ease 2.1s both;
+}
+
+.hb-status-mark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  animation: hb-spin 0.9s linear 4;
+}
+
+.hb-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-primary);
+}
+
+.hb-list li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.hb-list li:last-child {
+  border-bottom: 0;
+}
+
+.hb-list b {
+  color: var(--text-primary);
+}
+
+.hb-num {
+  padding-top: 2px;
+  font-family: var(--font-dm-mono);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.hb-stream {
+  animation: hb-reveal 0.7s steps(26, end) both;
+}
+.hb-d0 { animation-delay: 3.8s; }
+.hb-d1 { animation-delay: 4.4s; }
+.hb-d2 { animation-delay: 5.15s; }
+.hb-d3 { animation-delay: 5.9s; }
+
+@keyframes hb-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hb-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes hb-status {
+  0% { opacity: 0; max-height: 0; }
+  12%, 100% { opacity: 1; max-height: 2rem; }
+}
+
+@keyframes hb-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Specialists */
+.hb-specialists {
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.hb-specialists-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 4rem clamp(1.5rem, 4.5vw, 4rem) 2.5rem;
+}
+
+.hb-specialists-head h2 {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.hb-specialists-head a {
+  padding: 0.25rem 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-underline-offset: 4px;
+}
+
+.hb-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border-secondary);
+}
+
+.hb-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 4rem clamp(1.5rem, 4.5vw, 4rem) 4.5rem;
+  border-left: 1px solid var(--border-secondary);
+}
+
+.hb-card:first-child {
+  border-left: 0;
+}
+
+.hb-card h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.hb-card p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.hb-chip {
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border-secondary);
+  border-radius: 6px;
+  background: var(--background-grain);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.hb-card .hb-chip {
+  margin-bottom: 0.5rem;
+}
+
+.hb-brief {
+  margin: 0;
+  padding: 2.5rem clamp(1.5rem, 4.5vw, 4rem);
+  border-top: 1px solid var(--border-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.hb-brief .hb-chip {
+  padding: 0.125rem 0.375rem;
+}
+
+@media (max-width: 960px) {
+  .hb-hero {
+    grid-template-columns: 1fr;
+  }
+  .hb-demo {
+    border-left: 0;
+    border-top: 1px solid var(--border-secondary);
+  }
+  .hb-cards {
+    grid-template-columns: 1fr;
+  }
+  .hb-card {
+    padding-block: 2.5rem;
+    border-left: 0;
+    border-top: 1px solid var(--border-secondary);
+  }
+  .hb-card:first-child {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .hb-stat {
+    padding: 0 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-ask,
+  .hb-type,
+  .hb-status,
+  .hb-status-mark,
+  .hb-stream {
+    animation: none;
+  }
+  .hb-works-name::after {
+    animation: none;
+    content: "Claude.ai, Cowork and Claude Code";
+  }
+}
