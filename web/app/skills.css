@@ -1438,7 +1438,8 @@
   stroke-width: 2.25;
 }
 
-.skills-install-note button {
+.skills-install-note button,
+.home-install-note button {
   padding: 0.25rem 0;
   border: 0;
   background: none;
@@ -1450,7 +1451,8 @@
   cursor: pointer;
 }
 
-.skills-install-note button:focus-visible {
+.skills-install-note button:focus-visible,
+.home-install-note button:focus-visible {
   outline: 2px solid #162036;
   outline-offset: 3px;
   border-radius: 2px;
@@ -1458,8 +1460,10 @@
 
 /* Home: what to ask once the plugin is added */
 .home-install-note {
-  margin: 0.875rem 0 0;
+  max-width: 30rem;
+  margin: 0.875rem auto 0;
   font-size: 0.875rem;
+  line-height: 1.55;
   color: var(--text-secondary);
 }
 

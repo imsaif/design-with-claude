@@ -8,6 +8,7 @@ import {
 import { SKILLS } from "@/app/data/skills";
 import { HERO_LINE, HERO_SUB } from "@/lib/message";
 import { AddToClaude } from "./AddToClaude";
+import { CopyInstallCommands } from "./CopyInstallCommands";
 
 // Requests people can type as they are, each answered by a different skill.
 const EXAMPLES = [
@@ -39,7 +40,12 @@ export function HomeHero() {
           <h1 className="gs-hero-title">{HERO_LINE}</h1>
           <p className="gs-hero-sub">{HERO_SUB}</p>
           <AddToClaude />
-          <p className="home-install-note">Free and open source</p>
+          <p className="home-install-note">
+            Free and open source. Using Claude Code? Adding it here turns it on
+            there too, or{" "}
+            <CopyInstallCommands label="copy the install commands" /> for the
+            full version.
+          </p>
         </div>
 
         <div className="home-examples">
