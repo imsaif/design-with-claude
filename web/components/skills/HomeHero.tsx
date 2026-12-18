@@ -108,6 +108,10 @@ export function HomeHero() {
       <section className="hb-specialists" aria-labelledby="hb-specialists-title">
         <div className="hb-specialists-head">
           <h2 id="hb-specialists-title">Ask a specialist</h2>
+          <p className="hb-brief">
+            Not sure which one? Start with <code className="hb-chip">/design-brief</code>{" "}
+            and it picks one for you.
+          </p>
           <Link href="/library">See every specialist</Link>
         </div>
         <div className="hb-cards">
@@ -119,10 +123,6 @@ export function HomeHero() {
             </article>
           ))}
         </div>
-        <p className="hb-brief">
-          Not sure which one? Start with <code className="hb-chip">/design-brief</code>{" "}
-          and it picks one for you.
-        </p>
       </section>
     </div>
   );

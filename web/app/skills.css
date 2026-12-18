@@ -4239,3 +4239,103 @@ kbd {
     content: "Claude.ai, Cowork and Claude Code";
   }
 }
+
+/* Home fits one screen on laptops and up: hero fills what the specialists strip leaves. */
+@media (min-width: 961px) {
+  .hb {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 4rem - 1px);
+  }
+  .hb-hero {
+    flex: 1;
+  }
+  .hb-hero-text {
+    padding-block: clamp(1.25rem, 4vh, 4rem);
+  }
+  .hb-title {
+    font-size: clamp(2.5rem, min(4.6vw, 7vh), 3.75rem);
+  }
+  .hb-sub {
+    margin-top: clamp(1rem, 2.5vh, 2rem);
+  }
+  .hb-cta {
+    margin-top: clamp(1.25rem, 3vh, 3rem);
+  }
+  .hb-note {
+    margin-top: clamp(1rem, 2.5vh, 2.5rem);
+  }
+  .hb-stats {
+    margin-top: clamp(1.25rem, 3vh, 3.5rem);
+    padding-top: clamp(1rem, 2.5vh, 2.5rem);
+  }
+  .hb-stat dd {
+    font-size: clamp(1.5rem, 3.5vh, 2rem);
+  }
+  .hb-demo {
+    padding-block: clamp(1.5rem, 4vh, 4rem);
+  }
+  .hb-chat-body {
+    padding: clamp(1rem, 2.5vh, 1.5rem) 1.5rem;
+    gap: clamp(0.5rem, 1.5vh, 1rem);
+  }
+  .hb-list li {
+    padding: clamp(0.5rem, 1.2vh, 0.75rem) 0;
+  }
+
+  /* Specialists become one strip: heading column + three cards */
+  .hb-specialists {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+  .hb-specialists-head {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: clamp(1rem, 3vh, 2.5rem) clamp(1.5rem, 4.5vw, 4rem);
+  }
+  .hb-specialists-head h2 {
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+  }
+  .hb-brief {
+    padding: 0;
+    border-top: 0;
+    font-size: 0.875rem;
+  }
+  .hb-cards {
+    grid-column: span 3;
+    border-top: 0;
+  }
+  .hb-card {
+    justify-content: center;
+    gap: 0.625rem;
+    padding: clamp(1rem, 3vh, 2.5rem) clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+  .hb-card:first-child {
+    border-left: 1px solid var(--border-secondary);
+  }
+  .hb-card .hb-chip {
+    margin-bottom: 0.25rem;
+  }
+  .hb-card h3 {
+    font-size: 1.0625rem;
+  }
+  .hb-card p {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .hb-brief {
+    padding: 0;
+    border-top: 0;
+    flex-basis: 100%;
+    order: 3;
+  }
+}
+
+.hb-chip {
+  white-space: nowrap;
+}
