@@ -41,6 +41,14 @@ export function HomeHero() {
 
           <div className="hb-cta">
             <AddToClaude />
+            <CopyInstallCommands
+              label="Copy for Claude Code"
+              copiedLabel="Copied, now paste"
+              icon
+            />
+          </div>
+
+          <div className="hb-note">
             <p className="hb-works">
               <ClaudeMark className="hb-works-mark" />
               <span>
@@ -51,11 +59,7 @@ export function HomeHero() {
                 <span className="hb-works-name" aria-hidden="true" />
               </span>
             </p>
-          </div>
-
-          <div className="hb-note">
-            <CopyInstallCommands label="Copy for Claude Code" icon />
-            <p>Free and open source.</p>
+            <p>Free and open source</p>
           </div>
 
           <dl className="hb-stats" aria-label="Usage">

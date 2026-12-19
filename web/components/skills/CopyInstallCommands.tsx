@@ -21,9 +21,11 @@ const PLUGIN_INSTALL = [
 /** Text button that copies the Claude Code install commands. */
 export function CopyInstallCommands({
   label,
+  copiedLabel = "Copied, now paste them",
   icon = false,
 }: {
   label: string;
+  copiedLabel?: string;
   icon?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
@@ -43,7 +45,7 @@ export function CopyInstallCommands({
     <button type="button" onClick={handleCopy} aria-live="polite">
       {icon &&
         (copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />)}
-      {copied ? "Copied, now paste them" : label}
+      {copied ? copiedLabel : label}
     </button>
   );
 }
