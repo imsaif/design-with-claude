@@ -6,7 +6,7 @@ import { USAGE } from "@/lib/usage";
 import { AddToClaude } from "./AddToClaude";
 import { ClaudeMark } from "./ClaudeMark";
 import { HomeDemo } from "./HomeDemo";
-import { CopyInstallCommands } from "./CopyInstallCommands";
+import { InstallCommandsBox } from "./CopyInstallCommands";
 
 // Home only. HERO_SUB stays the shared line for the library, search and link previews.
 const HOME_SUB =
@@ -53,10 +53,9 @@ export function HomeHero() {
             </p>
           </div>
 
-          <p className="hb-note">
-            Free and open source. Using Claude Code?{" "}
-            <CopyInstallCommands label="Copy the install commands" />.
-          </p>
+          <p className="hb-note">Free and open source.</p>
+
+          <InstallCommandsBox />
 
           <dl className="hb-stats" aria-label="Usage">
             {USAGE.map(({ value, label }) => (
