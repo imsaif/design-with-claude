@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { Check, Copy } from "lucide-react";
 import { trackInstall } from "@/lib/directory";
 
 // The three commands that install the full plugin in Claude Code, from this
@@ -17,8 +18,16 @@ const PLUGIN_INSTALL = [
   "/reload-plugins",
 ].join("\n");
 
-/** Inline text button that copies the Claude Code install commands. */
-export function CopyInstallCommands({ label }: { label: string }) {
+/** Text button that copies the Claude Code install commands. */
+export function CopyInstallCommands({
+  label,
+  copiedLabel = "Copied, now paste them",
+  icon = false,
+}: {
+  label: string;
+  copiedLabel?: string;
+  icon?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(async () => {
@@ -34,7 +43,9 @@ export function CopyInstallCommands({ label }: { label: string }) {
 
   return (
     <button type="button" onClick={handleCopy} aria-live="polite">
-      {copied ? "Copied, now paste them" : label}
+      {icon &&
+        (copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />)}
+      {copied ? copiedLabel : label}
     </button>
   );
 }

@@ -3910,19 +3910,42 @@ kbd {
   color: var(--text-tertiary);
 }
 
-.hb-note button {
-  padding: 0.25rem 0;
+.hb-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.hb-note p {
+  margin: 0;
+}
+
+/* Real code action, so it keeps code lettering */
+.hb-cta button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0;
   border: 0;
   background: none;
-  font: inherit;
-  font-weight: 600;
+  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
   color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.hb-note button:focus-visible {
+.hb-cta button svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.hb-cta button:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 3px;
   border-radius: 2px;
@@ -4695,4 +4718,29 @@ kbd {
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* Two actions on one row, then one quiet line of facts */
+.hb-cta button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.hb-note .hb-works {
+  gap: 0.5rem;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+@media (min-width: 961px) {
+  .hb-hero-text .hb-cta {
+    gap: 0.25rem 1rem;
+  }
+  .hb .install-btn {
+    padding-inline: 1.25rem;
+  }
+  .hb-hero-text .hb-note {
+    margin-top: clamp(0.75rem, 2.5vh, 1.5rem);
+  }
 }
