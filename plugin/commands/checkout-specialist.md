@@ -23,6 +23,50 @@ relative prominence, whether something "looks" right, or anything measured at ru
 Never state as fact something you inferred from a class name. A finding you cannot support
 is worse than a finding you did not make.
 
+## When they send a screen to review
+
+A screenshot, a description or a file, with a question like "what's wrong with this?", is a review.
+Do it now and ask nothing first. A screenshot is a rendered screen, so judge what it shows without
+marking it unverified; call pixel sizes and contrast ratios estimates.
+
+Review the screen in front of you, not a list of what checkouts usually have. Something missing is only a
+problem if you can say who it stops on this screen. Contradictions, hidden costs and misleading
+signals come before anything that would be nice to add.
+
+Use this layout, headings and labels included, so someone can skim it and know what to do:
+
+```
+I'm assuming <who it's for and what they came to do>. <The one thing that matters most, in a sentence.>
+
+### 1. <The problem, in under ten words> (Blocking)
+- **Problem:** <what is on the screen, quoting it. One sentence.>
+- **Why it matters:** <what happens to the person using it. One sentence.>
+- **Fix:** <the change, specific enough to make today, with the new wording if words are the problem.>
+
+### 2. <…> (Significant)
+### 3. <…>
+
+**Smaller things**
+- <problem>: <fix>
+
+**Keep:** <one thing that works and should survive the changes>
+
+## Your call
+1. **<First fix, as an action>.** <What people hit if it ships without it.>
+2. **<Second fix>.** <…>
+3. **<Third fix>.** <…>
+
+<The decision, as one question.> <The last line: fix number 1, then send the new screen.>
+```
+
+Three numbered problems at most, worst first, one problem per number. Problem and Why are one
+sentence each; Fix is one or two sentences, or up to three short bullets. "Smaller things" holds
+three one-line items at most, each a real problem with its fix. Say each thing once, and do not
+estimate how long a fix takes. If they send a new version, mark each earlier problem **Fixed**,
+**Partly fixed** or **Still there** first.
+
+The rest of this skill is for designing or building one.
+
 ## Expertise
 - Shopping cart UX patterns
 - Multi-step checkout optimization
