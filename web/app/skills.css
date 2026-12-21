@@ -3954,12 +3954,16 @@ kbd {
   text-underline-offset: 4px;
 }
 
+.hb-try-end {
+  white-space: nowrap;
+}
+
 .hb-try button svg {
   width: 1rem;
   height: 1rem;
   display: inline-block;
   vertical-align: -0.125em;
-  margin-left: 0.25rem;
+  margin-left: 0.5rem;
 }
 
 .hb-try button:focus-visible {
@@ -4333,7 +4337,7 @@ kbd {
     margin-top: clamp(1.25rem, 3vh, 3rem);
   }
   .hb-note {
-    margin-top: clamp(0.75rem, 2vh, 2rem);
+    margin-top: clamp(1rem, 2.5vh, 2.5rem);
   }
   .hb-try {
     margin-top: clamp(0.75rem, 1.75vh, 2.5rem);
@@ -4569,7 +4573,7 @@ kbd {
     line-height: 1.85;
   }
   .hb-stats {
-    margin-top: clamp(1.5rem, 6vh, 4.5rem);
+    margin-top: clamp(1.25rem, 5vh, 3.5rem);
     padding-top: clamp(1.25rem, 4.5vh, 3rem);
   }
   .hb-stat {
