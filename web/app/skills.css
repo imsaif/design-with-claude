@@ -3921,6 +3921,54 @@ kbd {
   margin: 0;
 }
 
+/* First request to paste once the plugin is added */
+.hb-try {
+  margin-top: 2.5rem;
+  max-width: 30rem;
+}
+
+.hb-try p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+.hb-try button {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.hb-try button:hover span:not(.sr-only) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.hb-try button svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.25rem;
+}
+
+.hb-try button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 /* Real code action, so it keeps code lettering */
 .hb-cta button {
   display: inline-flex;
@@ -4287,6 +4335,9 @@ kbd {
   }
   .hb-note {
     margin-top: clamp(1rem, 2.5vh, 2.5rem);
+  }
+  .hb-try {
+    margin-top: clamp(0.75rem, 1.75vh, 2.5rem);
   }
   .hb-stats {
     margin-top: clamp(1.25rem, 3vh, 3.5rem);

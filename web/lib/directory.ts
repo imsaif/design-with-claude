@@ -6,7 +6,8 @@ export const DIRECTORY_URL =
 type InstallEvent =
   | "add_to_claude_seen"
   | "add_to_claude_clicked"
-  | "claude_code_install_copied";
+  | "claude_code_install_copied"
+  | "first_request_copied";
 
 // Custom events in Microsoft Clarity. Does nothing when Clarity isn't loaded
 // (local dev, blockers). What happens after "Add to Claude" is on Anthropic's

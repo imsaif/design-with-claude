@@ -7,6 +7,7 @@ import { AddToClaude } from "./AddToClaude";
 import { ClaudeMark } from "./ClaudeMark";
 import { HomeDemo } from "./HomeDemo";
 import { CopyInstallCommands } from "./CopyInstallCommands";
+import { TryThis } from "./TryThis";
 
 // Home only. HERO_SUB stays the shared line for the library, search and link previews.
 const HOME_SUB =
@@ -61,6 +62,8 @@ export function HomeHero() {
             </p>
             <p>Free and open source</p>
           </div>
+
+          <TryThis />
 
           <dl className="hb-stats" aria-label="Usage">
             {USAGE.map(({ value, label }) => (
