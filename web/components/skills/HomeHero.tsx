@@ -7,10 +7,11 @@ import { AddToClaude } from "./AddToClaude";
 import { ClaudeMark } from "./ClaudeMark";
 import { HomeDemo } from "./HomeDemo";
 import { CopyInstallCommands } from "./CopyInstallCommands";
+import { TryThis } from "./TryThis";
 
 // Home only. HERO_SUB stays the shared line for the library, search and link previews.
 const HOME_SUB =
-  "Get the design review you'd want from a senior colleague, right in Claude: what's broken, why it matters, and how to fix it.";
+  "Get the design review you'd want from a senior colleague, right in Claude: what's broken, why it matters, and how\u00a0to\u00a0fix\u00a0it.";
 
 // Each card is a command that answered this question in Claude.ai chat.
 const SPECIALISTS = [
@@ -37,6 +38,19 @@ export function HomeHero() {
       <section className="hb-hero">
         <div className="hb-hero-text">
           <h1 className="hb-title">{HERO_LINE}</h1>
+          <div className="hb-note">
+            <p>Free and open source</p>
+            <p className="hb-works">
+              <ClaudeMark className="hb-works-mark" />
+              <span>
+                Works in{" "}
+                <span className="sr-only">
+                  Claude.ai, Cowork and Claude Code
+                </span>
+                <span className="hb-works-name" aria-hidden="true" />
+              </span>
+            </p>
+          </div>
           <p className="hb-sub">{HOME_SUB}</p>
 
           <div className="hb-cta">
@@ -48,19 +62,7 @@ export function HomeHero() {
             />
           </div>
 
-          <div className="hb-note">
-            <p className="hb-works">
-              <ClaudeMark className="hb-works-mark" />
-              <span>
-                Works in{" "}
-                <span className="sr-only">
-                  Claude.ai, Cowork and Claude Code
-                </span>
-                <span className="hb-works-name" aria-hidden="true" />
-              </span>
-            </p>
-            <p>Free and open source</p>
-          </div>
+          <TryThis />
 
           <dl className="hb-stats" aria-label="Usage">
             {USAGE.map(({ value, label }) => (
