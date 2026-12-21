@@ -11,7 +11,7 @@ import { TryThis } from "./TryThis";
 
 // Home only. HERO_SUB stays the shared line for the library, search and link previews.
 const HOME_SUB =
-  "Get the design review you'd want from a senior colleague, right in Claude: what's broken, why it matters, and how to fix it.";
+  "Get the design review you'd want from a senior colleague, right in Claude: what's broken, why it matters, and how\u00a0to\u00a0fix\u00a0it.";
 
 // Each card is a command that answered this question in Claude.ai chat.
 const SPECIALISTS = [

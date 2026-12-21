@@ -3856,7 +3856,7 @@ kbd {
   max-width: 40rem;
   font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
   line-height: 1.55;
-  text-wrap: balance;
+  text-wrap: pretty;
   color: var(--text-secondary);
 }
 
@@ -4796,5 +4796,56 @@ kbd {
   }
   .hb-hero-text .hb-note {
     margin-top: clamp(0.75rem, 2.5vh, 1.5rem);
+  }
+}
+
+/* Tall windows: the left column takes up the spare height instead of floating
+   in the middle. Only from 850px tall, so shorter laptops don't change. */
+@media (min-width: 1200px) and (min-height: 850px) {
+  .hb-hero-text {
+    --spare: clamp(0px, 100vh - 820px, 220px);
+  }
+  .hb-hero-text .hb-title {
+    font-size: clamp(2rem, min(3.3vw, 6vh), 3.75rem);
+  }
+  .hb-hero-text .hb-sub {
+    margin-top: calc(2rem + var(--spare) * 0.15);
+    font-size: clamp(1rem, 1.06vw, 1.1875rem);
+  }
+  .hb-hero-text .hb-cta {
+    margin-top: calc(2.75rem + var(--spare) * 0.25);
+  }
+  .hb-hero-text .hb-try {
+    margin-top: calc(1rem + var(--spare) * 0.1);
+  }
+  .hb-hero-text .hb-stats {
+    margin-top: calc(2.5rem + var(--spare) * 0.25);
+    padding-top: calc(2.25rem + var(--spare) * 0.1);
+  }
+  .hb-hero-text .hb-note {
+    margin-top: calc(1.5rem + var(--spare) * 0.1);
+  }
+}
+
+/* Phones: no chat demo, just the intro followed by the specialists */
+@media (max-width: 640px) {
+  .hb .hb-demo {
+    display: none;
+  }
+  .hb .hb-stats {
+    flex-wrap: nowrap;
+  }
+  .hb .hb-stat {
+    min-width: 0;
+    padding: 0 0.875rem;
+  }
+  .hb .hb-stat:first-child {
+    padding-left: 0;
+  }
+  .hb .hb-stat:last-child {
+    padding-right: 0;
+  }
+  .hb .hb-stat dd {
+    font-size: 1.5rem;
   }
 }
