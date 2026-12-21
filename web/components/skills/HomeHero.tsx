@@ -38,6 +38,19 @@ export function HomeHero() {
       <section className="hb-hero">
         <div className="hb-hero-text">
           <h1 className="hb-title">{HERO_LINE}</h1>
+          <div className="hb-note">
+            <p>Free and open source</p>
+            <p className="hb-works">
+              <ClaudeMark className="hb-works-mark" />
+              <span>
+                Works in{" "}
+                <span className="sr-only">
+                  Claude.ai, Cowork and Claude Code
+                </span>
+                <span className="hb-works-name" aria-hidden="true" />
+              </span>
+            </p>
+          </div>
           <p className="hb-sub">{HOME_SUB}</p>
 
           <div className="hb-cta">
@@ -59,20 +72,6 @@ export function HomeHero() {
               </div>
             ))}
           </dl>
-
-          <div className="hb-note">
-            <p>Free and open source</p>
-            <p className="hb-works">
-              <ClaudeMark className="hb-works-mark" />
-              <span>
-                Works in{" "}
-                <span className="sr-only">
-                  Claude.ai, Cowork and Claude Code
-                </span>
-                <span className="hb-works-name" aria-hidden="true" />
-              </span>
-            </p>
-          </div>
         </div>
 
         <div className="hb-demo">

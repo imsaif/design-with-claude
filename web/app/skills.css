@@ -4809,7 +4809,7 @@ kbd {
     font-size: clamp(2rem, min(3.3vw, 6vh), 3.75rem);
   }
   .hb-hero-text .hb-sub {
-    margin-top: calc(2rem + var(--spare) * 0.15);
+    margin-top: calc(1.75rem + var(--spare) * 0.15);
     font-size: clamp(1rem, 1.06vw, 1.1875rem);
   }
   .hb-hero-text .hb-cta {
@@ -4821,9 +4821,6 @@ kbd {
   .hb-hero-text .hb-stats {
     margin-top: calc(2.5rem + var(--spare) * 0.25);
     padding-top: calc(2.25rem + var(--spare) * 0.1);
-  }
-  .hb-hero-text .hb-note {
-    margin-top: calc(1.5rem + var(--spare) * 0.1);
   }
 }
 
@@ -4848,4 +4845,9 @@ kbd {
   .hb .hb-stat dd {
     font-size: 1.5rem;
   }
+}
+
+/* Facts line sits with the headline, so it stays close to it */
+.hb .hb-hero-text .hb-note {
+  margin-top: 1.25rem;
 }
