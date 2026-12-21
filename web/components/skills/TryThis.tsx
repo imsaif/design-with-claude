@@ -30,11 +30,11 @@ export function TryThis() {
         {copied ? "Copied, now paste it into Claude" : "Then try this"}
       </p>
       <button type="button" onClick={handleCopy}>
-        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         <span className="sr-only">Copy: </span>
-        <span>
+        <span className="hb-try-text">
           &ldquo;{FIRST_REQUEST}&rdquo;
-        </span>
+        </span>{" "}
+        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       </button>
     </div>
   );

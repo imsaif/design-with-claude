@@ -49,20 +49,6 @@ export function HomeHero() {
             />
           </div>
 
-          <div className="hb-note">
-            <p className="hb-works">
-              <ClaudeMark className="hb-works-mark" />
-              <span>
-                Works in{" "}
-                <span className="sr-only">
-                  Claude.ai, Cowork and Claude Code
-                </span>
-                <span className="hb-works-name" aria-hidden="true" />
-              </span>
-            </p>
-            <p>Free and open source</p>
-          </div>
-
           <TryThis />
 
           <dl className="hb-stats" aria-label="Usage">
@@ -73,6 +59,20 @@ export function HomeHero() {
               </div>
             ))}
           </dl>
+
+          <div className="hb-note">
+            <p>Free and open source</p>
+            <p className="hb-works">
+              <ClaudeMark className="hb-works-mark" />
+              <span>
+                Works in{" "}
+                <span className="sr-only">
+                  Claude.ai, Cowork and Claude Code
+                </span>
+                <span className="hb-works-name" aria-hidden="true" />
+              </span>
+            </p>
+          </div>
         </div>
 
         <div className="hb-demo">

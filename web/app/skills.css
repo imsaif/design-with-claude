@@ -3856,6 +3856,7 @@ kbd {
   max-width: 40rem;
   font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
   line-height: 1.55;
+  text-wrap: balance;
   color: var(--text-secondary);
 }
 
@@ -3935,9 +3936,6 @@ kbd {
 }
 
 .hb-try button {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
   margin: 0.25rem 0 0;
   padding: 0;
   border: 0;
@@ -3951,7 +3949,7 @@ kbd {
   cursor: pointer;
 }
 
-.hb-try button:hover span:not(.sr-only) {
+.hb-try button:hover .hb-try-text {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -3959,8 +3957,9 @@ kbd {
 .hb-try button svg {
   width: 1rem;
   height: 1rem;
-  flex: none;
-  margin-top: 0.25rem;
+  display: inline-block;
+  vertical-align: -0.125em;
+  margin-left: 0.25rem;
 }
 
 .hb-try button:focus-visible {
@@ -4334,7 +4333,7 @@ kbd {
     margin-top: clamp(1.25rem, 3vh, 3rem);
   }
   .hb-note {
-    margin-top: clamp(1rem, 2.5vh, 2.5rem);
+    margin-top: clamp(0.75rem, 2vh, 2rem);
   }
   .hb-try {
     margin-top: clamp(0.75rem, 1.75vh, 2.5rem);
