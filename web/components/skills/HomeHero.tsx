@@ -73,10 +73,6 @@ export function HomeHero() {
             ))}
           </dl>
         </div>
-
-        <div className="hb-demo">
-          <HomeDemo />
-        </div>
       </section>
 
       <section
@@ -117,6 +113,11 @@ export function HomeHero() {
           </span>
         </Link>
       </section>
+
+      {/* After the specialists in the markup too, so keyboard order matches the columns */}
+      <div className="hb-demo">
+        <HomeDemo />
+      </div>
     </div>
   );
 }
