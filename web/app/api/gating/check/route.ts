@@ -2,9 +2,6 @@ import { NextRequest } from "next/server";
 import {
   accountExists,
   ensureAccount,
-  freeTierRemaining,
-  isFreeTierExhausted,
-  LIMITS,
 } from "@/lib/dwic/store";
 import { isTokenShapeValid } from "@/lib/dwic/tokens";
 import type { GatingCheckResponse } from "@/lib/dwic/types";
@@ -12,7 +9,7 @@ import type { GatingCheckResponse } from "@/lib/dwic/types";
 export const runtime = "nodejs";
 
 /**
- * Per-designer gate (10 commands total across all projects). The project slug
+ * Per-designer gate. Free during alpha: only invalid tokens and cancelled profiles are refused. The project slug
  * is accepted but not used in the gating math — it's logged for traceability
  * via /api/gating/consume's RPC call, not here.
  */
@@ -63,16 +60,8 @@ export async function POST(request: NextRequest) {
     return Response.json({ allowed: true } satisfies GatingCheckResponse);
   }
 
-  if (isFreeTierExhausted(account.commandCount)) {
-    return Response.json({
-      allowed: false,
-      reason: "free_tier_exhausted",
-      message: `You've used ${LIMITS.FREE_TIER_LIMIT}/${LIMITS.FREE_TIER_LIMIT} free commands.`,
-    } satisfies GatingCheckResponse);
-  }
-
-  return Response.json({
-    allowed: true,
-    remaining: freeTierRemaining(account.commandCount),
-  } satisfies GatingCheckResponse);
+  // Free during alpha: no command limit. The site promises it, and the old
+  // 10-command block ended in a dead-end message with no next step.
+  // Commands are still counted by /api/gating/consume.
+  return Response.json({ allowed: true } satisfies GatingCheckResponse);
 }
