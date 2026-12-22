@@ -4279,7 +4279,6 @@ kbd {
   }
   .hb-demo {
     border-left: 0;
-    border-top: 1px solid var(--border-secondary);
   }
   .hb-cards {
     grid-template-columns: 1fr;
@@ -4417,11 +4416,11 @@ kbd {
   white-space: nowrap;
 }
 
-/* Three columns on laptops and up: text 30 / live answer 30 / specialists 40 */
+/* Three columns on laptops and up: text 30 / specialists 40 / live answer 30 */
 @media (min-width: 961px) {
   .hb {
     display: grid;
-    grid-template-columns: 3fr 3fr 4fr;
+    grid-template-columns: 3fr 4fr 3fr;
   }
   .hb-hero {
     display: contents;
