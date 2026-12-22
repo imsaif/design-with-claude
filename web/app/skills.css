@@ -4823,11 +4823,14 @@ kbd {
   }
 }
 
-/* Phones: no chat demo, just the intro followed by the specialists */
-@media (max-width: 640px) {
+/* Stacked layouts (tablets and phones): no chat demo, just the intro followed by the specialists */
+@media (max-width: 960px) {
   .hb .hb-demo {
     display: none;
   }
+}
+
+@media (max-width: 640px) {
   .hb .hb-stats {
     flex-wrap: nowrap;
   }
