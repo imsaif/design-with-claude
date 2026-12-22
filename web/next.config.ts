@@ -9,12 +9,11 @@ const nextConfig: NextConfig = {
         destination: "/how-it-works",
         permanent: true,
       },
-      // The V2 companion flow (/start -> /profile -> /install -> /companion,
-      // plus /upgrade and /account) was removed; /get-started replaced all of
-      // it. These were 404ing, including /start, which TESTING.md hands to
-      // testers and CLAUDE.md names as the entry point.
-      ...["/start", "/profile", "/install", "/companion", "/upgrade", "/account"].map(
-        (source) => ({ source, destination: "/get-started", permanent: true }),
+      // The paid MCP sign-up (the V2 companion flow, then /get-started) was
+      // retired on 2026-12-22: 16 sign-ups ever, no specialist use since
+      // September. Old links and emailed setup links land on the home page.
+      ...["/get-started", "/start", "/profile", "/install", "/companion", "/upgrade", "/account"].map(
+        (source) => ({ source, destination: "/", permanent: false }),
       ),
     ];
   },

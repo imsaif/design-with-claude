@@ -1,3 +1,4 @@
+import { CopyInstallCommands } from "@/components/skills/CopyInstallCommands";
 import Link from "next/link";
 import { Nav } from "@/components/skills/Nav";
 import { Footer } from "@/components/skills/Footer";
@@ -144,29 +145,21 @@ export default function HowItWorksPage() {
             <p className="htdwc-eyebrow">In Claude Code</p>
             <h2 className="htdwc-h2">Ask it to fix things.</h2>
             <p>
-              Set it up once and dwic works inside Claude Code. Ask for the{" "}
-              <code>color-specialist</code> or the{" "}
-              <code>accessibility-specialist</code>. dwic finds the problems.
-              Claude fixes them.
+              Add the plugin once and the specialists work inside Claude Code.
+              Ask for <code>/color-specialist</code> or{" "}
+              <code>/accessibility-specialist</code>. It points out what&rsquo;s
+              wrong, and Claude fixes it.
             </p>
           </div>
-          <HtdwcCliCopy command="npx dwic-audit setup --token=imr_xxx --project=my-app" />
+          <CopyInstallCommands label="Copy the install lines" />
           <p className="htdwc-cli-note">
-            <Link href="/get-started">Get your token by email</Link> first.
-            Restart Claude Code once. The specialists show up as tools in every
-            project.
+            Paste them into Claude Code. In Claude.ai or Cowork, add it from
+            Claude&rsquo;s plugin directory instead.
           </p>
           <div className="htdwc-prose htdwc-prose--after">
             <p>
-              It remembers your project. The first time, it asks what
-              you&rsquo;re building and what you use. After that you
-              don&rsquo;t repeat yourself.
-            </p>
-            <p>
               Nothing is hidden. Each specialist is a plain text file, free in
-              the <Link href="/library">design skill library</Link>. The{" "}
-              <code>/color-specialist</code> slash command reads the same file.
-              dwic adds the checks and the memory.
+              the <Link href="/library">design skill library</Link>.
             </p>
           </div>
         </section>

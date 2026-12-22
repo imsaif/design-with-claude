@@ -22,27 +22,12 @@ npx dwic-audit
 
 Scans the current project, runs 8 audit categories (color, typography, spacing, accessibility, form, navigation, motion, copy), prints a severity-sorted dashboard, writes a shareable report to `.dwic/audit-<date>.md`. Exit code mirrors severity (0 clean, 1 warn, 2 error) so it slots into CI. A `--watch` flag re-audits on file change for live feedback during development.
 
-## Install (full MCP product)
-
-```
-npx dwic-audit setup --token=imr_xxx --project=<slug>
-```
-
-Get a token by submitting your email at [designwithclaude.com/get-started](https://designwithclaude.com/get-started). The flow is short: email → token → install command + tailored CLAUDE.md for your project.
-
 ## Core surfaces
 
 - [Homepage](https://www.designwithclaude.com/): what the plugin does and how to add it.
 - [How the audit works](https://www.designwithclaude.com/how-it-works): the audit command, its eight checks and its limits.
 - [How to design with Claude](https://designwithclaude.com/how-to-design-with-claude): cornerstone guide — the dwic workflow loop (audit → generate → iterate → watch), the 9 specialists, the audit dashboard explained, links into deeper reading. The canonical answer to the brand-name search query.
-- [Get started](https://designwithclaude.com/get-started): email gate; mints your token; returns the install command.
 - [Library](https://designwithclaude.com/library): the V1 free library — 41 role-based design specialists across 8 categories as Claude Code slash commands (standalone or plugin). Separate from the dwic auditor; installable independently.
-
-## MCP tools (13 active)
-
-Audit + generate modes: `color-specialist`, `typography-specialist`, `spacing-specialist`, `design-system-architect`, `accessibility-specialist`, `form-designer`, `navigation-specialist`, `content-strategist`, `motion-designer`.
-
-Generate only: `design-brief`, `setup-guide`, `debug-helper`, `set-project-profile`.
 
 ## Product Context
 

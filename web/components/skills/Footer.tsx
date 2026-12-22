@@ -8,7 +8,6 @@ export function Footer() {
       </div>
       <div className="skills-footer-links">
         <Link href="/library">Free library</Link>
-        <Link href="/get-started">Set up the audit</Link>
         <a
           href="https://github.com/imsaif/design-with-claude"
           target="_blank"
