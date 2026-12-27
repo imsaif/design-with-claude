@@ -6,6 +6,6 @@ export const USAGE_AS_OF = "2026-12-25";
 export const USAGE = [
   { value: "1,778", label: "Installs" },
   { value: "619", label: "Active users" },
-  { value: "34%", label: "Come back within a week" },
+  { value: "34%", label: "7-day retention" },
   { value: "500+", label: "Organizations worldwide" },
 ] as const;
