@@ -7,6 +7,7 @@ import { formatPlace } from "./locate.js";
 import type { DetectedProjectConfig } from "../utils/detect-project-config.js";
 import type { DriftReport } from "./drift.js";
 import { pickHeadlineAction } from "./headline-action.js";
+import { PLUGIN_INSTALL_STEPS } from "./install-steps.js";
 
 const TOP_PROBLEMS = 5;
 
@@ -296,7 +297,7 @@ export function renderDashboard(
   if (headline) {
     lines.push("");
     lines.push(paint(ANSI.bold, "What to do next:"));
-    lines.push(`  ${paint(ANSI.cyan, ">")} In Claude Code, ask ${paint(ANSI.bold, headline.tool)} to:`);
+    lines.push(`  ${paint(ANSI.cyan, ">")} In Claude, ask ${paint(ANSI.bold, headline.command)} to:`);
     lines.push(`     ${paint(ANSI.cyan, `"${headline.prompt}"`)}`);
     lines.push(`  ${paint(ANSI.dim, headline.outcome)}`);
   } else if (nothingRead) {
@@ -324,8 +325,9 @@ export function renderDashboard(
 
   if (opts.showInstallCta) {
     lines.push("");
-    lines.push(paint(ANSI.dim, "Want this inside Claude Code? Install the MCP and call the specialists interactively:"));
-    lines.push(`  ${paint(ANSI.cyan, "npx dwic-audit setup --token=<get one at designwithclaude.com/get-started> --project=<your-project-name>")}`);
+    lines.push(paint(ANSI.dim, "Don't have it yet? Add the free Design With Claude plugin:"));
+    lines.push(`  ${paint(ANSI.dim, "In Claude or Cowork, add it from Claude's plugin directory. In Claude Code:")}`);
+    for (const step of PLUGIN_INSTALL_STEPS) lines.push(`  ${paint(ANSI.cyan, step)}`);
   }
 
   lines.push("");

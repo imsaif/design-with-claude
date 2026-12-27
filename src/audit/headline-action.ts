@@ -11,6 +11,8 @@ import type { CategoryResult, Severity } from "./aggregator.js";
 export interface HeadlineAction {
   category: CategoryResult["category"];
   tool: string;
+  // The free plugin's slash command. Differs from `tool` for spacing.
+  command: string;
   prompt: string;
   outcome: string;
 }
@@ -24,6 +26,19 @@ const CATEGORY_TO_TOOL: Record<CategoryResult["category"], string> = {
   navigation: "navigation-specialist",
   motion: "motion-designer",
   copy: "content-strategist",
+};
+
+// Slash commands in the free plugin. Spacing is the one name that differs
+// from the MCP tool (see CLAUDE.md, Known Issues).
+export const CATEGORY_TO_COMMAND: Record<CategoryResult["category"], string> = {
+  color: "/color-specialist",
+  typography: "/typography-specialist",
+  spacing: "/spacing-layout-specialist",
+  accessibility: "/accessibility-specialist",
+  form: "/form-designer",
+  navigation: "/navigation-specialist",
+  motion: "/motion-designer",
+  copy: "/content-strategist",
 };
 
 // Prefer the surface a designer is most likely to feel next. Accessibility
@@ -90,6 +105,7 @@ function shape(r: CategoryResult): HeadlineAction {
   return {
     category: r.category,
     tool: CATEGORY_TO_TOOL[r.category],
+    command: CATEGORY_TO_COMMAND[r.category],
     prompt: PROMPT_BY_CATEGORY[r.category],
     outcome: OUTCOME_BY_CATEGORY[r.category],
   };
