@@ -4043,6 +4043,13 @@ kbd {
   color: var(--text-tertiary);
 }
 
+.hb-stats-asof {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+}
+
 /* Live answer panel */
 .hb-demo {
   display: flex;

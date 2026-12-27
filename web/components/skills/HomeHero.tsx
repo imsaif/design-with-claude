@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { StudyArt } from "@/app/design-research/StudyArt";
 import { HERO_LINE } from "@/lib/message";
-import { USAGE } from "@/lib/usage";
+import { USAGE, USAGE_AS_OF } from "@/lib/usage";
 import { AddToClaude } from "./AddToClaude";
 import { ClaudeMark } from "./ClaudeMark";
 import { HomeDemo } from "./HomeDemo";
@@ -72,6 +72,16 @@ export function HomeHero() {
               </div>
             ))}
           </dl>
+          <p className="hb-stats-asof">
+            Updated{" "}
+            <time dateTime={USAGE_AS_OF}>
+              {new Date(`${USAGE_AS_OF}T00:00:00Z`).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                timeZone: "UTC",
+              })}
+            </time>
+          </p>
         </div>
       </section>
 
