@@ -32,6 +32,34 @@ const SPECIALISTS = [
   },
 ];
 
+// Three strongest pieces from /design-research.
+const RESEARCH = [
+  {
+    href: "/design-research/ai-generated-frontends",
+    art: "accessibility" as const,
+    title: "The accessibility of AI-generated UI",
+    hook: "We audited 123 frontends built by AI tools. 74% would fail a basic quality check.",
+  },
+  {
+    href: "/design-research/calcom-accessibility-audit",
+    art: "drift" as const,
+    title: "Accessibility audit of Cal.com's open-source code",
+    hook: "Every finding checked by hand, including the serious one the tool missed.",
+  },
+  {
+    href: "/design-research/building-empathy-in-the-terminal",
+    art: "empathy" as const,
+    title: "Building empathy in the terminal",
+    hook: "How dwic questions your assumptions about people without inventing users.",
+  },
+];
+
+const ASOF_LABEL = new Date(`${USAGE_AS_OF}T00:00:00Z`).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
 export function HomeHero() {
   return (
     <div className="hb">
@@ -39,7 +67,6 @@ export function HomeHero() {
         <div className="hb-hero-text">
           <h1 className="hb-title">{HERO_LINE}</h1>
           <div className="hb-note">
-            <p>Free and open source</p>
             <p className="hb-works">
               <ClaudeMark className="hb-works-mark" />
               <span>
@@ -62,24 +89,23 @@ export function HomeHero() {
             />
           </div>
 
+          <TryThis />
+
           <dl className="hb-stats" aria-label="Usage">
-            {USAGE.map(({ value, label }) => (
+            {USAGE.map(({ value, label }, i) => (
               <div key={label} className="hb-stat">
-                <dt>{label}</dt>
+                <dt>
+                  {label}
+                  {i === 0 && (
+                    <span className="hb-stat-asof">
+                      Updated <time dateTime={USAGE_AS_OF}>{ASOF_LABEL}</time>
+                    </span>
+                  )}
+                </dt>
                 <dd>{value}</dd>
               </div>
             ))}
           </dl>
-          <p className="hb-stats-asof">
-            Updated{" "}
-            <time dateTime={USAGE_AS_OF}>
-              {new Date(`${USAGE_AS_OF}T00:00:00Z`).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                timeZone: "UTC",
-              })}
-            </time>
-          </p>
           <p className="hb-teams">
             Using it at work?{" "}
             <Link href="/teams">Get it set up for your team&apos;s rules</Link>
@@ -105,7 +131,6 @@ export function HomeHero() {
             you.
           </p>
           <Link href="/library">See every specialist</Link>
-          <TryThis />
         </div>
         <div className="hb-cards">
           {SPECIALISTS.map(({ command, ask, answer }) => (
@@ -116,21 +141,25 @@ export function HomeHero() {
             </article>
           ))}
         </div>
-        <Link
-          href="/design-research/building-empathy-in-the-terminal"
-          className="hb-read"
-        >
-          <span className="hb-read-thumb" aria-hidden="true">
-            <StudyArt kind="empathy" />
-          </span>
-          <span className="hb-read-body">
-            <span className="hb-read-meta">Design research</span>
-            <span className="hb-read-title">
-              Building empathy in the terminal
-            </span>
-            <span className="hb-read-link">Read the study</span>
-          </span>
-        </Link>
+      </section>
+
+      <section className="hb-research" aria-labelledby="hb-research-title">
+        <div className="hb-research-head">
+          <h2 id="hb-research-title">Research</h2>
+          <Link href="/design-research">See all research</Link>
+        </div>
+        <div className="hb-research-cards">
+          {RESEARCH.map(({ href, art, title, hook }) => (
+            <Link key={href} href={href} className="hb-rcard">
+              <span className="hb-rcard-art" aria-hidden="true">
+                <StudyArt kind={art} />
+              </span>
+              <span className="hb-rcard-title">{title}</span>
+              <span className="hb-rcard-hook">{hook}</span>
+              <span className="hb-rcard-link">Read the study</span>
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );
