@@ -4133,8 +4133,7 @@ kbd {
   box-shadow: 0 1px 2px rgba(22, 32, 54, 0.12);
 }
 
-.hb-tab:focus-visible,
-.hb-offer-link:focus-visible {
+.hb-tab:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
@@ -4146,24 +4145,57 @@ kbd {
   color: var(--text-tertiary);
 }
 
-/* Shown once the answer has streamed in (last line lands at ~6.6s) */
+/* Work offer: a light strip across the bottom of the answer card. Light, not
+   navy, so it stays second to "Add to Claude". Rises in after the answer lands (~6.6s). */
 .hb-offer {
-  padding-top: 0.25rem;
-  font-size: 0.9375rem;
-  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border-primary);
+  background: var(--background-grain);
   animation: hb-rise 0.4s var(--ease-expo) 6.9s both;
 }
 
-.hb-offer-link {
-  padding: 0;
-  border: 0;
-  background: none;
+.hb-offer-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.hb-offer-text b {
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+}
+
+.hb-offer-btn {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1.5px solid var(--text-primary);
+  border-radius: var(--radius-pill);
+  background: var(--surface-primary);
   font: inherit;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
   cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.hb-offer-btn:hover {
+  background: var(--background-grain);
+}
+
+.hb-offer-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 .hb-team {
@@ -4401,6 +4433,9 @@ kbd {
   .hb-stream,
   .hb-offer {
     animation: none;
+  }
+  .hb-offer-btn {
+    transition: none;
   }
   .hb-works-name::after {
     animation: none;

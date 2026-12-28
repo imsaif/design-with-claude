@@ -115,12 +115,16 @@ export function HomeDemo() {
               </li>
             ))}
           </ol>
-          <p className="hb-offer">
-            Using it at work?{" "}
-            <button type="button" className="hb-offer-link" onClick={openTeam}>
-              Set it up for your team&apos;s rules →
-            </button>
+        </div>
+        {/* Outside the replayed body so it doesn't vanish on Replay; rises in once the answer has landed */}
+        <div className="hb-offer">
+          <p className="hb-offer-text">
+            <b>Using it at work?</b>
+            <span>We&apos;ll set Claude up to follow your team&apos;s design rules.</span>
           </p>
+          <button type="button" className="hb-offer-btn" onClick={openTeam}>
+            Set up for your team
+          </button>
         </div>
       </div>
 
