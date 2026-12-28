@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import styles from "./teams.module.css";
 
 type Field = "email" | "rules";
@@ -19,7 +19,14 @@ function check(field: Field, value: string): string | null {
   return v ? null : MESSAGES.rules;
 }
 
-export function TeamRequestForm() {
+type Props = {
+  /** Tighter spacing for the home page panel. */
+  compact?: boolean;
+  /** Each change moves focus to the email field (used when its tab opens). */
+  focusKey?: number;
+};
+
+export function TeamRequestForm({ compact = false, focusKey = 0 }: Props) {
   const id = useId();
   const [values, setValues] = useState({ email: "", team: "", rules: "", website: "" });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
@@ -28,6 +35,10 @@ export function TeamRequestForm() {
   const emailRef = useRef<HTMLInputElement>(null);
   const rulesRef = useRef<HTMLTextAreaElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (focusKey > 0) emailRef.current?.focus();
+  }, [focusKey]);
 
   const set = (name: keyof typeof values) => (value: string) => {
     setValues((v) => ({ ...v, [name]: value }));
@@ -71,7 +82,7 @@ export function TeamRequestForm() {
 
   if (status === "sent") {
     return (
-      <div ref={doneRef} tabIndex={-1} className={styles.done} role="status">
+      <div ref={doneRef} tabIndex={-1} className={`${styles.done} ${compact ? styles.compact : ""}`} role="status">
         <h2 className={styles.doneTitle}>Request received</h2>
         <p>
           We&apos;ll email your team pack to <strong>{sentTo}</strong> within a week. Each one is
@@ -84,7 +95,7 @@ export function TeamRequestForm() {
   const sending = status === "sending";
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate>
+    <form className={`${styles.form} ${compact ? styles.compact : ""}`} onSubmit={submit} noValidate>
       <div className={styles.field}>
         <label htmlFor={`${id}-email`}>Work email</label>
         <p id={`${id}-email-help`} className={styles.help}>
@@ -136,7 +147,7 @@ export function TeamRequestForm() {
           ref={rulesRef}
           id={`${id}-rules`}
           name="rules"
-          rows={6}
+          rows={compact ? 4 : 6}
           required
           aria-required="true"
           aria-invalid={errors.rules ? true : undefined}

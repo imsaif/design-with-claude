@@ -146,6 +146,17 @@
   color: #162036;
 }
 
+.compact {
+  gap: 1.125rem;
+  max-width: none;
+  margin: 0;
+}
+
+.done.compact {
+  padding: 1.25rem;
+  font-size: 1rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .field input,
   .field textarea,
