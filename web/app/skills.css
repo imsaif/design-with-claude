@@ -5211,17 +5211,17 @@ kbd {
    then the action (buttons + where it works), then the next step in its own box. */
 @media (min-width: 961px) {
   .hb .hb-hero-text .hb-title { order: 1; }
-  .hb .hb-hero-text .hb-sub {
-    order: 2;
-    margin-top: 1.25rem;
-  }
   .hb .hb-hero-text .hb-note {
+    order: 2;
+    margin-top: 1rem;
+  }
+  .hb .hb-hero-text .hb-sub {
     order: 3;
-    margin-top: 2.5rem;
+    margin-top: 1.25rem;
   }
   .hb .hb-hero-text .hb-cta {
     order: 4;
-    margin-top: 0.875rem;
+    margin-top: 2.5rem;
   }
   .hb .hb-hero-text .hb-try {
     order: 5;
