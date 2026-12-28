@@ -5215,11 +5215,11 @@ kbd {
     order: 2;
     margin-top: 1.25rem;
   }
-  .hb .hb-hero-text .hb-cta {
-    order: 3;
-    margin-top: 2.75rem;
-  }
   .hb .hb-hero-text .hb-note {
+    order: 3;
+    margin-top: 2.5rem;
+  }
+  .hb .hb-hero-text .hb-cta {
     order: 4;
     margin-top: 0.875rem;
   }
@@ -5239,9 +5239,10 @@ kbd {
   .hb .hb-hero-text .hb-teams { order: 8; }
 }
 
-/* Date line: small, right under the numbers, right-aligned */
-.hb .hb-hero-text .hb-stats-asof {
-  align-self: flex-end;
-  margin-top: 0.75rem;
+/* Date sits inside the Installs stat, on its own small line */
+.hb-stat-asof {
+  display: block;
+  margin-top: 0.125rem;
   font-size: 0.75rem;
+  color: var(--text-tertiary);
 }

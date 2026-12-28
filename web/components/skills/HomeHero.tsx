@@ -54,6 +54,12 @@ const RESEARCH = [
   },
 ];
 
+const ASOF_LABEL = new Date(`${USAGE_AS_OF}T00:00:00Z`).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
 export function HomeHero() {
   return (
     <div className="hb">
@@ -86,23 +92,20 @@ export function HomeHero() {
           <TryThis />
 
           <dl className="hb-stats" aria-label="Usage">
-            {USAGE.map(({ value, label }) => (
+            {USAGE.map(({ value, label }, i) => (
               <div key={label} className="hb-stat">
-                <dt>{label}</dt>
+                <dt>
+                  {label}
+                  {i === 0 && (
+                    <span className="hb-stat-asof">
+                      Updated <time dateTime={USAGE_AS_OF}>{ASOF_LABEL}</time>
+                    </span>
+                  )}
+                </dt>
                 <dd>{value}</dd>
               </div>
             ))}
           </dl>
-          <p className="hb-stats-asof">
-            Updated{" "}
-            <time dateTime={USAGE_AS_OF}>
-              {new Date(`${USAGE_AS_OF}T00:00:00Z`).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                timeZone: "UTC",
-              })}
-            </time>
-          </p>
           <p className="hb-teams">
             Using it at work?{" "}
             <Link href="/teams">Get it set up for your team&apos;s rules</Link>
