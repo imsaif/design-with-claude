@@ -23,6 +23,7 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
  * - paid MCP: src/api-client.ts EventPayload sends toolName, input, output, project.
  * - website: Microsoft Clarity, loaded in web/app/layout.tsx when its project ID is set;
  *   install-button events in web/lib/directory.ts. (Corrected 2026-12-16: this page said "no analytics".)
+ * - team pack form: web/app/api/team-requests/route.ts → Supabase team_requests (email, team, rules). Added 2026-12-28.
  * If any of these change, change this page in the same commit.
  */
 export default function PrivacyPage() {
@@ -33,7 +34,7 @@ export default function PrivacyPage() {
       </a>
       <Nav />
       <main id="main-content" className={styles.page}>
-        <p className={styles.eyebrow}>Last updated 16 December 2026</p>
+        <p className={styles.eyebrow}>Last updated 28 December 2026</p>
         <h1 className={styles.title}>Privacy</h1>
         <p className={styles.lede}>
           dwic is built to need as little of your data as possible. The Claude Code plugin sends nothing to us. The
@@ -93,6 +94,16 @@ export default function PrivacyPage() {
             <a href="https://privacy.microsoft.com/privacystatement" {...ext}>its privacy statement</a>. We use no
             advertising trackers of our own. The site is hosted on Vercel, which keeps standard request logs. An earlier
             version of this page said the site used no analytics; that was wrong.
+          </p>
+        </section>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionHead}>The team pack form</h2>
+          <p className={styles.caption}>
+            If you request a team pack on <Link href="/teams">/teams</Link>, we store your email, team name if you give
+            one, and what you write about your rules, in our database on Supabase. We use them only to make your pack and
+            write to you about it. We don&apos;t add you to a newsletter or share them. To have them deleted, reply to
+            our email and say so.
           </p>
         </section>
 

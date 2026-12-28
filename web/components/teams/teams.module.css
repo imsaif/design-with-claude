@@ -1,0 +1,166 @@
+/* /teams request form. Colours follow the Design Research tokens (brand navy,
+   AA-safe coral for small error text). Inputs are 48px tall for touch. */
+.form {
+  --t-ink: #162036;
+  --t-secondary: #20294c;
+  --t-muted: #475569;
+  --t-line: #cbd4e2;
+  --t-error: #b8443e;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  max-width: 40rem;
+  margin: 2.5rem 0 0;
+  font-family: var(--font-satoshi, system-ui), sans-serif;
+  color: var(--t-ink);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.field label {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--t-muted);
+}
+
+.help {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--t-muted);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--t-ink);
+  background: #fff;
+  border: 1px solid var(--t-line);
+  border-radius: 0.5rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--t-ink);
+  box-shadow: 0 0 0 3px rgba(22, 32, 54, 0.15);
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--t-error);
+}
+
+.error,
+.failed {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--t-error);
+}
+
+.failed {
+  font-size: 1rem;
+}
+
+.submit {
+  align-self: flex-start;
+  min-height: 3rem;
+  padding: 0.75rem 1.75rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--t-ink);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--t-secondary);
+}
+
+.submit:focus-visible {
+  outline: 3px solid rgba(22, 32, 54, 0.35);
+  outline-offset: 3px;
+}
+
+.submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.done {
+  max-width: 40rem;
+  margin: 2.5rem 0 0;
+  padding: 1.5rem 1.75rem;
+  font-family: var(--font-satoshi, system-ui), sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: #20294c;
+  background: #f7f9fd;
+  border: 1px solid #e6ebf5;
+  border-radius: 0.75rem;
+}
+
+.done:focus {
+  outline: none;
+}
+
+.done p {
+  margin: 0;
+}
+
+.doneTitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #162036;
+}
+
+.compact {
+  gap: 1.125rem;
+  max-width: none;
+  margin: 0;
+}
+
+.done.compact {
+  padding: 1.25rem;
+  font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field input,
+  .field textarea,
+  .submit {
+    transition: none;
+  }
+}

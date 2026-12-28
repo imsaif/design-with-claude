@@ -4050,6 +4050,20 @@ kbd {
   color: var(--text-tertiary);
 }
 
+.hb-teams {
+  margin: 1.5rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.hb-teams a {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 /* Live answer panel */
 .hb-demo {
   display: flex;
@@ -4088,6 +4102,79 @@ kbd {
 
 .hb-chat-body p {
   margin: 0;
+}
+
+/* Demo panel tabs: "See an answer" | "Set up for your team" */
+.hb-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--background-grain);
+}
+
+.hb-tab {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.hb-tab[aria-selected="true"] {
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(22, 32, 54, 0.12);
+}
+
+.hb-tab:focus-visible,
+.hb-offer-link:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.hb-chat-caption {
+  margin: 0;
+  padding: 1rem 1.5rem 0;
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+}
+
+/* Shown once the answer has streamed in (last line lands at ~6.6s) */
+.hb-offer {
+  padding-top: 0.25rem;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  animation: hb-rise 0.4s var(--ease-expo) 6.9s both;
+}
+
+.hb-offer-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.hb-team {
+  padding: 1.5rem;
+}
+
+.hb-team-lede {
+  margin: 0 0 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 .hb-ask {
@@ -4311,7 +4398,8 @@ kbd {
   .hb-type,
   .hb-status,
   .hb-status-mark,
-  .hb-stream {
+  .hb-stream,
+  .hb-offer {
     animation: none;
   }
   .hb-works-name::after {
@@ -4831,9 +4919,17 @@ kbd {
 }
 
 /* Stacked layouts (tablets and phones): no chat demo, just the intro followed by the specialists */
+/* The team form sits in the demo panel; this link stands in for it once the panel is hidden */
+.hb .hb-teams {
+  display: none;
+}
+
 @media (max-width: 960px) {
   .hb .hb-demo {
     display: none;
+  }
+  .hb .hb-teams {
+    display: block;
   }
 }
 
