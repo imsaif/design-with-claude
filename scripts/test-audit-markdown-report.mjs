@@ -74,7 +74,8 @@ try {
   if (!/Next steps/.test(content)) fail("Next steps section missing");
   else pass("Next steps section present");
   // Expect at least one mode:"audit" reference, specifically for motion (error)
-  if (!/motion-designer.*mode:"audit"/.test(content)) fail("motion-designer follow-up missing");
+  if (!/`\/motion-designer` in Claude/.test(content)) fail("motion-designer follow-up missing");
+  if (/get-started|setup --token/.test(content)) fail("report still points to the retired sign-up");
   else pass("motion-designer follow-up present");
   // Clean categories (navigation has no <nav> here — clean) should NOT appear in Next steps
   const nextStepsBlock = content.split("## Next steps")[1]?.split("## How this report was made")[0] ?? "";

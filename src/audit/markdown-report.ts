@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { CATEGORY_LABELS, type CategoryResult } from "./aggregator.js";
 import { formatPlace } from "./locate.js";
 import type { DetectedProjectConfig } from "../utils/detect-project-config.js";
+import { CATEGORY_TO_COMMAND } from "./headline-action.js";
+import { PLUGIN_INSTALL_STEPS } from "./install-steps.js";
 
 function todayStamp(): string {
   const d = new Date();
@@ -42,17 +44,6 @@ function renderCategory(r: CategoryResult): string {
   }
   return parts.join("\n");
 }
-
-const CATEGORY_TO_TOOL: Record<CategoryResult["category"], string> = {
-  color: "color-specialist",
-  typography: "typography-specialist",
-  spacing: "spacing-specialist",
-  accessibility: "accessibility-specialist",
-  form: "form-designer",
-  navigation: "navigation-specialist",
-  motion: "motion-designer",
-  copy: "content-strategist",
-};
 
 export interface WrittenReport {
   path: string;
@@ -123,7 +114,7 @@ export function writeMarkdownReport(
 
   const followUps = results
     .filter((r) => r.severity === "error" || r.severity === "warn")
-    .map((r) => `- Run \`${CATEGORY_TO_TOOL[r.category]}\` with \`mode:"audit"\` inside Claude Code — ${r.gist}`);
+    .map((r) => `- Ask \`${CATEGORY_TO_COMMAND[r.category]}\` in Claude — ${r.gist}`);
 
   const footer = [
     "---",
@@ -134,7 +125,7 @@ export function writeMarkdownReport(
     "",
     "## How this report was made",
     "",
-    `Ran \`dwic audit\` at the repo root on ${stamp}. Every finding above was computed by a static analyser; no LLM ran. The same audit logic runs inside Claude Code via the dwic MCP server — install it with \`npx dwic-audit setup --token=<token> --project=<your-project-name>\` (get a token at designwithclaude.com/get-started) to run the specialists interactively.`,
+    `Ran \`dwic audit\` at the repo root on ${stamp}. Every finding above was computed by a static analyser; no LLM ran. To work through the findings with the specialists, add the free Design With Claude plugin: in Claude or Cowork from Claude's plugin directory; in Claude Code with ${PLUGIN_INSTALL_STEPS.map((s) => `\`${s}\``).join(", then ")}.`,
     "",
   ].join("\n");
 

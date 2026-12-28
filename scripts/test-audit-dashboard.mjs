@@ -90,7 +90,7 @@ process.env.NO_COLOR = "1";
   else pass("headline surfaces accessibility-specialist for fixture");
   if (/motion-designer/.test(out)) fail("headline shouldn't mention motion-designer when accessibility outranks it");
   else pass("headline picks ONE specialist (accessibility, not motion)");
-  if (!/In Claude Code, ask/.test(out)) fail("Claude Code prompt template missing");
+  if (!/In Claude, ask/.test(out)) fail("Claude prompt template missing");
   else pass("Claude Code prompt template surfaced");
 }
 
@@ -131,9 +131,10 @@ process.env.NO_COLOR = "1";
 {
   const withCta = renderDashboard(detected, inputs, results, { reportPath: null, showInstallCta: true, cwd: "/tmp/demo", drift: null });
   const withoutCta = renderDashboard(detected, inputs, results, { reportPath: null, showInstallCta: false, cwd: "/tmp/demo", drift: null });
-  if (!withCta.includes("dwic-audit setup --token")) fail("install CTA missing when enabled");
+  if (!withCta.includes("/plugin marketplace add imsaif/design-with-claude")) fail("install CTA missing when enabled");
+  if (withCta.includes("get-started")) fail("install CTA still points to the retired sign-up");
   else pass("install CTA shown when enabled");
-  if (withoutCta.includes("dwic-audit setup --token")) fail("install CTA leaked when disabled");
+  if (withoutCta.includes("/plugin marketplace add")) fail("install CTA leaked when disabled");
   else pass("install CTA hidden when disabled");
 }
 
