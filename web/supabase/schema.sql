@@ -63,3 +63,16 @@ begin
     return new_count;
 end;
 $$;
+
+-- Team pack requests from /teams (added 2026-12-28). Written only by the
+-- /api/team-requests route with the service_role key; RLS on with no policies,
+-- so the anon key can neither read nor write it.
+create table if not exists public.team_requests (
+    id uuid primary key default gen_random_uuid(),
+    email text not null,
+    team text,
+    rules text not null,
+    created_at timestamptz not null default now()
+);
+
+alter table public.team_requests enable row level security;

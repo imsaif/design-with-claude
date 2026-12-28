@@ -4050,6 +4050,20 @@ kbd {
   color: var(--text-tertiary);
 }
 
+.hb-teams {
+  margin: 1.5rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.hb-teams a {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 /* Live answer panel */
 .hb-demo {
   display: flex;

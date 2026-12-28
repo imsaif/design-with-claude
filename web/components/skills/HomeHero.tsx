@@ -82,6 +82,10 @@ export function HomeHero() {
               })}
             </time>
           </p>
+          <p className="hb-teams">
+            Using it at work?{" "}
+            <Link href="/teams">Get it set up for your team&apos;s rules</Link>
+          </p>
         </div>
       </section>
 
