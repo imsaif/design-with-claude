@@ -45,6 +45,7 @@ export function Nav() {
         <Link href="/how-it-works">How it works</Link>
         <Link href="/design-research">Design Research</Link>
         <Link href="/library">Free library</Link>
+        <Link href="/teams">For teams</Link>
       </div>
     </nav>
   );
