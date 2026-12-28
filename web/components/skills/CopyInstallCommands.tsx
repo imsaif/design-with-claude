@@ -3,7 +3,6 @@
 import { useCallback, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { trackInstall } from "@/lib/directory";
-import { markInstallStarted } from "@/lib/install-started";
 
 // The three commands that install the full plugin in Claude Code, from this
 // repo's own marketplace (the directory version leaves out the setup guides).
@@ -38,7 +37,6 @@ export function CopyInstallCommands({
       return; // Blocked by the browser: don't claim it was copied.
     }
     trackInstall("claude_code_install_copied");
-    markInstallStarted();
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   }, []);

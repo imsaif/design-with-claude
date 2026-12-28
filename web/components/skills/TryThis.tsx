@@ -3,7 +3,6 @@
 import { useCallback, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { trackInstall } from "@/lib/directory";
-import { useInstallStarted } from "@/lib/install-started";
 
 // Names the plugin on purpose: in Claude.ai the same request without the name
 // did not load it (tested 19 December 2026).
@@ -12,10 +11,8 @@ const REQUEST_START =
 const REQUEST_END = "need.";
 const FIRST_REQUEST = `${REQUEST_START} ${REQUEST_END}`;
 
-/** The first thing to say once the plugin is added. Click to copy. Shown only
- * after an install has started, so the first screen asks for one thing. */
+/** The first thing to say once the plugin is added. Click to copy. */
 export function TryThis() {
-  const started = useInstallStarted();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(async () => {
@@ -29,10 +26,8 @@ export function TryThis() {
     setTimeout(() => setCopied(false), 2500);
   }, []);
 
-  if (!started) return null;
-
   return (
-    <div className="hb-try hb-try-in">
+    <div className="hb-try">
       <p aria-live="polite">
         {copied ? "Copied, now paste it into Claude" : "Then try this"}
       </p>

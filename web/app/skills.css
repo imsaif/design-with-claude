@@ -5246,13 +5246,3 @@ kbd {
   font-size: 0.75rem;
   color: var(--text-tertiary);
 }
-
-/* "Then try this" rises in once an install has started */
-.hb-try-in {
-  animation: hb-rise 0.4s var(--ease-expo) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hb-try-in {
-    animation: none;
-  }
-}
