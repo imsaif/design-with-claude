@@ -5238,3 +5238,10 @@ kbd {
   .hb .hb-hero-text .hb-stats-asof { order: 7; }
   .hb .hb-hero-text .hb-teams { order: 8; }
 }
+
+/* Date line: small, right under the numbers, right-aligned */
+.hb .hb-hero-text .hb-stats-asof {
+  align-self: flex-end;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+}
