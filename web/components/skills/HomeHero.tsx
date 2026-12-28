@@ -61,7 +61,6 @@ export function HomeHero() {
         <div className="hb-hero-text">
           <h1 className="hb-title">{HERO_LINE}</h1>
           <div className="hb-note">
-            <p>Free and open source</p>
             <p className="hb-works">
               <ClaudeMark className="hb-works-mark" />
               <span>
