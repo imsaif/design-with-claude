@@ -5206,3 +5206,35 @@ kbd {
 .hb-view .hb-chat-body {
   flex: 1;
 }
+
+/* Hero grouped by proximity (2026-12-28): what it is (headline + line),
+   then the action (buttons + where it works), then the next step in its own box. */
+@media (min-width: 961px) {
+  .hb .hb-hero-text .hb-title { order: 1; }
+  .hb .hb-hero-text .hb-sub {
+    order: 2;
+    margin-top: 1.25rem;
+  }
+  .hb .hb-hero-text .hb-cta {
+    order: 3;
+    margin-top: 2.75rem;
+  }
+  .hb .hb-hero-text .hb-note {
+    order: 4;
+    margin-top: 0.875rem;
+  }
+  .hb .hb-hero-text .hb-try {
+    order: 5;
+    margin-top: 2.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border-secondary);
+    border-radius: var(--radius);
+    background: var(--background-grain);
+  }
+  .hb .hb-hero-text .hb-stats {
+    order: 6;
+    margin-top: 2.75rem;
+  }
+  .hb .hb-hero-text .hb-stats-asof { order: 7; }
+  .hb .hb-hero-text .hb-teams { order: 8; }
+}
