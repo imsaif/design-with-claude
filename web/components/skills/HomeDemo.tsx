@@ -46,7 +46,7 @@ export function HomeDemo() {
 
   return (
     <div className="hb-chat">
-      <div hidden={view !== "answer"}>
+      <div className="hb-view" data-off={view !== "answer" || undefined} inert={view !== "answer"}>
         <div className="hb-chat-head">
           <p className="hb-chat-caption">A real answer from the plugin, in Claude</p>
           <button type="button" className="hb-replay" onClick={() => setRun((n) => n + 1)}>
@@ -87,13 +87,13 @@ export function HomeDemo() {
         </p>
       </div>
 
-      <div hidden={view !== "team"} className="hb-team">
+      <div className="hb-view hb-team" data-off={view !== "team" || undefined} inert={view !== "team"}>
         <div className="hb-chat-head">
           <button type="button" className="hb-back" onClick={backToAnswer}>
             ← Back to the answer
           </button>
         </div>
-        <div className="hb-team-body">
+        <div className="hb-team-body" style={{ flex: 1 }}>
           <h2 className="hb-team-title">Set Claude up for your team</h2>
           <p className="hb-team-lede">
             Tell us your team&apos;s design rules. We&apos;ll make a pack by hand that sets Claude

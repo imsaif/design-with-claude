@@ -32,6 +32,28 @@ const SPECIALISTS = [
   },
 ];
 
+// Three strongest pieces from /design-research.
+const RESEARCH = [
+  {
+    href: "/design-research/ai-generated-frontends",
+    art: "accessibility" as const,
+    title: "The accessibility of AI-generated UI",
+    hook: "We audited 123 frontends built by AI tools. 74% would fail a basic quality check.",
+  },
+  {
+    href: "/design-research/calcom-accessibility-audit",
+    art: "drift" as const,
+    title: "Accessibility audit of Cal.com's open-source code",
+    hook: "Every finding checked by hand, including the serious one the tool missed.",
+  },
+  {
+    href: "/design-research/building-empathy-in-the-terminal",
+    art: "empathy" as const,
+    title: "Building empathy in the terminal",
+    hook: "How dwic questions your assumptions about people without inventing users.",
+  },
+];
+
 export function HomeHero() {
   return (
     <div className="hb">
@@ -61,6 +83,8 @@ export function HomeHero() {
               icon
             />
           </div>
+
+          <TryThis />
 
           <dl className="hb-stats" aria-label="Usage">
             {USAGE.map(({ value, label }) => (
@@ -115,23 +139,24 @@ export function HomeHero() {
             </article>
           ))}
         </div>
-        <div className="hb-more">
-          <TryThis />
-          <Link
-            href="/design-research/building-empathy-in-the-terminal"
-            className="hb-read"
-          >
-            <span className="hb-read-thumb" aria-hidden="true">
-              <StudyArt kind="empathy" />
-            </span>
-            <span className="hb-read-body">
-              <span className="hb-read-meta">Design research</span>
-              <span className="hb-read-title">
-                Building empathy in the terminal
+      </section>
+
+      <section className="hb-research" aria-labelledby="hb-research-title">
+        <div className="hb-research-head">
+          <h2 id="hb-research-title">Research</h2>
+          <Link href="/design-research">See all research</Link>
+        </div>
+        <div className="hb-research-cards">
+          {RESEARCH.map(({ href, art, title, hook }) => (
+            <Link key={href} href={href} className="hb-rcard">
+              <span className="hb-rcard-art" aria-hidden="true">
+                <StudyArt kind={art} />
               </span>
-              <span className="hb-read-link">Read the study</span>
-            </span>
-          </Link>
+              <span className="hb-rcard-title">{title}</span>
+              <span className="hb-rcard-hook">{hook}</span>
+              <span className="hb-rcard-link">Read the study</span>
+            </Link>
+          ))}
         </div>
       </section>
     </div>
