@@ -62,8 +62,6 @@ export function HomeHero() {
             />
           </div>
 
-          <TryThis />
-
           <dl className="hb-stats" aria-label="Usage">
             {USAGE.map(({ value, label }) => (
               <div key={label} className="hb-stat">
@@ -89,6 +87,12 @@ export function HomeHero() {
         </div>
       </section>
 
+      {/* Right of the hero on laptops and up; hidden on smaller screens */}
+      <div className="hb-demo">
+        <HomeDemo />
+      </div>
+
+      {/* Below the first screen */}
       <section
         className="hb-specialists"
         aria-labelledby="hb-specialists-title"
@@ -101,6 +105,7 @@ export function HomeHero() {
             you.
           </p>
           <Link href="/library">See every specialist</Link>
+          <TryThis />
         </div>
         <div className="hb-cards">
           {SPECIALISTS.map(({ command, ask, answer }) => (
@@ -127,11 +132,6 @@ export function HomeHero() {
           </span>
         </Link>
       </section>
-
-      {/* After the specialists in the markup too, so keyboard order matches the columns */}
-      <div className="hb-demo">
-        <HomeDemo />
-      </div>
     </div>
   );
 }

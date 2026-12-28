@@ -4104,109 +4104,39 @@ kbd {
   margin: 0;
 }
 
-/* Demo panel tabs: "See an answer" | "Set up for your team" */
-.hb-tabs {
-  display: inline-flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: var(--radius-pill);
-  background: var(--background-grain);
-}
-
-.hb-tab {
-  min-height: 2.25rem;
-  padding: 0.375rem 0.875rem;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  font: inherit;
-  font-size: 0.875rem;
-  white-space: nowrap;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.hb-tab[aria-selected="true"] {
-  background: var(--surface-primary);
-  color: var(--text-primary);
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(22, 32, 54, 0.12);
-}
-
-.hb-tab:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
 .hb-chat-caption {
   margin: 0;
-  padding: 1rem 1.5rem 0;
   font-size: 0.8125rem;
   color: var(--text-tertiary);
 }
 
-/* Work offer: a light strip across the bottom of the answer card. Light, not
-   navy, so it stays second to "Add to Claude". Rises in after the answer lands (~6.6s). */
+/* Team line under the answer: one row, rises in after the answer lands (~6.6s) */
 .hb-offer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
-  padding: 1rem 1.5rem;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0.875rem 1.5rem;
   border-top: 1px solid var(--border-primary);
   background: var(--background-grain);
+  font-size: 0.9375rem;
+  color: var(--text-primary);
   animation: hb-rise 0.4s var(--ease-expo) 6.9s both;
 }
 
-.hb-offer-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
-
-.hb-offer-text b {
-  font-size: 0.9375rem;
-  color: var(--text-primary);
-}
-
-.hb-offer-btn {
-  flex: none;
-  min-height: 2.75rem;
-  padding: 0.5rem 1.125rem;
-  border: 1.5px solid var(--text-primary);
-  border-radius: var(--radius-pill);
-  background: var(--surface-primary);
-  font: inherit;
-  font-size: 0.9375rem;
+.hb-offer a {
   font-weight: 600;
   color: var(--text-primary);
-  cursor: pointer;
-  transition: background 150ms ease;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.hb-offer-btn:hover {
-  background: var(--background-grain);
-}
-
-.hb-offer-btn:focus-visible {
+.hb-offer a:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
-}
-
-.hb-team {
-  padding: 1.5rem;
-}
-
-.hb-team-lede {
-  margin: 0 0 1.25rem;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
+  border-radius: 2px;
 }
 
 .hb-ask {
@@ -4433,9 +4363,6 @@ kbd {
   .hb-stream,
   .hb-offer {
     animation: none;
-  }
-  .hb-offer-btn {
-    transition: none;
   }
   .hb-works-name::after {
     animation: none;
@@ -4990,4 +4917,117 @@ kbd {
 /* Facts line sits with the headline, so it stays close to it */
 .hb .hb-hero-text .hb-note {
   margin-top: 1.25rem;
+}
+
+/* S1 (2026-12-28): two columns on laptops and up. Hero left, live answer right,
+   on one screen; specialists, the first request and the research link below. */
+@media (min-width: 961px) {
+  .hb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "hero demo"
+      "spec spec";
+    grid-template-rows: minmax(calc(100svh - 4rem - 1px), auto) auto;
+    min-height: 0;
+  }
+  .hb-hero-text {
+    grid-area: hero;
+    padding: clamp(2rem, 6vh, 5rem) clamp(2rem, 5vw, 5rem);
+  }
+  .hb-demo {
+    grid-area: demo;
+    justify-content: center;
+    padding: clamp(2rem, 6vh, 5rem) clamp(2rem, 4vw, 4rem);
+  }
+  .hb-chat {
+    max-width: 36rem;
+  }
+  .hb-title {
+    font-size: clamp(2.75rem, min(4.4vw, 8vh), 4rem);
+    line-height: 1.04;
+  }
+  .hb-sub {
+    max-width: 34rem;
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+  .hb-note {
+    font-size: 0.9375rem;
+  }
+  .hb .install-btn {
+    min-height: 3.25rem;
+    padding: 0.75rem 1.75rem;
+    font-size: 1.0625rem;
+  }
+  .hb-stat dd {
+    font-size: clamp(1.5rem, 2vw, 1.875rem);
+  }
+  .hb-stat dt {
+    font-size: 0.875rem;
+  }
+  .hb-chat-body {
+    font-size: 0.9375rem;
+  }
+
+  /* Below the fold: heading column, then three cards in a row */
+  .hb-specialists {
+    grid-area: spec;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    border-top: 1px solid var(--border-secondary);
+    border-left: 0;
+  }
+  .hb-specialists-head {
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 4rem clamp(2rem, 5vw, 5rem);
+  }
+  .hb-specialists-head h2 {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    font-weight: 700;
+  }
+  .hb-brief,
+  .hb-specialists-head a {
+    font-size: 0.9375rem;
+  }
+  .hb-specialists-head .hb-try {
+    margin-top: 1.5rem;
+  }
+  .hb-cards {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 0;
+    border-bottom: 0;
+  }
+  .hb-card,
+  .hb-card:first-child {
+    justify-content: flex-start;
+    gap: 0.625rem;
+    padding: 4rem clamp(1.5rem, 2.5vw, 2.5rem);
+    border-left: 1px solid var(--border-secondary);
+  }
+  .hb-card + .hb-card {
+    border-top: 0;
+  }
+  .hb-card h3 {
+    font-size: 1.125rem;
+  }
+  .hb-card p {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+  .hb-read {
+    grid-column: 1 / -1;
+    margin: 0 clamp(2rem, 5vw, 5rem) 4rem;
+    max-width: 32rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .hb-specialists-head .hb-try {
+    flex-basis: 100%;
+    order: 4;
+  }
 }
