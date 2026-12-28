@@ -4970,43 +4970,55 @@ kbd {
     font-size: 0.9375rem;
   }
 
-  /* Below the fold: heading column, then three cards in a row */
+  /* Below the fold: heading row, a short row of three cards, then the
+     first request and the research link side by side */
   .hb-specialists {
     grid-area: spec;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    display: block;
     border-top: 1px solid var(--border-secondary);
     border-left: 0;
   }
   .hb-specialists-head {
-    justify-content: flex-start;
-    gap: 0.75rem;
-    padding: 4rem clamp(2rem, 5vw, 5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.5rem 2rem;
+    padding: 4.5rem clamp(2rem, 5vw, 5rem) 2.5rem;
   }
   .hb-specialists-head h2 {
-    font-size: clamp(1.5rem, 2vw, 2rem);
+    font-size: clamp(1.75rem, 2.4vw, 2.25rem);
     font-weight: 700;
   }
-  .hb-brief,
-  .hb-specialists-head a {
-    font-size: 0.9375rem;
+  .hb-brief {
+    grid-column: 1;
+    font-size: 1rem;
   }
-  .hb-specialists-head .hb-try {
-    margin-top: 1.5rem;
+  .hb-specialists-head a {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    font-size: 1rem;
   }
   .hb-cards {
-    grid-column: 2;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 0;
-    border-bottom: 0;
+    margin: 0 clamp(2rem, 5vw, 5rem);
+    border-top: 1px solid var(--border-secondary);
+    border-bottom: 1px solid var(--border-secondary);
   }
   .hb-card,
   .hb-card:first-child {
     justify-content: flex-start;
     gap: 0.625rem;
-    padding: 4rem clamp(1.5rem, 2.5vw, 2.5rem);
+    padding: 2.25rem 2rem;
     border-left: 1px solid var(--border-secondary);
+  }
+  .hb-card:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .hb-card:last-child {
+    padding-right: 0;
   }
   .hb-card + .hb-card {
     border-top: 0;
@@ -5018,16 +5030,42 @@ kbd {
     font-size: 0.9375rem;
     color: var(--text-secondary);
   }
-  .hb-read {
-    grid-column: 1 / -1;
-    margin: 0 clamp(2rem, 5vw, 5rem) 4rem;
-    max-width: 32rem;
+  .hb-more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: 2.5rem clamp(2rem, 5vw, 5rem) 4.5rem;
+  }
+  .hb-more .hb-try {
+    margin: 0;
+    max-width: 30rem;
+  }
+  .hb-more .hb-read {
+    flex: 0 1 28rem;
   }
 }
 
+.hb-more .hb-read {
+  margin: 0;
+}
+
 @media (max-width: 960px) {
-  .hb-specialists-head .hb-try {
-    flex-basis: 100%;
-    order: 4;
+  .hb-more {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2rem;
+    padding: 2.5rem clamp(1.5rem, 4.5vw, 4rem) 3.5rem;
   }
+}
+
+/* Command chips: readable size everywhere (were 11px on laptops). Light, so
+   "Add to Claude" stays the only dark shape. */
+.hb .hb-chip,
+.hb .hb-card .hb-chip,
+.hb .hb-brief .hb-chip {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }

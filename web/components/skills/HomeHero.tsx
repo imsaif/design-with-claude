@@ -105,7 +105,6 @@ export function HomeHero() {
             you.
           </p>
           <Link href="/library">See every specialist</Link>
-          <TryThis />
         </div>
         <div className="hb-cards">
           {SPECIALISTS.map(({ command, ask, answer }) => (
@@ -116,21 +115,24 @@ export function HomeHero() {
             </article>
           ))}
         </div>
-        <Link
-          href="/design-research/building-empathy-in-the-terminal"
-          className="hb-read"
-        >
-          <span className="hb-read-thumb" aria-hidden="true">
-            <StudyArt kind="empathy" />
-          </span>
-          <span className="hb-read-body">
-            <span className="hb-read-meta">Design research</span>
-            <span className="hb-read-title">
-              Building empathy in the terminal
+        <div className="hb-more">
+          <TryThis />
+          <Link
+            href="/design-research/building-empathy-in-the-terminal"
+            className="hb-read"
+          >
+            <span className="hb-read-thumb" aria-hidden="true">
+              <StudyArt kind="empathy" />
             </span>
-            <span className="hb-read-link">Read the study</span>
-          </span>
-        </Link>
+            <span className="hb-read-body">
+              <span className="hb-read-meta">Design research</span>
+              <span className="hb-read-title">
+                Building empathy in the terminal
+              </span>
+              <span className="hb-read-link">Read the study</span>
+            </span>
+          </Link>
+        </div>
       </section>
     </div>
   );
