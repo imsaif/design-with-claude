@@ -23,7 +23,7 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
  * - paid MCP: src/api-client.ts EventPayload sends toolName, input, output, project.
  * - website: Microsoft Clarity, loaded in web/app/layout.tsx when its project ID is set;
  *   install-button events in web/lib/directory.ts. (Corrected 2026-12-16: this page said "no analytics".)
- * - team pack form: web/app/api/team-requests/route.ts → Supabase team_requests (email, team, rules). Added 2026-12-28.
+ * - team pack form: web/app/api/team-requests/route.ts → Supabase team_requests (email, team, rules), alert copy via Resend (web/lib/dwic/team-alert.ts). Added 2026-12-28.
  * If any of these change, change this page in the same commit.
  */
 export default function PrivacyPage() {
@@ -101,7 +101,7 @@ export default function PrivacyPage() {
           <h2 className={styles.sectionHead}>The team pack form</h2>
           <p className={styles.caption}>
             If you request a team pack on <Link href="/teams">/teams</Link>, we store your email, team name if you give
-            one, and what you write about your rules, in our database on Supabase. We use them only to make your pack and
+            one, and what you write about your rules, in our database on Supabase, and email a copy to ourselves through Resend. We use them only to make your pack and
             write to you about it. We don&apos;t add you to a newsletter or share them. To have them deleted, reply to
             our email and say so.
           </p>

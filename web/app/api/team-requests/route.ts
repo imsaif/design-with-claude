@@ -1,4 +1,5 @@
 import { getSupabase } from "@/lib/dwic/supabase";
+import { sendTeamAlert } from "@/lib/dwic/team-alert";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,8 +11,8 @@ function clean(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 }
 
-// Saves one request for a hand-made team pack. No email is sent from here:
-// Imran reads the table and replies by hand.
+// Saves one request for a hand-made team pack, then emails Imran an alert
+// (skipped when the Resend settings are missing). The requester gets no email.
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
   try {
@@ -46,5 +47,6 @@ export async function POST(req: Request) {
     console.error("[team-requests] insert failed:", error.message);
     return Response.json({ ok: false, error: "unavailable" }, { status: 503 });
   }
+  await sendTeamAlert({ email, team, rules });
   return Response.json({ ok: true });
 }
