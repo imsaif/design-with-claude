@@ -106,7 +106,7 @@ export function HomeDemo() {
       <div className="hb-view hb-team" data-off={view !== "team" || undefined} inert={view !== "team"}>
         <div className="hb-chat-head">
           <button type="button" className="hb-back" onClick={backToAnswer}>
-            ← Back to the answer
+            ← Back to the review
           </button>
         </div>
         <div className="hb-team-body" style={{ flex: 1 }}>
