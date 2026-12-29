@@ -50,7 +50,7 @@ export function HomeDemo() {
     <div className="hb-chat">
       <div className="hb-view" data-off={view !== "answer" || undefined} inert={view !== "answer"}>
         <div className="hb-chat-head">
-          <p className="hb-chat-caption">Shortened from a real portfolio review, names removed</p>
+          <p className="hb-chat-caption">A real designer&apos;s review in Claude, shortened, names removed</p>
           <button type="button" className="hb-replay" onClick={() => setRun((n) => n + 1)}>
             <ArrowPathIcon aria-hidden="true" />
             Replay
