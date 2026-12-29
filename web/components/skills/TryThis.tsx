@@ -6,9 +6,11 @@ import { trackInstall } from "@/lib/directory";
 
 // Names the plugin on purpose: in Claude.ai the same request without the name
 // did not load it (tested 19 December 2026).
-const REQUEST_START =
-  "Use Design with Claude to review a screen I'm working on. Ask me for what you";
-const REQUEST_END = "need.";
+// Short enough for one line on desktop. Tested 29 Dec 2026 in Claude Code with the
+// plugin: this asked which screen 3 of 3 times; "...review a screen I'm working on."
+// alone reviewed the nearest file without asking 2 of 2 times.
+const REQUEST_START = "Use Design with Claude. Ask me which screen to";
+const REQUEST_END = "review.";
 const FIRST_REQUEST = `${REQUEST_START} ${REQUEST_END}`;
 
 /** The first thing to say once the plugin is added. Click to copy. */

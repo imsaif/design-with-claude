@@ -20,7 +20,7 @@ export function AddToClaude() {
       className="install-btn"
       onClick={() => trackInstall("add_to_claude_clicked")}
     >
-      Add to Claude
+      Add to Claude, free
       <ArrowUpRightIcon aria-hidden="true" />
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
