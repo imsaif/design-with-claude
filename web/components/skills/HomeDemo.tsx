@@ -7,16 +7,17 @@ import { ArrowPathIcon } from "@heroicons/react/24/outline";
 import { TeamRequestForm } from "@/components/teams/TeamRequestForm";
 import { ClaudeMark } from "./ClaudeMark";
 
-// Shortened from a real /design-critic answer in Claude.ai (18 Dec 2026).
+// Shortened from a real /design-critic review of a client's shop in Claude.ai with a
+// browser (interview, 28 Dec 2026). Shop and brand names removed on purpose.
 const CRITIQUE = [
-  { label: "Blocking: the grey button.", rest: "It reads as disabled." },
+  { label: "Blocking: 5.0 stars, zero reviews.", rest: "The rating has nothing behind it." },
   {
-    label: "Blocking: placeholders as labels.",
-    rest: "They vanish as people type.",
+    label: "Blocking: \u201c100% Organic\u201d, no certificate.",
+    rest: "Nothing on the site backs the claim.",
   },
   {
-    label: "Significant: password rules appear only after a failure.",
-    rest: "",
+    label: "Significant: the cart asks for a login.",
+    rest: "Checkout itself doesn\u2019t need one.",
   },
 ];
 
@@ -48,7 +49,7 @@ export function HomeDemo() {
     <div className="hb-chat">
       <div className="hb-view" data-off={view !== "answer" || undefined} inert={view !== "answer"}>
         <div className="hb-chat-head">
-          <p className="hb-chat-caption">A real answer from the plugin, in Claude</p>
+          <p className="hb-chat-caption">Shortened from a real client review, names removed</p>
           <button type="button" className="hb-replay" onClick={() => setRun((n) => n + 1)}>
             <ArrowPathIcon aria-hidden="true" />
             Replay
@@ -57,12 +58,12 @@ export function HomeDemo() {
         <div className="hb-chat-body" key={run}>
           <p className="hb-ask">
             <span className="hb-type">
-              <code>/design-critic</code> Be honest, is this signup screen any good?
+              <code>/design-critic</code> Review my client&apos;s shop.
             </span>
           </p>
           <p className="hb-status">
             <ClaudeMark className="hb-status-mark" />
-            Preparing a critique from the described design
+            Opened the live shop in the browser: 11 pages, desktop only
           </p>
           <p className="hb-stream hb-d0">Ranked worst first:</p>
           <ol className="hb-list">
@@ -78,6 +79,12 @@ export function HomeDemo() {
               </li>
             ))}
           </ol>
+          <p className="hb-stream hb-d4 hb-note-line">
+            <b>Not checked:</b> mobile. The browser disconnected.
+          </p>
+          <p className="hb-stream hb-d5 hb-note-line">
+            <b>Your call:</b> keep the organic claim, or take it down?
+          </p>
         </div>
         <p className="hb-offer">
           <b>Using it at work?</b>
