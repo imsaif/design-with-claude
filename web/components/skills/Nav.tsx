@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DwicIcon from "@/components/DwicIcon";
+import { NavMenu } from "./NavMenu";
 
 export function Nav() {
   return (
@@ -47,6 +48,7 @@ export function Nav() {
         <Link href="/library">Free library</Link>
         <Link href="/teams">For teams</Link>
       </div>
+      <NavMenu />
     </nav>
   );
 }

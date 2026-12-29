@@ -5455,3 +5455,65 @@ kbd {
 .hb .hb-view:not(.hb-team) .hb-chat-body { line-height: 1.7; }
 .hb .hb-view:not(.hb-team) .hb-chat-body li { padding-block: 0.875rem; }
 .hb .hb-view:not(.hb-team) .hb-chat-body .hb-note-line { margin-top: 1rem; }
+
+/* Phone menu (2026-12-29): before this, phones had no way to reach the nav
+   links. Hidden above 640px, where the inline links show. */
+.skills-nav-menu {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .skills-nav-menu {
+    display: block;
+  }
+  /* The repo link moves into the menu on phones to make room for the button. */
+  .skills-nav-brand .skills-nav-github {
+    display: none;
+  }
+  .skills-nav-menu-button {
+    min-height: 40px;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-primary);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .skills-nav-menu-button:focus-visible,
+  .skills-nav-menu-panel a:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+  .skills-nav-menu-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-bottom: 1px solid var(--border-divider);
+    box-shadow: 0 12px 24px -16px rgba(22, 32, 54, 0.25);
+  }
+  .skills-nav-menu-panel[hidden] {
+    display: none;
+  }
+  .skills-nav-menu-panel ul {
+    margin: 0;
+    padding: 0.5rem 0;
+    list-style: none;
+  }
+  .skills-nav-menu-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 1.25rem;
+    font-size: 1.0625rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .skills-nav-menu-panel a[aria-current="page"] {
+    font-weight: 700;
+  }
+}
