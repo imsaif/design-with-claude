@@ -8,6 +8,7 @@ import { ClaudeMark } from "./ClaudeMark";
 import { HomeDemo } from "./HomeDemo";
 import { CopyInstallCommands } from "./CopyInstallCommands";
 import { TryThis } from "./TryThis";
+import LineWaves from "@/components/backgrounds/LineWaves";
 
 // Home only. HERO_SUB stays the shared line for the library, search and link previews.
 const HOME_SUB =
@@ -115,6 +116,21 @@ export function HomeHero() {
 
       {/* Right of the hero on laptops and up; hidden on smaller screens */}
       <div className="hb-demo">
+        {/* Navy-only line field behind the answer, in place of the flat grey */}
+        <div className="hb-demo-bg" aria-hidden="true">
+          <LineWaves
+            color1="#162036"
+            color2="#162036"
+            color3="#20294c"
+            lightMode
+            opacity={0.32}
+            speed={0.2}
+            lineCount={64}
+            glow={0.3}
+            enableMouseInteraction={false}
+            clickRipple={false}
+          />
+        </div>
         <HomeDemo />
       </div>
 

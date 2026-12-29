@@ -4074,7 +4074,20 @@ kbd {
   min-width: 0;
   padding: clamp(1.5rem, 4.5vw, 4rem);
   border-left: 1px solid var(--border-secondary);
-  background: var(--background-grain);
+  background: #fff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hb-demo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hb-demo > .hb-chat {
+  position: relative;
 }
 
 .hb-chat {
