@@ -4110,7 +4110,7 @@ kbd {
   color: var(--text-tertiary);
 }
 
-/* Team line under the answer: one row, rises in after the answer lands (~8.1s) */
+/* Team line under the answer: one row, rises in after the answer lands (~8.7s) */
 .hb-offer {
   display: flex;
   flex-wrap: wrap;
@@ -4123,7 +4123,7 @@ kbd {
   background: var(--background-grain);
   font-size: 0.9375rem;
   color: var(--text-primary);
-  animation: hb-rise 0.4s var(--ease-expo) 8.2s both;
+  animation: hb-rise 0.4s var(--ease-expo) 8.8s both;
 }
 
 .hb-offer a {
@@ -4156,7 +4156,7 @@ kbd {
 
 .hb-type {
   display: inline-block;
-  animation: hb-reveal 1.2s steps(38, end) 0.6s both;
+  animation: hb-reveal 1.2s steps(44, end) 0.6s both;
 }
 
 .hb-status {
@@ -4216,6 +4216,25 @@ kbd {
 .hb-d3 { animation-delay: 5.9s; }
 .hb-d4 { animation-delay: 6.65s; }
 .hb-d5 { animation-delay: 7.4s; }
+
+.hb-d6 { animation-delay: 8s; }
+
+.hb-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.hb-choices span {
+  margin-right: 0.375rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
 
 .hb-note-line b {
   color: var(--text-primary);
@@ -5251,4 +5270,21 @@ kbd {
   margin-top: 0.125rem;
   font-size: 0.75rem;
   color: var(--text-tertiary);
+}
+
+/* Type hierarchy (dwc typography check, 29 Dec 2026): headline leads by size and
+   tight tracking like the portfolio (only 400/500/700 are loaded); stat numbers step down so they stop
+   competing with it. */
+@media (min-width: 961px) {
+  .hb .hb-hero-text .hb-title {
+    font-size: clamp(2.75rem, min(4.8vw, 8vh), 4.5rem); /* 4.8vw keeps "A product designer" on one line */
+    line-height: 1.1;
+    letter-spacing: -0.045em; /* matches the portfolio headline */
+  }
+  .hb .hb-hero-text .hb-sub {
+    font-size: 1.25rem; /* the brand's 20px lead, at every desktop size */
+  }
+  .hb .hb-stats .hb-stat dd {
+    font-size: clamp(1.25rem, 2.6vh, 1.5rem);
+  }
 }

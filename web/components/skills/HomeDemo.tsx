@@ -7,19 +7,20 @@ import { ArrowPathIcon } from "@heroicons/react/24/outline";
 import { TeamRequestForm } from "@/components/teams/TeamRequestForm";
 import { ClaudeMark } from "./ClaudeMark";
 
-// Shortened from a real /design-critic review of a client's shop in Claude.ai with a
-// browser (interview, 28 Dec 2026). Shop and brand names removed on purpose.
+// Shortened from a real /design-critic review of a designer's own studio site, run in
+// the Claude desktop app with a browser (interview, 28 Dec 2026). Names removed on
+// purpose. The choices are plain lines: the desktop app shows them as cards, Claude.ai
+// as text, so the demo promises only the text.
 const CRITIQUE = [
-  { label: "Blocking: 5.0 stars, zero reviews.", rest: "The rating has nothing behind it." },
   {
-    label: "Blocking: \u201c100% Organic\u201d, no certificate.",
-    rest: "Nothing on the site backs the claim.",
+    label: "Blocking: the proof contradicts itself.",
+    rest: "A case study says Next.js; the site runs WordPress.",
   },
-  {
-    label: "Significant: the cart asks for a login.",
-    rest: "Checkout itself doesn\u2019t need one.",
-  },
+  { label: "Blocking: the contact email is misspelt.", rest: "Enquiries may never arrive." },
+  { label: "Significant: white on orange, 3.2:1.", rest: "Text needs 4.5:1." },
 ];
+
+const CHOICES = ["Pause and fix (recommended)", "Fix the email first", "Keep it live"];
 
 /**
  * The home page's live answer. Replay remounts the answer body so the CSS
@@ -49,7 +50,7 @@ export function HomeDemo() {
     <div className="hb-chat">
       <div className="hb-view" data-off={view !== "answer" || undefined} inert={view !== "answer"}>
         <div className="hb-chat-head">
-          <p className="hb-chat-caption">Shortened from a real client review, names removed</p>
+          <p className="hb-chat-caption">Shortened from a real portfolio review, names removed</p>
           <button type="button" className="hb-replay" onClick={() => setRun((n) => n + 1)}>
             <ArrowPathIcon aria-hidden="true" />
             Replay
@@ -58,12 +59,12 @@ export function HomeDemo() {
         <div className="hb-chat-body" key={run}>
           <p className="hb-ask">
             <span className="hb-type">
-              <code>/design-critic</code> Review my client&apos;s shop.
+              <code>/design-critic</code> Here&apos;s my studio&apos;s site. Help me.
             </span>
           </p>
           <p className="hb-status">
             <ClaudeMark className="hb-status-mark" />
-            Opened the live shop in the browser: 11 pages, desktop only
+            Opened the live site in the browser, desktop and mobile
           </p>
           <p className="hb-stream hb-d0">Ranked worst first:</p>
           <ol className="hb-list">
@@ -80,11 +81,19 @@ export function HomeDemo() {
             ))}
           </ol>
           <p className="hb-stream hb-d4 hb-note-line">
-            <b>Not checked:</b> mobile. The browser disconnected.
+            <b>Not checked:</b> the contact form and load speed.
           </p>
           <p className="hb-stream hb-d5 hb-note-line">
-            <b>Your call:</b> keep the organic claim, or take it down?
+            <b>Your call:</b> keep sending prospects to the site, or pause until it&apos;s fixed?
           </p>
+          <ol className="hb-stream hb-d6 hb-choices">
+            {CHOICES.map((c, i) => (
+              <li key={c}>
+                <span aria-hidden="true">{"ABC"[i]}</span>
+                {c}
+              </li>
+            ))}
+          </ol>
         </div>
         <p className="hb-offer">
           <b>Using it at work?</b>
