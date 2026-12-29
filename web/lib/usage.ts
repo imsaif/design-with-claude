@@ -7,5 +7,5 @@ export const USAGE = [
   { value: "1,778", label: "Installs" },
   { value: "619", label: "Active users" },
   { value: "34%", label: "7-day retention" },
-  { value: "500+", label: "Organizations worldwide" },
+  { value: "500+", label: "Organisations worldwide" },
 ] as const;
