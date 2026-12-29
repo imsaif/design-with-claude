@@ -4086,6 +4086,15 @@ kbd {
   z-index: -1;
 }
 
+.hb-demo-bg > div {
+  height: 100%;
+}
+
+/* Glyphs take this colour; quiet so the answer stays the focus */
+.hb-glyph {
+  color: var(--text-tertiary);
+}
+
 .hb-demo > .hb-chat {
   position: relative;
 }
@@ -4970,9 +4979,9 @@ kbd {
       "hero demo"
       "spec spec"
       "res res";
-    /* First screen stops ~7rem short of the window so the next heading peeks in:
+    /* First screen stops ~1.5rem short of the window so the next section just peeks in:
        a cut-off edge says "there's more" better than an arrow. */
-    grid-template-rows: minmax(calc(100svh - 4rem - 7rem), auto) auto auto;
+    grid-template-rows: minmax(calc(100svh - 4rem - 1.5rem), auto) auto auto; /* next section peeks ~24px */
     min-height: 0;
   }
   .hb-hero-text {
@@ -5132,7 +5141,22 @@ kbd {
 .hb-research {
   grid-area: res;
   padding: 4rem clamp(1.5rem, 5vw, 5rem) 4.5rem;
-  background: var(--background-grain);
+  background: #fff;
+  border-top: 1px solid var(--border-secondary);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Same glyph field as behind the demo */
+.hb-research-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hb-research-bg > div {
+  height: 100%;
 }
 
 .hb-research-head {
@@ -5298,14 +5322,14 @@ kbd {
     letter-spacing: -0.045em; /* matches the portfolio headline */
   }
   .hb .hb-hero-text .hb-sub {
-    font-size: 1.25rem; /* the brand's 20px lead, at every desktop size */
+    font-size: 1.125rem; /* the brand's 20px lead, at every desktop size */
   }
   .hb .hb-hero-text .hb-try {
     max-width: none;
     width: fit-content; /* hugs the one-line request instead of a fixed 30rem */
   }
   .hb .hb-stats .hb-stat dd {
-    font-size: clamp(1.25rem, 2.6vh, 1.5rem);
+    font-size: 1.25rem;
   }
 }
 
@@ -5319,3 +5343,115 @@ kbd {
     display: none;
   }
 }
+
+/* Headline words rise from behind a mask, once, on load */
+.hb-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em; /* keeps descenders (g, p) inside the mask */
+  margin-bottom: -0.08em;
+}
+
+.hb-word > span {
+  display: inline-block;
+  animation: hb-word-rise 0.7s var(--ease-expo) both;
+}
+
+@keyframes hb-word-rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-word > span { animation: none; }
+}
+
+/* Product name in the headline: each name rolls up in, then out; the last stays */
+.hb-cycle {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.hb-cycle > span {
+  grid-area: 1 / 1;
+  transform: translateY(105%);
+}
+
+.hb-cycle-pass {
+  animation: hb-word-rise 0.45s var(--ease-expo) both, hb-word-leave 0.45s var(--ease-expo) forwards;
+}
+
+.hb-cycle-last {
+  animation: hb-word-rise 0.55s var(--ease-expo) both;
+}
+
+@keyframes hb-word-leave {
+  from { transform: none; }
+  to { transform: translateY(-105%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-cycle > span { animation: none; }
+  .hb-cycle > .hb-cycle-pass { visibility: hidden; }
+  .hb-cycle > .hb-cycle-last { transform: none; }
+}
+
+.hb-works b {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Demo side: plain navy, no background effect */
+.hb .hb-demo {
+  background: var(--navy, #162036);
+}
+
+/* Hero left column: more air between lines and groups; stats pushed lower */
+@media (min-width: 961px) {
+  .hb .hb-hero-text .hb-sub { line-height: 1.75; margin-top: clamp(1.5rem, 3vh, 2.25rem); }
+  .hb .hb-hero-text .hb-cta { margin-top: clamp(2.25rem, 4.5vh, 3.5rem); }
+  .hb .hb-hero-text .hb-try { margin-top: clamp(2rem, 4vh, 3rem); }
+  .hb .hb-hero-text .hb-try p { line-height: 1.7; }
+  .hb .hb-hero-text .hb-stats { margin-top: clamp(2rem, 5.5vh, 5.5rem); }
+  /* Height-aware padding so the stats fit and the next section peeks in */
+  .hb .hb-hero-text { padding-block: clamp(2rem, 5.5vh, 6.5rem) clamp(1.5rem, 4vh, 4rem); }
+  .hb .hb-hero-text .hb-stat { line-height: 1.6; }
+}
+
+/* Ask a specialist: only the heading box is navy (2026-12-29); cards stay white.
+   Secondary text at 75% white (about 10:1 on navy). */
+.hb .hb-specialists-head {
+  background: var(--navy, #162036);
+}
+.hb .hb-specialists-head h2,
+.hb .hb-specialists-head a {
+  color: #fff;
+}
+.hb .hb-specialists-head .hb-brief {
+  color: rgba(255, 255, 255, 0.75);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.hb .hb-specialists-head .hb-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.hb .hb-specialists-head a:focus-visible {
+  outline-color: #fff;
+}
+
+/* Less space above and below the demo card on shorter laptop screens, so the
+   first screen (which the card's height sets) ends sooner. */
+@media (min-width: 961px) {
+  .hb .hb-demo { padding-block: clamp(1.5rem, 4vh, 4rem); }
+}
+
+/* Demo answer: more line height and air between items (fills the card's spare
+   room; the card's height is set by the team form, so it does not grow). */
+.hb .hb-view:not(.hb-team) .hb-chat-body { line-height: 1.7; }
+.hb .hb-view:not(.hb-team) .hb-chat-body li { padding-block: 0.875rem; }
+.hb .hb-view:not(.hb-team) .hb-chat-body .hb-note-line { margin-top: 1rem; }

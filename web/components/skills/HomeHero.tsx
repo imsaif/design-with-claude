@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 
 import { StudyArt } from "@/app/design-research/StudyArt";
@@ -8,7 +9,7 @@ import { ClaudeMark } from "./ClaudeMark";
 import { HomeDemo } from "./HomeDemo";
 import { CopyInstallCommands } from "./CopyInstallCommands";
 import { TryThis } from "./TryThis";
-import LineWaves from "@/components/backgrounds/LineWaves";
+import GlyphBackground from "@/components/backgrounds/GlyphBackground";
 
 // Home only. HERO_SUB stays the shared line for the library, search and link previews.
 const HOME_SUB =
@@ -66,16 +67,38 @@ export function HomeHero() {
     <div className="hb">
       <section className="hb-hero">
         <div className="hb-hero-text">
-          <h1 className="hb-title">{HERO_LINE}</h1>
+          <h1 className="hb-title">
+            <span className="sr-only">{HERO_LINE}</span>
+            {/* Words rise in; the product name then rolls through where it works and
+                settles on "Claude" (one pass, under 5 seconds, CSS only). */}
+            <span aria-hidden="true">
+              {["A", "product", "designer", "inside"].map((word, i) => (
+                <Fragment key={word}>
+                  <span className="hb-word">
+                    <span style={{ animationDelay: `${0.08 * i}s` }}>{word}</span>
+                  </span>{" "}
+                </Fragment>
+              ))}
+              <span className="hb-cycle">
+                {["Claude.ai", "Cowork", "Claude Code", "Claude"].map((name, i, all) => (
+                  <span
+                    key={name}
+                    style={{
+                      animationDelay: `${0.32 + 1.8 * i}s${i < all.length - 1 ? `, ${0.32 + 1.8 * (i + 1)}s` : ""}`,
+                    }}
+                    className={i < all.length - 1 ? "hb-cycle-pass" : "hb-cycle-last"}
+                  >
+                    {name}
+                  </span>
+                ))}
+              </span>
+            </span>
+          </h1>
           <div className="hb-note">
             <p className="hb-works">
               <ClaudeMark className="hb-works-mark" />
               <span>
-                Works in{" "}
-                <span className="sr-only">
-                  Claude.ai, Cowork and Claude Code
-                </span>
-                <span className="hb-works-name" aria-hidden="true" />
+                Works in <b>Claude.ai, Cowork and Claude Code</b>
               </span>
             </p>
           </div>
@@ -116,21 +139,7 @@ export function HomeHero() {
 
       {/* Right of the hero on laptops and up; hidden on smaller screens */}
       <div className="hb-demo">
-        {/* Navy-only line field behind the answer, in place of the flat grey */}
-        <div className="hb-demo-bg" aria-hidden="true">
-          <LineWaves
-            color1="#162036"
-            color2="#162036"
-            color3="#20294c"
-            lightMode
-            opacity={0.32}
-            speed={0.2}
-            lineCount={64}
-            glow={0.3}
-            enableMouseInteraction={false}
-            clickRipple={false}
-          />
-        </div>
+        {/* Glyph field (Animate UI, via aiex) behind the answer, in place of the flat grey */}
         <HomeDemo />
       </div>
 
@@ -160,6 +169,9 @@ export function HomeHero() {
       </section>
 
       <section className="hb-research" aria-labelledby="hb-research-title">
+        <div className="hb-research-bg" aria-hidden="true">
+          <GlyphBackground className="h-full" canvasClassName="hb-glyph" />
+        </div>
         <div className="hb-research-head">
           <h2 id="hb-research-title">Research</h2>
           <Link href="/design-research">See all research</Link>
