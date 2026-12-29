@@ -3972,7 +3972,8 @@ kbd {
   border-radius: 2px;
 }
 
-/* Real code action, so it keeps code lettering */
+/* Satoshi like the rest of the page: the commands are copied, not shown, so code
+   lettering only made one button look like a leftover default (29 Dec 2026). */
 .hb-cta button {
   display: inline-flex;
   align-items: center;
@@ -3981,8 +3982,8 @@ kbd {
   padding: 0;
   border: 0;
   background: none;
-  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
-  font-size: 0.875rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.5;
   color: var(--text-primary);
