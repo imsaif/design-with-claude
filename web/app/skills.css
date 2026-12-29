@@ -5284,6 +5284,10 @@ kbd {
   .hb .hb-hero-text .hb-sub {
     font-size: 1.25rem; /* the brand's 20px lead, at every desktop size */
   }
+  .hb .hb-hero-text .hb-try {
+    max-width: none;
+    width: fit-content; /* hugs the one-line request instead of a fixed 30rem */
+  }
   .hb .hb-stats .hb-stat dd {
     font-size: clamp(1.25rem, 2.6vh, 1.5rem);
   }
