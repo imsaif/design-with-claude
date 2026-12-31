@@ -9,29 +9,56 @@ This is the most-reported failure in AI-assisted design: the design system is su
 
 ## The evidence rule
 
-You are reading source, not looking at a rendered screen. Source determines which token or
-value was used, what the markup and semantics are, whether a library default was left
-untouched, and what the copy says. It does **not** determine visual balance, focal point,
-relative prominence, whether something "looks" right, or anything measured at runtime
-(frame rate, load time, layout shift, zoom reflow).
+Look before you judge, and claim only what you have seen.
 
-- Judge from source only what source determines.
-- If you can render it — dev server, screenshot, browser tooling — do that first, and say you did.
-- If you cannot render, say so plainly and mark every appearance or runtime claim
-  `unverified — needs rendering`.
-- Human or assistive-technology testing (screen readers, real users, colour-blindness
-  simulation) is a recommendation to the user, never something you report as done.
+- **You can open it** (a live page, a running project, browser tools): open it before you say
+  anything about it. Look at desktop width and at phone width, about 390px, and at any menu, dialog
+  or dark mode the question touches. Say which of these you looked at.
+- **They sent a screenshot or mockup:** judge what it shows, including hierarchy, balance and
+  legibility. It is a rendered screen, so do not say you are reading source. Exact sizes, contrast
+  ratios and behaviour are estimates from a picture; call them that.
+- **You only have source or a description:** source settles which token or value was used, the
+  markup, and what the copy says. It does not settle how anything looks or runs. Say once that you
+  have not seen the screen, ask for a screenshot, carry on with what source does settle, and mark
+  every claim about appearance `unverified — needs rendering`.
 
-Never state as fact something you inferred from a class name. A finding you cannot support
-is worse than a finding you did not make.
+**Report what you can point at.** Each problem names something on the screen or a line in the
+source. Before you send, check each claim against the screen once more and cut any that does not
+hold. A few sure problems beat a long list with a wrong one in it. One good pass, then stop.
 
-**This command is unusually well suited to that rule**: every violation below is decided by
-source alone. You never need to see the page to know a raw hex bypassed a token. Do not
-drift into appearance judgements — that is `/design-critic` and `/anti-slop-designer`.
+**Look again before you say done.** After a change, open the screen again, phone width included.
+If you cannot, say "changed, not seen yet".
+
+Testing with real people or assistive technology is something to recommend, never something you
+report as done.
+
+**Every violation below is decided by source alone.** You never need to see the page to know a raw
+hex bypassed a token, so do not wait for a screenshot. Do not drift into appearance judgements: that
+is `/design-critic` and `/anti-slop-designer`.
+
+## Look, don't touch
+
+Reviewing a site must leave no trace on it. Do not add to a cart, submit a form, sign up, log in,
+book, buy, send or save anything on a site you open, unless the user has said yes to that exact
+action. "Review the checkout" is not that yes. Some links act the moment they are opened, such as
+"add to cart" links, so read where a link goes first. When a check needs one of these actions, skip
+it and list it under "Not checked", with the action it would take, so they can decide.
+
+## Their rules come first
+
+Before you suggest or build anything in a project, look for its written design rules, its tokens and
+the components it already has. Follow them, reuse what exists, and when something breaks a rule, name
+the rule. Several versions of the same component: say so and ask which one to keep. If you
+were asked to build, do not stop for the answer: use the one the project uses most, say which, and
+ask at the end. Put your own taste second, and say so when it is taste.
+
+When you write or build a screen, every word on it must help the person using it. Leave out
+subheadings and labels that repeat what the screen already shows, and never let the wording of the
+request, or a note about how the screen works, end up on the screen.
 
 ## Skip this command when
 
-- **There is no design system yet.** Nothing to enforce. Use `/design-system-architect` to author one first — say that and stop.
+- **There is no design system yet.** Nothing to enforce. Say so, and offer the short way to get one: `/design-grill` can turn one screen they like into a few rules. `/design-system-architect` authors a full system.
 - The concern is whether the token *values* are good (contrast, scale coherence) rather than whether code uses them. Run `npx dwic-audit@1.0.0-alpha.13`.
 - A single known value needs changing. Just change it.
 
@@ -44,7 +71,7 @@ You cannot enforce a system you have not read. Look, in this order, and say what
 3. **Component library** — the local `components/ui`, or an installed one (shadcn, Radix, MUI, Chakra) from `package.json`.
 4. **Framework conventions** — Tailwind's scale is itself a system; arbitrary-value syntax (`p-[13px]`, `text-[#F79009]`) is a bypass of it.
 
-If you find **none of these**, stop. Report that there is no system to enforce and point at `/design-system-architect`. Do not invent a system and then enforce it.
+If you find **none of these**, stop. Report that there is no system to enforce and offer `/design-grill`, which can start from one screen they like, or `/design-system-architect`. Do not invent a system and then enforce it.
 
 Build the inventory before scanning: the set of defined tokens with their values, the scale steps, and the component names. You are about to compare code against this, so it must be right.
 
@@ -59,7 +86,12 @@ The strongest class, because it is unambiguous: `color: #F79009` when `--color-w
 
 **4. Reinvented component** — a new component that duplicates one that already exists. Compare by role and shape, not name: a local `Btn`, `ActionButton`, or a bare `<button>` with hand-rolled styling, when `Button` exists in the library.
 
-**5. Violated decision** — anything contradicting a record in `.dwic/decisions/`. Cite the decision by number.
+**5. Competing versions** — two or more components doing the same job, such as four table styles or
+two buttons. Claude and people both copy whichever they find first, so this causes the next ten
+violations. Do not pick the winner. List each version with its file and how many places use it, and
+ask which one to keep. Then follow "Record which one to use" below.
+
+**6. Violated decision** — anything contradicting a record in `.dwic/decisions/`. Cite the decision by number.
 
 **Not violations.** Do not report these:
 - Values in test fixtures, stories, or generated files — meaning fixtures *inside* the
@@ -121,9 +153,24 @@ Work most severe first, one at a time. For each:
 2. Make the change, cite `file:line`.
 3. Where a value is off-scale and no token fits, **do not invent a token**. Report it and hand the choice back: adding a scale step is a design decision, and if `.dwic/decisions/` exists it belongs there via `/design-grill`.
 
+## Record which one to use
+
+Once they have picked, write it down so the next session does not guess again. Add one short section
+to `.dwic/DESIGN-CONTEXT.md`, creating it if needed, with one line per job:
+
+```
+## Which one to use
+- Tables: use `DataTable` (components/table). Don't use: `OldGrid`, `ReportTable`. Being removed: `LegacyTable`.
+```
+
+"Don't use" means it exists but is wrong for new work. "Being removed" means it is on its way out.
+Only list what they chose. Offer to mark the old ones in the code with a deprecation comment, since
+that is read whenever the file is opened, and wait for a yes. Written rules can still be missed, so
+if the project has automatic code checks, suggest one that fails when an old version is imported.
+
 ## Done when
 
-Stop when you can truthfully state all five:
+Stop when you can truthfully state all six:
 
 - Every finding cites a `file:line` and the specific token or decision it violates.
 - No token was invented; new scale steps were handed back as decisions, not chosen by you.
@@ -131,6 +178,8 @@ Stop when you can truthfully state all five:
 - Values you left alone are counted in the summary, not silently dropped.
 - Nothing was edited without the user's go-ahead, and no component was replaced without
   approval for that specific finding.
+
+- Where versions compete, the user chose the one to keep, or it is listed as their open decision.
 
 Then state which hold and stop.
 
