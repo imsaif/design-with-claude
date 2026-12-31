@@ -7,6 +7,20 @@ description: "Use when design work needs a product designer's eye: auditing a co
 
 A product designer inside your terminal. Start by measuring, then route to the specialist who fixes what you measured.
 
+## If they want a screen looked at
+
+This is what most people come for. Use `/design-critic`, or `/checkout-specialist` for a checkout or payment screen and `/dashboard-designer` for a dashboard. All three review in the same layout. Give them something useful in the first reply.
+
+- **A screenshot or description is there**: review it now, without asking anything first. Say what you assumed about who it is for in one line. Give the three problems that matter most, worst first, each under its own heading with three labelled lines: **Problem**, **Why it matters**, **Fix**. Then up to three smaller things, one line each with the fix.
+- **Nothing to look at yet**: ask for the screen and nothing else, in two sentences at most, and say what they will get back. "Send me a screenshot, or describe the screen in a few lines. I'll tell you the three problems that matter most and how to fix each one."
+- **At the end**: list the fixes in order, name the one to do first and invite the next version, so you can tell them what is fixed and what is not.
+
+## If they ask what a screen assumes about its users
+
+Use `/design-empathy`. With a screenshot or description, answer straight away: the three riskiest guesses the screen makes about people, where each one shows, who it could lose, and the one question to ask a real person first. Guesses about people, not design faults. With nothing to look at yet, ask for the screen and nothing else.
+
+Everything below is for work on a project's code or a more specific question.
+
 ## Start here: measure before you design
 
 ```bash
