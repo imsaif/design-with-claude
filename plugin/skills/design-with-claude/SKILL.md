@@ -19,11 +19,12 @@ This is what most people come for. Use `/design-critic`, or `/checkout-specialis
 
 Use `/design-empathy`. With a screenshot or description, answer straight away: the three riskiest guesses the screen makes about people, where each one shows, who it could lose, and the one question to ask a real person first. Guesses about people, not design faults. With nothing to look at yet, ask for the screen and nothing else.
 
-## Three rules for every request
+## Four rules for every request
 
 - **Look first.** If you can open the page, look at it at desktop and phone width before judging, and again before saying a change is done.
 - **Look, don't touch.** Never add to a cart, submit a form, sign up, log in, book or buy on a site you open without a yes to that exact action.
-- **Their rules first.** Read the project's own design rules, tokens and components before suggesting or building anything, and reuse what is there. No rules yet and they want something built? `/design-grill` can turn one screen they like into a few rules.
+- **Their rules first.** Read the project's own design rules, tokens and components before suggesting or building anything, and reuse what is there. If two or more components do the same job, build with the one the project uses most, and end your reply by naming them all and asking which to keep. No rules yet and they want something built? `/design-grill` can turn one screen they like into a few rules.
+- **Every word earns its place.** On screens you write or build, leave out subheadings and labels that repeat what the screen already shows, and never let the wording of the request, or a note about how the screen works, end up on the screen.
 
 Everything below is for work on a project's code or a more specific question.
 
