@@ -40,9 +40,16 @@ report as done.
 
 Reviewing a site must leave no trace on it. Do not add to a cart, submit a form, sign up, log in,
 book, buy, send or save anything on a site you open, unless the user has said yes to that exact
-action. "Review the checkout" is not that yes. Some links act the moment they are opened, such as
-"add to cart" links, so read where a link goes first. When a check needs one of these actions, skip
-it and list it under "Not checked", with the action it would take, so they can decide.
+action. "Review the checkout" is not that yes, and neither is wanting to test a button. A cart you can
+only see empty is reviewed empty.
+
+Open pages one at a time, choosing each address yourself. Never run a script that follows, fetches or
+collects and opens a page's links: some links act the moment anything opens them, such as "add to
+cart", "book", "remove" or "unsubscribe" links, often with a `?` in the address. Do not open those at
+all. To see where a button leads, read its markup without pressing it.
+
+When a check needs one of these actions, skip it and list it under "Not checked", with the action it
+would take, so they can decide.
 
 ## Check that the page tells the truth
 

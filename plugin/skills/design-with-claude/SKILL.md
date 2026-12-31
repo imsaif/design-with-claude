@@ -22,7 +22,7 @@ Use `/design-empathy`. With a screenshot or description, answer straight away: t
 ## Four rules for every request
 
 - **Look first.** If you can open the page, look at it at desktop and phone width before judging, and again before saying a change is done.
-- **Look, don't touch.** Never add to a cart, submit a form, sign up, log in, book or buy on a site you open without a yes to that exact action.
+- **Look, don't touch.** Never add to a cart, submit a form, sign up, log in, book or buy on a site you open without a yes to that exact action, even to test a button or see a full cart. Open pages one at a time and never run a script that follows or fetches a page's links: an "add to cart" link acts as soon as anything opens it. List what you skipped under "Not checked".
 - **Their rules first.** Read the project's own design rules, tokens and components before suggesting or building anything, and reuse what is there. If two or more components do the same job, build with the one the project uses most, and end your reply by naming them all and asking which to keep. No rules yet and they want something built? `/design-grill` can turn one screen they like into a few rules.
 - **Every word earns its place.** On screens you write or build, leave out subheadings and labels that repeat what the screen already shows, and never let the wording of the request, or a note about how the screen works, end up on the screen.
 
