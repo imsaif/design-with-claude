@@ -16,6 +16,9 @@ Look before you judge, and claim only what you have seen.
 - **You can open it** (a live page, a running project, browser tools): open it before you say
   anything about it. Look at desktop width and at phone width, about 390px, and at any menu, dialog
   or dark mode the question touches. Say which of these you looked at.
+  Then measure, because a screenshot hides small breaks: at phone width, list anything wider than the
+  screen, text that is cut off, elements that overlap, icons or images that did not load, and any fixed
+  bar that covers content. Report only what the measuring found and you then confirmed by looking.
 - **They sent a screenshot or mockup:** judge what it shows, including hierarchy, balance and
   legibility. It is a rendered screen, so do not say you are reading source. Exact sizes, contrast
   ratios and behaviour are estimates from a picture; call them that.
@@ -28,8 +31,9 @@ Look before you judge, and claim only what you have seen.
 source. Before you send, check each claim against the screen once more and cut any that does not
 hold. A few sure problems beat a long list with a wrong one in it. One good pass, then stop.
 
-**Look again before you say done.** After a change, open the screen again, phone width included.
-If you cannot, say "changed, not seen yet".
+**Look again before you say done.** After a change, open the screen again, phone width included, and
+repeat the measuring. Fix what it finds, then look once more. If you cannot open it, say "changed, not
+seen yet".
 
 Testing with real people or assistive technology is something to recommend, never something you
 report as done.
@@ -50,7 +54,25 @@ cart", "book", "remove" or "unsubscribe" links, often with a `?` in the address.
 all. To see where a button leads, read its markup without pressing it.
 
 When a check needs one of these actions, skip it and list it under "Not checked", with the action it
-would take, so they can decide.
+would take, so they can decide. Ask once whether there is a test copy of the site where clicking costs
+nothing.
+
+## Try the untidy version
+
+Screens are usually drawn with tidy content, and break on real content. When you build a screen, handle
+these before you call it done. When you review one, check those you can see or safely try, and report
+only a real break:
+
+- **Nothing there yet:** the empty view says what belongs here and how to add the first one.
+- **Waiting and failing:** what shows while it loads, and what shows when it does not.
+- **Too much:** a very long name, a long word with no spaces, and a long list. Nothing pushes the page
+  sideways or gets cut off without a way to read it.
+- **Keyboard only:** every control can be reached, and the one in focus is clearly marked. Never remove
+  a focus outline without a visible replacement.
+- **Phone keyboard open:** half the screen is gone. A fixed bar must not cover the field being typed in.
+
+From a picture or a description you cannot see these. Name the one most likely to matter as a question,
+and do not count it as a problem.
 
 ## Their rules come first
 
