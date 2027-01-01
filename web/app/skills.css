@@ -4964,6 +4964,19 @@ kbd {
   }
 }
 
+/* Phones: two by two, since "1,000+" and "Organisations" ran past the screen edge in one row */
+@media (max-width: 520px) {
+  .hb .hb-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 1.75rem;
+  }
+  .hb .hb-stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
 /* Facts line sits with the headline, so it stays close to it */
 .hb .hb-hero-text .hb-note {
   margin-top: 1.25rem;
