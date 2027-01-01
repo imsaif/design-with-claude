@@ -78,7 +78,7 @@ The findings come from an audit report if the user has one, and from your own re
   ["## Step 0: get a report\n\n```\nls -t .dwic/audit-*.md | head -1\n```\n", "## Step 0: gather the findings\n\nLook in `.dwic/` for the newest file whose name starts with `audit-`.\n"],
   [/ If it is more than a few days old, say so and offer to re-run [^\n]*\n/, " If it is more than a few days old, say so and check each finding against the current source before ranking it.\n"],
   [/- \*\*None found\*\* — [^\n]*\n/, "- **None found** — this is the normal case. Do not stop or ask for a report; review the source yourself, as below.\n"],
-  ["Everything you triage must come from the report or from source you have read.\n", `Everything you triage must come from the report or from source you have read.
+  ["Everything you triage must come from the report, from source you have read, or from a page you opened.\n", `Everything you triage must come from the report, from source you have read, or from a page you opened.
 
 ### Reviewing the source yourself
 
@@ -234,6 +234,23 @@ ${LISTING}
 \`/design-empathy\` records who you are building for, and only what you confirm.
 
 Start with \`/design-brief\` when you are not sure which specialist you need.
+
+## Try it
+
+- "Review this screen. It is the sign-up page for a gardening app." Attach a screenshot.
+- "Build a settings page that follows our design rules."
+- "What does this screen assume about the people using it?" Attach a screenshot.
+
+## If something goes wrong
+
+- **Claude answers without using the plugin.** Name it: "Use Design with Claude to review this."
+- **It says it has not seen the page.** Attach a screenshot, or run it where Claude can open pages.
+- **A check was skipped on a live site.** The plugin does not fill carts, send forms or book anything
+  unless you say yes to that action.
+
+## Support
+
+Open an issue on the project's GitHub page, linked from this listing.
 
 ## Privacy
 

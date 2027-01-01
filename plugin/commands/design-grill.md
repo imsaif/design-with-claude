@@ -76,6 +76,26 @@ Individually trivial, collectively binding. These are the rules regeneration sil
 
 Everything else stays in the conversation and is **intentionally not persisted**. A decisions directory nobody reads is a failure, not thoroughness. If you are unsure, ask: *"Is this binding on future work, or just what we did today?"*
 
+## No rules yet: start from one screen they like
+
+When the project has no written rules, tokens or components to follow, do not open with the full
+interview. Ask for one thing: "Show me one screen you like, yours or someone else's, and tell me what
+you like about it." Then:
+
+1. Look at it and name what makes it work, in plain terms: type, spacing, colour, shape, density.
+2. Turn that into **at most eight lines**: about four rules to follow and four things never to do.
+   Bans hold better than taste, so make them checkable: "no gradients", "corners 8px at most", "one
+   accent colour, used only for the main action".
+3. Take the approach, never the brand: no copied logo, wording, illustrations or exact palette from
+   someone else's product.
+4. Show the lines and ask what to change. Write only what they confirm, under `## Rules` in
+   `DESIGN-CONTEXT.md`.
+5. Build or fix with those lines open, and check the result against each one.
+
+If they have no screen to show, ask for two products whose look they trust, and carry on. If they
+asked you to build something in the same message and sent a screen, build to the lines straight away,
+show them in your reply, and offer to save them. Save after their yes.
+
 ## The interview
 
 Ask **one question at a time** and wait. A list of eight questions gets one lazy answer; one question gets a real one.
