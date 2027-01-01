@@ -235,6 +235,23 @@ ${LISTING}
 
 Start with \`/design-brief\` when you are not sure which specialist you need.
 
+## Try it
+
+- "Review this screen. It is the sign-up page for a gardening app." Attach a screenshot.
+- "Build a settings page that follows our design rules."
+- "What does this screen assume about the people using it?" Attach a screenshot.
+
+## If something goes wrong
+
+- **Claude answers without using the plugin.** Name it: "Use Design with Claude to review this."
+- **It says it has not seen the page.** Attach a screenshot, or run it where Claude can open pages.
+- **A check was skipped on a live site.** The plugin does not fill carts, send forms or book anything
+  unless you say yes to that action.
+
+## Support
+
+Open an issue on the project's GitHub page, linked from this listing.
+
 ## Privacy
 
 The plugin is text instructions that run in your own Claude Code session. It has no server and

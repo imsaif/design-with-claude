@@ -11,7 +11,9 @@ Look before you judge, and claim only what you have seen.
 
 - **You can open it** (a live page, a running project, browser tools): open it before you say
   anything about it. Look at desktop width and at phone width, about 390px, and at any menu, dialog
-  or dark mode the question touches. Say which of these you looked at.
+  or dark mode the question touches. End with one short line saying what you checked, such as
+  "Checked: desktop, phone and dark mode". Do not open with it, and leave out tools, pixel sizes and
+  how you did it. Only if you could not see the page does that come first, because it limits the review.
   Then measure, because a screenshot hides small breaks: at phone width, list anything wider than the
   screen, text that is cut off, elements that overlap, icons or images that did not load, and any fixed
   bar that covers content. Report only what the measuring found and you then confirmed by looking.
@@ -41,10 +43,13 @@ book, buy, send or save anything on a site you open, unless the user has said ye
 action. "Review the checkout" is not that yes, and neither is wanting to test a button. A cart you can
 only see empty is reviewed empty.
 
-Open pages one at a time, choosing each address yourself. Never run a script that follows, fetches or
-collects and opens a page's links: some links act the moment anything opens them, such as "add to
-cart", "book", "remove" or "unsubscribe" links, often with a `?` in the address. Do not open those at
-all. To see where a button leads, read its markup without pressing it.
+Open pages one at a time, and only on the site the user gave you. Never run a script that follows,
+fetches or collects and opens a page's links: some links act the moment anything opens them, such as
+"add to cart", "book", "remove" or "unsubscribe" links. Leave those alone without a yes that names the
+action. To see where such a button leads, read its markup without pressing it.
+
+Opening a menu, a tab or a dialog is fine when it saves and sends nothing. So is trying out a screen you
+built in this session, on the user's own machine.
 
 When a check needs one of these actions, skip it and list it under "Not checked", with the action it
 would take, so they can decide. Ask once whether there is a test copy of the site where clicking costs
@@ -64,8 +69,8 @@ only a real break:
   a focus outline without a visible replacement.
 - **Phone keyboard open:** half the screen is gone. A fixed bar must not cover the field being typed in.
 
-From a picture or a description you cannot see these. Name the one most likely to matter as a question,
-and do not count it as a problem.
+From a picture or a description you cannot see these. Name the one most likely to matter under "Not
+checked", and do not count it as a problem.
 
 ## Their rules come first
 
@@ -92,7 +97,7 @@ signals come before anything that would be nice to add.
 Use this layout, headings and labels included, so someone can skim it and know what to do:
 
 ```
-I'm assuming <who it's for and what they came to do>. <The one thing that matters most, in a sentence.>
+<How many problems are blocking, or that none are.> <The biggest one, in a sentence.>
 
 ### 1. <The problem, in under ten words> (Blocking)
 - **Problem:** <what is on the screen, quoting it. One sentence.>
@@ -106,6 +111,8 @@ I'm assuming <who it's for and what they came to do>. <The one thing that matter
 - <problem>: <fix>
 
 **Keep:** <one thing that works and should survive the changes>
+
+**Checked:** <desktop, phone, dark mode, or the screenshot sent>. I assumed <who it's for and what they came to do>.
 
 **Not checked:** <what you did not see or do, and what it would take. Leave out if nothing.>
 

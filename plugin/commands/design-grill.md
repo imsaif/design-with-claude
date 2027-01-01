@@ -93,8 +93,8 @@ you like about it." Then:
 5. Build or fix with those lines open, and check the result against each one.
 
 If they have no screen to show, ask for two products whose look they trust, and carry on. If they
-asked you to build something in the same message and sent a screen, write the lines, say what you
-assumed, and build; do not make them wait for an interview.
+asked you to build something in the same message and sent a screen, build to the lines straight away,
+show them in your reply, and offer to save them. Save after their yes.
 
 ## The interview
 
