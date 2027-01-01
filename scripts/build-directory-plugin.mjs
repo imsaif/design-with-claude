@@ -78,7 +78,7 @@ The findings come from an audit report if the user has one, and from your own re
   ["## Step 0: get a report\n\n```\nls -t .dwic/audit-*.md | head -1\n```\n", "## Step 0: gather the findings\n\nLook in `.dwic/` for the newest file whose name starts with `audit-`.\n"],
   [/ If it is more than a few days old, say so and offer to re-run [^\n]*\n/, " If it is more than a few days old, say so and check each finding against the current source before ranking it.\n"],
   [/- \*\*None found\*\* — [^\n]*\n/, "- **None found** — this is the normal case. Do not stop or ask for a report; review the source yourself, as below.\n"],
-  ["Everything you triage must come from the report or from source you have read.\n", `Everything you triage must come from the report or from source you have read.
+  ["Everything you triage must come from the report, from source you have read, or from a page you opened.\n", `Everything you triage must come from the report, from source you have read, or from a page you opened.
 
 ### Reviewing the source yourself
 
